@@ -7,6 +7,8 @@
 #   bash dagger/run.sh p1                       # feasibility: expert from B0's states, 20 jobs, stats only
 #   bash dagger/run.sh base b1|kp|crop          # no DAgger: B0 + fresh LoRA on the original demos
 #   bash dagger/run.sh round d|dkp|dcrop 1|2    # DAgger round: rollouts, expert labels, train, eval
+#   bash dagger/run.sh collect d|dkp|dcrop 1|2  # the same without training (waits for its rollout policy),
+#                                               #   to run beside other trainings; round then trains only
 #   bash dagger/run.sh compare                  # table of every eval so far (reference = B0)
 #
 # Arms: b1 = more training only (control), kp / crop = hint only, d = DAgger only, dkp / dcrop = both.
@@ -95,7 +97,7 @@ collect() {
   echo "== $(date) expert labels ($PROCS processes)" | tee -a "$log"
   python dagger/relabel.py "$d" --procs "$PROCS" --videos "${VIDEOS:-6}" 2>&1 | tee -a "$log" | grep -E "^\[relabel\] "
   [ "${STOP_AFTER:-}" = relabel ] && return 0
-  [ -d "$d/segments" ] || python dagger/build_dataset.py segments "$d" "$d/segments" 2>&1 \
+  [ -f "$d/segments/t3_scenes.json" ] || python dagger/build_dataset.py segments "$d" "$d/segments" 2>&1 \
     | tee -a "$log" | grep -E "^\[(segments|check)\]"
 }
 
@@ -131,7 +133,7 @@ case ${1:-} in
     need "$WORK/mixed_scenes.json" "run: bash dagger/run.sh prepare"
     train_eval "t3_$arm" "$ORIG" "$WORK/mixed_scenes.json" "$hint"
     ;;
-  round)
+  round|collect)  # collect = everything but training, to run beside another arm's training
     arm=${2:?arm: d | dkp | dcrop}; round=${3:?round: 1 | 2}; hint=$(hint_of "$arm")
     need "$WORK/mixed_scenes.json" "run: bash dagger/run.sh prepare"
     if [ "$round" = 1 ]; then  # round 1 rolls out the arm's no-DAgger model
@@ -139,13 +141,23 @@ case ${1:-} in
     else
       policy=$(model_of "t3_${arm}_r$((round - 1))")
     fi
-    collect "$arm" "$round" "$policy" "$hint"
-    parts=("$ORIG:$WORK/mixed_scenes.json")
-    for r in $(seq 1 "$round"); do need "$WORK/$arm/r$r/segments"; parts+=("$WORK/$arm/r$r/segments"); done
+    if [ "$1" = collect ] && [ ! -f "$policy/merged_from.txt" ] && [ "$policy" != "$B0" ]; then
+      echo "== $(date) waiting for $policy"
+      until [ -f "$policy/merged_from.txt" ]; do sleep 60; done   # merge_lora writes it last
+    fi
     data=$WORK/$arm/r$round/dataset
-    [ -d "$data" ] || python dagger/build_dataset.py aggregate "$data" "${parts[@]}" 2>&1 \
-      | tee -a "$WORK/logs/collect_${arm}_r$round.log" | grep -E "^\[check\]"
-    train_eval "t3_${arm}_r$round" "$data" "$data/t3_scenes.json" "$hint"
+    mkdir -p "$WORK/$arm"
+    (  # one collector per arm/round: a round started meanwhile waits here, then finds the data done
+      flock 9
+      if [ ! -f "$data/t3_scenes.json" ]; then
+        collect "$arm" "$round" "$policy" "$hint"
+        parts=("$ORIG:$WORK/mixed_scenes.json")
+        for r in $(seq 1 "$round"); do need "$WORK/$arm/r$r/segments/t3_scenes.json"; parts+=("$WORK/$arm/r$r/segments"); done
+        python dagger/build_dataset.py aggregate "$data" "${parts[@]}" 2>&1 \
+          | tee -a "$WORK/logs/collect_${arm}_r$round.log" | grep -E "^\[check\]"
+      fi
+    ) 9>"$WORK/$arm/r$round.lock"
+    if [ "$1" = round ]; then train_eval "t3_${arm}_r$round" "$data" "$data/t3_scenes.json" "$hint"; fi
     ;;
   compare)
     need "$WORK/runs.tsv" "no evals yet"
