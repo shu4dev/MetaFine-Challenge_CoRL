@@ -7,7 +7,9 @@ Per episode, in this order, until --per-episode branches (at least --min-gap ste
   before_wrong  --back steps before the other slider first gets toggled
   arrive        --back steps before the TCP first comes within 3 cm of the midpoint of the sliders,
                 the moment the policy commits to one of the two (they are ~1.5 cm apart)
-  random        uniform over the steps before the target slider is toggled
+  random        uniform over the steps before either slider is toggled
+Branches always come before the first slider toggle: once the policy has pressed the wrong slider it
+stays down, so the expert could only demonstrate pressing both.
 Episodes that toggled only the target slider ("right") get a single random branch with probability
 --clean-prob, so the new data is not made of failures only.
 
@@ -32,7 +34,8 @@ def pick(rec: dict, rng: np.random.Generator, per_episode: int, clean_prob: floa
     tgt_tog = np.asarray(rec[f"{colour}_toggled"], bool)
     oth_tog = np.asarray(rec[f"{other}_toggled"], bool)
     T = int(rec["length"])                      # states 0..T exist; branching at T would label nothing
-    end = int(np.argmax(tgt_tog)) if tgt_tog.any() else T
+    any_tog = tgt_tog | oth_tog
+    end = int(np.argmax(any_tog)) if any_tog.any() else T
     end = max(1, min(end, T))
     picks: list[tuple[int, str]] = []
 

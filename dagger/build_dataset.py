@@ -14,6 +14,7 @@ Segments are converted like gmm_test/paired/to_lerobot.py (frames = obs[:-1] + a
 yuv444p crf 12, the official instruction as task) and given the original dataset's schema like
 gmm_test/smooth_demos/fix_meta.py, so lerobot's aggregate_datasets accepts them. A segment's scene
 record is the one of the rollout it branched from (its first frame shows the arm mid-motion).
+Segments that end with the other slider toggled too are left out: they would teach pressing both.
 """
 from __future__ import annotations
 
@@ -154,8 +155,11 @@ def main() -> None:
         import pickle
 
         rel = args.branches / "relabel"
-        dirs = sorted(d for d in rel.iterdir()
-                      if (d / "status.json").exists() and json.loads((d / "status.json").read_text())["replay_ok"])
+        status = {d: json.loads((d / "status.json").read_text()) for d in rel.iterdir() if (d / "status.json").exists()}
+        dirs = sorted(d for d, s in status.items() if s["replay_ok"] and not s["other_toggled"])
+        print(f"[segments] {len(dirs)} of {len(status)} branches: "
+              f"{sum(not s['replay_ok'] for s in status.values())} without a replayed expert segment, "
+              f"{sum(s['replay_ok'] and bool(s['other_toggled']) for s in status.values())} ending with both toggled")
         if not dirs:
             raise SystemExit(f"no relabelled segments in {rel}")
         scenes = [pickle.loads((args.branches / "states" / f"{d.name}.pkl").read_bytes())["scene"] for d in dirs]

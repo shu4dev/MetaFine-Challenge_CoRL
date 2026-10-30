@@ -96,7 +96,7 @@ collect() {
   python dagger/relabel.py "$d" --procs "$PROCS" --videos "${VIDEOS:-6}" 2>&1 | tee -a "$log" | grep -E "^\[relabel\] "
   [ "${STOP_AFTER:-}" = relabel ] && return 0
   [ -d "$d/segments" ] || python dagger/build_dataset.py segments "$d" "$d/segments" 2>&1 \
-    | tee -a "$log" | grep -E "^\[check\]"
+    | tee -a "$log" | grep -E "^\[(segments|check)\]"
 }
 
 case ${1:-} in
