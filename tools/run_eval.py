@@ -23,6 +23,7 @@ Example::
 ``--guidance W`` adds contrastive instruction guidance (tools/guidance.py).
 ``--target-mask`` feeds the T3 target view (tools/target_mask.py) into pi0's third image slot;
 ``--target-offset`` appends the target-minus-other slider pixel offset to the state instead/as well.
+``--t3-hint keypoint|crop`` adds the dagger/hints.py hint a dagger/train.py checkpoint was trained with.
 Any argument not listed below is passed through to the official eval script
 (e.g. ``--n-seeds 5``, ``--torch-seed 0``, ``--save-video``).
 """
@@ -190,6 +191,9 @@ def main() -> None:
                    help="T3 target view in the third image slot (tools/target_mask.py); --policy-path only")
     p.add_argument("--target-offset", action="store_true",
                    help="T3 target-minus-other slider pixel offset appended to the state (tools/target_mask.py)")
+    p.add_argument("--t3-hint", choices=["keypoint", "crop"], default=None,
+                   help="T3 observation hint of a dagger/train.py checkpoint (dagger/hints.py); --policy-path only")
+    p.add_argument("--t3-crop", type=int, default=None, help="crop size for --t3-hint crop (default dagger.hints.CROP)")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--note", default="", help="free-text note stored in run.json")
     args, passthrough = p.parse_known_args()
@@ -216,6 +220,7 @@ def main() -> None:
         "n_action_steps": args.n_action_steps,
         "guidance": args.guidance, "guidance_swap": args.guidance_swap if args.guidance is not None else None,
         "target_mask": args.target_mask, "target_offset": args.target_offset,
+        "t3_hint": args.t3_hint, "t3_crop": args.t3_crop,
         "seeds_file": str(args.seeds),
         "eval_passthrough_args": passthrough,
         "command": " ".join([sys.executable, *sys.argv]),
@@ -229,9 +234,11 @@ def main() -> None:
     module = importlib.import_module(TASK_MODULES[args.task])
     recorder = TrajectoryRecorder(module.run_episode, run_dir / "episodes")
     module.run_episode = recorder
-    if args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset:
+    if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
+            or args.t3_hint):
         if not args.policy_path:
-            raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset need --policy-path")
+            raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint "
+                             "need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -245,6 +252,9 @@ def main() -> None:
             if args.target_mask or args.target_offset:
                 from tools.target_mask import enable_target_mask
                 enable_target_mask(policy, view=args.target_mask, offset=args.target_offset)
+            if args.t3_hint:
+                from dagger.hints import CROP, enable_hint
+                enable_hint(policy, args.t3_hint, args.t3_crop or CROP)
             return policy, pre, post
 
         module.load_pi0_policy = load_with_overrides

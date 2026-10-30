@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""LeRobot datasets for DAgger, each with a scene table (dagger/hints.py) for the observation hints.
+
+  orig-scenes  scene records of an existing dataset, from each episode's first base frame
+      python dagger/build_dataset.py orig-scenes demos/CoRL/toggle_switch_table/mixed/lerobot \\
+          dagger/work/mixed_scenes.json
+  segments     relabelled branches (dagger/relabel.py) -> one LeRobot dataset + t3_scenes.json
+      python dagger/build_dataset.py segments <branches dir> <out root>
+  aggregate    concatenate datasets (original demos first) + their scene tables
+      python dagger/build_dataset.py aggregate <out root> <root1>:<scenes1.json> <root2> ...
+               (a root without :scenes uses <root>/t3_scenes.json)
+
+Segments are converted like gmm_test/paired/to_lerobot.py (frames = obs[:-1] + actions, h264
+yuv444p crf 12, the official instruction as task) and given the original dataset's schema like
+gmm_test/smooth_demos/fix_meta.py, so lerobot's aggregate_datasets accepts them. A segment's scene
+record is the one of the rollout it branched from (its first frame shows the arm mid-motion).
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+ORIG = REPO / "demos/CoRL/toggle_switch_table/mixed/lerobot"
+TASK = {"red": "Toggle the red switch on the table", "blue": "Toggle the blue switch on the table"}
+RGB_H5 = "trajectory.rgb.pd_joint_delta_pos.physx_cpu.h5"
+
+
+def colour_of_task(task: str) -> str:
+    return "red" if " red " in task else "blue"
+
+
+def orig_scenes(root: Path) -> list[dict | None]:
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    from dagger.hints import scene_info
+    from tools.target_mask import to_uint8
+
+    ds = LeRobotDataset(root.name, root=root, video_backend="pyav")
+    start = ds.meta.episodes["dataset_from_index"]
+    infos = []
+    for ep in range(ds.meta.total_episodes):
+        x = ds[int(start[ep])]
+        infos.append(scene_info(to_uint8(x["observation.images.base_camera"]), colour_of_task(x["task"])))
+    return infos
+
+
+def convert(dirs: list[Path], out: Path) -> None:
+    """gmm_test/paired/to_lerobot.py as a function."""
+    import h5py
+
+    import lerobot.datasets.lerobot_dataset as LD
+    import lerobot.datasets.video_utils as VU
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    enc0 = VU.encode_video_frames
+
+    def enc(imgs_dir, video_path, fps, vcodec="h264", pix_fmt="yuv444p", g=None, crf=12, **kw):
+        return enc0(imgs_dir, video_path, fps, vcodec="h264", pix_fmt="yuv444p", g=None, crf=12, **kw)
+
+    VU.encode_video_frames = LD.encode_video_frames = enc
+    img = {"dtype": "video", "shape": (512, 512, 3), "names": ["height", "width", "channels"]}
+    features = {
+        "action": {"dtype": "float32", "shape": (8,), "names": [f"action_{i}" for i in range(8)]},
+        "observation.state": {"dtype": "float32", "shape": (9,), "names": [f"joint_{i}" for i in range(9)]},
+        "observation.images.base_camera": img, "observation.images.hand_camera": img,
+    }
+    ds = LeRobotDataset.create(repo_id=out.name, fps=30, features=features, root=out, use_videos=True,
+                               vcodec="h264", image_writer_threads=8)
+    for i, d in enumerate(dirs):
+        colour = d.name.split("_")[0]
+        with h5py.File(d / RGB_H5) as f:
+            t = f["traj_0"]
+            A = t["actions"][:]
+            Q = t["obs/agent/qpos"][:-1]
+            B = t["obs/sensor_data/base_camera/rgb"][:-1]
+            H = t["obs/sensor_data/hand_camera/rgb"][:-1]
+        for k in range(len(A)):
+            ds.add_frame({"action": A[k].astype(np.float32), "observation.state": Q[k].astype(np.float32),
+                          "observation.images.base_camera": B[k], "observation.images.hand_camera": H[k],
+                          "task": TASK[colour]})
+        ds.save_episode()
+        print(f"[segments {i + 1}/{len(dirs)}] {d.name} {len(A)} frames", flush=True)
+    ds.finalize()
+
+
+def fix_meta(root: Path, orig: Path = ORIG) -> None:
+    """gmm_test/smooth_demos/fix_meta.py as a function; takes every feature definition from the original
+    (aggregate_datasets requires identical ones; the videos are encoded the same way, h264 yuv444p)."""
+    import pandas as pd
+
+    o = json.loads((orig / "meta/info.json").read_text())
+    od = pd.read_parquet(orig / "data/chunk-000/file-000.parquet")
+    n = json.loads((root / "meta/info.json").read_text())
+    for k, v in o["features"].items():
+        if v["dtype"] == "video":
+            info = n["features"][k].get("info") or {}
+            assert not info or all(info.get(f) == v["info"][f] for f in ("video.codec", "video.pix_fmt")), \
+                (k, info, v["info"])
+    n["features"] = o["features"]
+    n["robot_type"] = o["robot_type"]
+    (root / "meta/info.json").write_text(json.dumps(n, indent=4))
+    tasks = pd.read_parquet(root / "meta/tasks.parquet")
+    inv = {v: k for k, v in tasks["task_index"].items()}
+    for f in glob.glob(str(root / "data/*/*.parquet")):
+        d = pd.read_parquet(f)
+        d["task"] = d["task_index"].map(inv)
+        assert d["task"].notna().all()
+        d[list(od.columns)].to_parquet(f, index=False)
+
+
+def check(root: Path, scenes: list[dict | None]) -> None:
+    from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata
+
+    m = LeRobotDatasetMetadata(root.name, root=root)
+    assert m.total_episodes == len(scenes), f"{root}: {m.total_episodes} episodes, {len(scenes)} scene records"
+    for ep, (tasks, s) in enumerate(zip(m.episodes["tasks"], scenes)):
+        assert s is None or s["colour"] == colour_of_task(tasks[0]), f"{root} episode {ep}: {tasks} vs {s}"
+    print(f"[check] {root}: {m.total_episodes} episodes, {m.total_frames} frames, "
+          f"{sum(s is None for s in scenes)} without a scene record")
+
+
+def main() -> None:
+    from dagger.hints import save_table
+
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("orig-scenes")
+    a.add_argument("root", type=Path)
+    a.add_argument("out", type=Path)
+    a = sub.add_parser("segments")
+    a.add_argument("branches", type=Path)
+    a.add_argument("out", type=Path)
+    a = sub.add_parser("aggregate")
+    a.add_argument("out", type=Path)
+    a.add_argument("parts", nargs="+")
+    args = p.parse_args()
+
+    if args.cmd == "orig-scenes":
+        scenes = orig_scenes(args.root.resolve())
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        save_table(args.out, scenes)
+        print(f"[orig-scenes] {len(scenes)} episodes, {sum(s is None for s in scenes)} not found -> {args.out}")
+
+    elif args.cmd == "segments":
+        import pickle
+
+        rel = args.branches / "relabel"
+        dirs = sorted(d for d in rel.iterdir()
+                      if (d / "status.json").exists() and json.loads((d / "status.json").read_text())["replay_ok"])
+        if not dirs:
+            raise SystemExit(f"no relabelled segments in {rel}")
+        scenes = [pickle.loads((args.branches / "states" / f"{d.name}.pkl").read_bytes())["scene"] for d in dirs]
+        out = args.out.resolve()
+        convert(dirs, out)
+        fix_meta(out)
+        save_table(out / "t3_scenes.json", scenes)
+        (out / "t3_segments.json").write_text(json.dumps([d.name for d in dirs]) + "\n")
+        check(out, scenes)
+
+    else:
+        from lerobot.datasets.aggregate import aggregate_datasets
+
+        roots, scenes = [], []
+        for part in args.parts:
+            root, _, table = part.partition(":")
+            root = Path(root).resolve()
+            roots.append(root)
+            scenes += json.loads(Path(table or root / "t3_scenes.json").read_text())
+        out = args.out.resolve()
+        aggregate_datasets([r.name for r in roots], out.name, roots=roots, aggr_root=out)
+        save_table(out / "t3_scenes.json", scenes)
+        check(out, scenes)
+
+
+if __name__ == "__main__":
+    main()

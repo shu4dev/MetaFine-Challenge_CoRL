@@ -8,7 +8,8 @@ folder that ``tools/run_eval.py --policy-path`` can use::
     python tools/merge_lora.py outputs/<run>/checkpoints/010000/pretrained_model \\
         outputs/<run>/checkpoints/010000/merged_model
 
-Runs on CPU (about 8 GB of RAM); no GPU needed.
+Runs on CPU (about 8 GB of RAM); no GPU needed. ``--base`` replaces the base model path stored in
+adapter_config.json, e.g. for adapters trained on another machine.
 """
 
 from __future__ import annotations
@@ -19,12 +20,12 @@ import shutil
 from pathlib import Path
 
 
-def merge(adapter_dir: Path, out_dir: Path) -> Path:
+def merge(adapter_dir: Path, out_dir: Path, base: Path | None = None) -> Path:
     from lerobot.configs.policies import PreTrainedConfig
     from lerobot.policies.pi0.modeling_pi0 import PI0Policy
     from peft import PeftModel
 
-    base = json.loads((adapter_dir / "adapter_config.json").read_text())["base_model_name_or_path"]
+    base = str(base or json.loads((adapter_dir / "adapter_config.json").read_text())["base_model_name_or_path"])
     if not Path(base).is_dir():  # from_pretrained would silently return an untrained model
         raise FileNotFoundError(f"base model {base} not found; recreate it before merging")
     cfg = PreTrainedConfig.from_pretrained(adapter_dir)
@@ -47,8 +48,9 @@ def main() -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("adapter_dir", type=Path, help="checkpoint pretrained_model folder with adapter_*")
     p.add_argument("out_dir", type=Path)
+    p.add_argument("--base", type=Path, default=None, help="base model folder (default: from adapter_config.json)")
     args = p.parse_args()
-    print(f"wrote {merge(args.adapter_dir, args.out_dir)}")
+    print(f"wrote {merge(args.adapter_dir, args.out_dir, args.base)}")
 
 
 if __name__ == "__main__":
