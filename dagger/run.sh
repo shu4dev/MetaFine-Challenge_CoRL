@@ -9,21 +9,20 @@
 #   bash dagger/run.sh round ARM 1|2            # DAgger round: rollouts, expert labels, train, eval
 #   bash dagger/run.sh collect ARM 1|2          # the same without training (waits for its rollout policy),
 #                                               #   to run beside other trainings; round then trains only
-#   bash dagger/run.sh eval NAME                # re-evaluate outputs/NAME (e.g. t3_kp, t3_dkp_r1), its LoRA unmerged
+#   bash dagger/run.sh eval NAME                # evaluate outputs/NAME again (e.g. t3_kp, t3_dkp_r1)
 #   bash dagger/run.sh compare                  # table of the latest eval of every name (reference = B0)
 #
 # Arms: b1 = more training only (control), kp / crop = hint only, d = DAgger only, dkp / dcrop = both.
 # DAgger arms d, dkp, dcrop use the round-1 recipe, which has two flaws: the expert re-opens a gripper
 # the policy already closed (relabel.py --keep-gripper) and the aggregate's normalisation stats replace
-# B0's (build_dataset.py aggregate --stats-from). df, dkpf, dcropf are the same arms with both fixed
-# (df's round 1 relabels d's round-1 branch states: both roll out B0).
-# Every model is a fresh LoRA on top of B0 (merged), trained $STEPS steps on its dataset. It is
-# evaluated and rolled out as a LoRA checkpoint, NOT merged (dagger/lora.py): merging into bf16 weights
-# loses about half of a 4000-step update (tools/check_merge.py). Evaluation: the 100 dev scenes x
-# red/blue (Understanding, replan every 25, torch seed 0). Logs: $WORK/logs/.
-# Overridable environment variables: B0 STEPS CROP PROCS PER_EPISODE LIMIT CONDA_ENV WORK, MERGE=1
-# (also write merged_model, e.g. for a submission), EVAL_ARGS (extra tools/run_eval.py arguments,
-# e.g. "--n-seeds 20" for a quick look).
+# B0's (build_dataset.py aggregate --stats-from). df, dkpf, dcropf are the same arms with both fixed;
+# their round 1 relabels the round-1 branch states of d / dkp / dcrop (same rollout policies).
+# Every model is a fresh LoRA on top of B0 (merged), trained $STEPS steps on its dataset, merged into
+# bf16 weights and evaluated on the 100 dev scenes x red/blue (Understanding, replan every 25, torch
+# seed 0). Merging rounds away many small weight updates (tools/check_merge.py) but barely changes the
+# actions (dagger/README.md); dagger/lora.py loads a LoRA checkpoint unmerged if ever needed.
+# Logs: $WORK/logs/. Overridable environment variables: B0 STEPS CROP PROCS PER_EPISODE LIMIT CONDA_ENV
+# WORK, and EVAL_ARGS (extra tools/run_eval.py arguments, e.g. "--n-seeds 20" for a quick look).
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORK=${WORK:-$REPO/dagger/work}
@@ -51,17 +50,13 @@ KEEP_GRIP='' ORIG_STATS='' SHARE=''
 arm_opts() {  # DAgger arm -> KEEP_GRIP, ORIG_STATS (the round-1 fixes), SHARE (arm whose round-1 rollouts to reuse)
   case $1 in
     d|dkp|dcrop) KEEP_GRIP='' ORIG_STATS='' SHARE='' ;;
-    df) KEEP_GRIP=1 ORIG_STATS=1 SHARE=d ;;
-    dkpf|dcropf) KEEP_GRIP=1 ORIG_STATS=1 SHARE='' ;;
+    df|dkpf|dcropf) KEEP_GRIP=1 ORIG_STATS=1 SHARE=${1%f} ;;
     *) echo "unknown DAgger arm $1" >&2; return 1 ;;
   esac
 }
-model_of() {  # NAME -> its final LoRA checkpoint (pretrained_model); the newest one once training is done
-  local m
-  if [ -f "$REPO/outputs/$1/t3_hint.json" ]; then  # dagger/train.py writes it after the last checkpoint
-    m=$(ls -d "$REPO/outputs/$1"/checkpoints/[0-9]*/pretrained_model 2>/dev/null | sort | tail -1)
-  fi
-  echo "${m:-$REPO/outputs/$1/checkpoints/$(printf %06d "$STEPS")/pretrained_model}"
+model_of() {  # NAME -> its newest finished merge, else where $STEPS steps will put it
+  local m; m=$(ls -d "$REPO/outputs/$1"/checkpoints/*/merged_model/merged_from.txt 2>/dev/null | sort | tail -1)
+  if [ -n "$m" ]; then dirname "$m"; else echo "$REPO/outputs/$1/checkpoints/$(printf %06d "$STEPS")/merged_model"; fi
 }
 arm_of() { local a=${1#t3_}; echo "${a%_r[0-9]*}"; }   # t3_dkp_r1 -> dkp
 need() { [ -e "$1" ] || { echo "missing $1${2:+ ($2)}" >&2; exit 1; }; }
@@ -105,12 +100,12 @@ train_eval() {
       '--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}' \
       >> "$log" 2>&1
   fi
-  if [ "${MERGE:-0}" = 1 ] && [ ! -f "$ck/merged_model/merged_from.txt" ]; then  # written last by merge_lora
+  if [ ! -f "$ck/merged_model/merged_from.txt" ]; then  # merge_lora writes it last: no file = unfinished merge
     rm -rf "$ck/merged_model"
     CUDA_VISIBLE_DEVICES= python tools/merge_lora.py "$ck/pretrained_model" "$ck/merged_model" >> "$log" 2>&1
   fi
-  evaluate "$name" "$ck/pretrained_model" "$hint" \
-    "$name: B0 + LoRA $STEPS steps (unmerged) on $data, hint $hint (crop $CROP)"
+  evaluate "$name" "$ck/merged_model" "$hint" \
+    "$name: B0 + LoRA $STEPS steps on $data, hint $hint (crop $CROP)"
 }
 
 # collect ARM ROUND POLICY HINT: rollouts -> branches -> expert labels -> segments dataset
@@ -183,10 +178,10 @@ case ${1:-} in
     else
       pname=t3_${arm}_r$((round - 1))
     fi
-    if [ -n "$pname" ] && [ ! -f "$REPO/outputs/$pname/t3_hint.json" ]; then
-      [ "$1" = collect ] || { echo "$pname is not trained yet" >&2; exit 1; }
-      echo "== $(date) waiting for $pname to finish training"
-      until [ -f "$REPO/outputs/$pname/t3_hint.json" ]; do sleep 60; done   # dagger/train.py writes it last
+    if [ -n "$pname" ] && [ ! -f "$(model_of "$pname")/merged_from.txt" ]; then
+      [ "$1" = collect ] || { echo "$pname is not trained and merged yet" >&2; exit 1; }
+      echo "== $(date) waiting for $pname to be trained and merged"
+      until [ -f "$(model_of "$pname")/merged_from.txt" ]; do sleep 60; done   # merge_lora writes it last
     fi
     if [ -n "$pname" ]; then policy=$(model_of "$pname"); else policy=$B0; fi
     data=$WORK/$arm/r$round/dataset
@@ -204,10 +199,10 @@ case ${1:-} in
     ) 9>"$WORK/$arm/r$round.lock"
     if [ "$1" = round ]; then train_eval "t3_${arm}_r$round" "$data" "$data/t3_scenes.json" "$hint"; fi
     ;;
-  eval)  # re-evaluate a trained arm: its LoRA checkpoint unmerged, with the arm's hint
+  eval)  # evaluate a trained arm again (e.g. with EVAL_ARGS="--torch-seed 1"), with the arm's hint
     name=${2:?name: t3_b1 | t3_kp | t3_dkp_r1 | ...}; hint=$(hint_of "$(arm_of "$name")")
-    need "$REPO/outputs/$name/t3_hint.json" "$name has not finished training"
-    evaluate "$name" "$(model_of "$name")" "$hint" "$name: re-evaluated unmerged, hint $hint (crop $CROP)"
+    need "$(model_of "$name")/merged_from.txt" "$name is not trained and merged yet"
+    evaluate "$name" "$(model_of "$name")" "$hint" "$name: re-evaluated, hint $hint (crop $CROP) ${EVAL_ARGS:-}"
     ;;
   compare)  # latest evaluation per name, in order of first appearance
     need "$WORK/runs.tsv" "no evals yet"

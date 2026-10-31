@@ -1,10 +1,12 @@
-"""Load a pi0 LoRA checkpoint WITHOUT merging it, so a policy runs exactly as it was trained.
+"""Load a pi0 LoRA checkpoint WITHOUT merging it, i.e. exactly as it was trained.
 
-tools/merge_lora.py adds B @ A * scale into the bf16 base weights, which rounds every element to bf16.
-For the 4000-step arms that loses about half of the update (tools/check_merge.py: relative error
-0.34-0.48, 45-55 % of the update's elements rounded away). Training instead runs the bf16 base and
-adds the LoRA path separately at full precision. load_lora_pi0 rebuilds that: the base model named in
-adapter_config.json (for every dagger arm: merged B0), with the adapter injected by peft and not merged.
+tools/merge_lora.py adds B @ A * scale into the bf16 base weights, which rounds every element to bf16
+(tools/check_merge.py: 45-55 % of a 4000-step update's elements vanish). Training instead runs the bf16
+base and adds the LoRA path separately at full precision; load_lora_pi0 rebuilds that: the base model
+named in adapter_config.json (for every dagger arm: merged B0) with the adapter injected by peft.
+Measured on b1 and dkp r1, the merged model's actions differ from the unmerged ones by about a tenth of
+what training changed, in the same direction (dagger/README.md), so the pipeline keeps merging; this
+loader is for checks and for adapters whose merge is not available.
 
     from dagger.lora import load_policy
     policy, pre, post = load_policy("outputs/t3_kp/checkpoints/004000/pretrained_model")
@@ -67,7 +69,8 @@ def load_lora_pi0(policy_path, device: str = "cuda", tokenizer_path: str | None 
     n_lora = sum(1 for n, _ in policy.named_modules() if n.endswith("lora_A"))
     if not n_lora:
         raise RuntimeError(f"no LoRA layers were injected from {policy_path}")
-    policy._t3_peft = peft_model   # keep the wrapper alive
+    del peft_model   # the LoRA layers now live inside `policy`; keeping the wrapper as an attribute would
+    #                  register it as a submodule and make policy -> wrapper -> policy a cycle
     policy._t3_lora = {"adapter": str(Path(policy_path).resolve()), "base": str(base), "lora_modules": n_lora}
     policy.to(device)
     policy.eval()

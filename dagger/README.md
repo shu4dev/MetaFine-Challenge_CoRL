@@ -16,19 +16,21 @@ slider more often when it gets (a) expert corrections on the states it visits it
 | `df`, `dkpf`, `dcropf` | yes | as above | `round df 1` ...: gripper and normalisation fixed |
 
 Every arm is a fresh LoRA (r 16, all linear layers, 4000 steps, batch 4, lr 1e-4 to 1e-5) on top of
-merged B0, evaluated unmerged on the 100 dev scenes x red/blue (Understanding, replan every 25, torch seed 0).
+merged B0, merged, and evaluated on the 100 dev scenes x red/blue (Understanding, replan every 25, torch seed 0).
 
 ## Fixes after round 1 (2026-10-31)
 
-Three problems were found in the round-1 recipe (details and evidence: `dagger/TODO.md`, items DAG-2,
-DAG-5, DAG-12):
+Three suspected problems in the round-1 recipe were checked (details and evidence: `dagger/TODO.md`,
+items DAG-12, DAG-2, DAG-5); two were real:
 
-1. **Merged models are not the trained models.** `tools/merge_lora.py` adds the LoRA update into
-   bf16 weights; `tools/check_merge.py` shows that for the 4000-step arms 45-55 % of the update's
-   elements are rounded away (relative error 0.34-0.48; B0's 20k-step update: 0.11). Every arm is now
-   evaluated and rolled out as its LoRA checkpoint, unmerged (`dagger/lora.py`; `tools/run_eval.py`
-   and `dagger/rollout.py` accept a `pretrained_model` adapter folder). `bash dagger/run.sh eval NAME`
-   re-evaluates an existing arm that way. B0 itself stays merged: it is the base every arm trains on.
+1. **Checked, not a problem: merging LoRA into bf16.** `tools/merge_lora.py` adds the update into bf16
+   weights, and `tools/check_merge.py` shows that 45-55 % of a 4000-step arm's update elements are
+   rounded away (relative weight error 0.34-0.48; B0's 20k-step update 0.11). The actions barely
+   change, though: on 12 dev first frames with fixed noise, merged vs unmerged (`dagger/lora.py`)
+   differ by 0.002-0.003 (mean |action| 0.28), about a tenth of what the arm's training changed
+   (0.017-0.023), and the change keeps its direction (cosine 0.97-1.00) and size (ratio 1.01-1.08)
+   for b1 and dkp r1. Arms stay merged; `tools/run_eval.py --policy-path` and `dagger/rollout.py`
+   also accept a LoRA checkpoint folder and then load it unmerged.
 2. **The expert re-opened a closed gripper.** The planner starts with an OPEN gripper command, so from a
    state where the policy had already closed the gripper the label was "open, back off, close"
    (31/42 P1 segments). `relabel.py --keep-gripper` keeps it closed.
@@ -37,7 +39,9 @@ DAG-5, DAG-12):
    0.73-0.93x). `build_dataset.py aggregate --stats-from <original demos>` keeps B0's stats.
 
 Arms `d`, `dkp`, `dcrop` keep the round-1 recipe (2 and 3 unfixed); `df`, `dkpf`, `dcropf` are the
-fixed arms. `df` relabels the same round-1 branch states as `d` (both roll out B0).
+fixed arms. Their round 1 relabels the same round-1 branch states as `d` / `dkp` / `dcrop` (the
+rollout policies B0 / kp / crop are the same), so the fixed and unfixed arms differ only in the labels
+and the normalisation.
 
 ## Pieces
 
