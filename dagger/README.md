@@ -10,12 +10,34 @@ slider more often when it gets (a) expert corrections on the states it visits it
 | `b1` | | | `base b1` (control: same extra training on the original demos) |
 | `kp` | | keypoint | `base kp` |
 | `crop` | | crop | `base crop` |
-| `d` | yes | | `round d 1`, `round d 2` |
-| `dkp` | yes | keypoint | `round dkp 1`, `round dkp 2` (after `base kp`) |
-| `dcrop` | yes | crop | `round dcrop 1`, `round dcrop 2` (after `base crop`) |
+| `d` | yes | | `round d 1`, `round d 2` (round-1 recipe) |
+| `dkp` | yes | keypoint | `round dkp 1`, `round dkp 2` (after `base kp`; round-1 recipe) |
+| `dcrop` | yes | crop | `round dcrop 1`, `round dcrop 2` (after `base crop`; round-1 recipe) |
+| `df`, `dkpf`, `dcropf` | yes | as above | `round df 1` ...: gripper and normalisation fixed |
 
 Every arm is a fresh LoRA (r 16, all linear layers, 4000 steps, batch 4, lr 1e-4 to 1e-5) on top of
-merged B0, evaluated on the 100 dev scenes x red/blue (Understanding, replan every 25, torch seed 0).
+merged B0, evaluated unmerged on the 100 dev scenes x red/blue (Understanding, replan every 25, torch seed 0).
+
+## Fixes after round 1 (2026-10-31)
+
+Three problems were found in the round-1 recipe (details and evidence: `dagger/TODO.md`, items DAG-2,
+DAG-5, DAG-12):
+
+1. **Merged models are not the trained models.** `tools/merge_lora.py` adds the LoRA update into
+   bf16 weights; `tools/check_merge.py` shows that for the 4000-step arms 45-55 % of the update's
+   elements are rounded away (relative error 0.34-0.48; B0's 20k-step update: 0.11). Every arm is now
+   evaluated and rolled out as its LoRA checkpoint, unmerged (`dagger/lora.py`; `tools/run_eval.py`
+   and `dagger/rollout.py` accept a `pretrained_model` adapter folder). `bash dagger/run.sh eval NAME`
+   re-evaluates an existing arm that way. B0 itself stays merged: it is the base every arm trains on.
+2. **The expert re-opened a closed gripper.** The planner starts with an OPEN gripper command, so from a
+   state where the policy had already closed the gripper the label was "open, back off, close"
+   (31/42 P1 segments). `relabel.py --keep-gripper` keeps it closed.
+3. **DAgger arms trained under different normalisation.** lerobot-train takes the normalisation stats
+   from the training dataset, and the aggregate's stats differ from the original demos' (action std
+   0.73-0.93x). `build_dataset.py aggregate --stats-from <original demos>` keeps B0's stats.
+
+Arms `d`, `dkp`, `dcrop` keep the round-1 recipe (2 and 3 unfixed); `df`, `dkpf`, `dcropf` are the
+fixed arms. `df` relabels the same round-1 branch states as `d` (both roll out B0).
 
 ## Pieces
 

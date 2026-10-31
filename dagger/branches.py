@@ -13,7 +13,7 @@ stays down, so the expert could only demonstrate pressing both.
 Episodes that toggled only the target slider ("right") get a single random branch with probability
 --clean-prob, so the new data is not made of failures only.
 
-Writes <out>/branches.jsonl and <out>/states/<colour>_<seed>_t<step>.pkl (env state + scene record).
+Writes <out>/branches.jsonl and <out>/states/<colour>_<seed>_t<step>.pkl (env state, robot qpos, scene record).
 """
 from __future__ import annotations
 
@@ -81,7 +81,8 @@ def main() -> None:
             name = f"{rec['colour']}_{rec['seed']}_t{t:03d}"
             with open(args.out / "states" / f"{name}.pkl", "wb") as g:
                 pickle.dump({"state": rec["states"][t], "scene": rec["scene"], "seed": rec["seed"],
-                             "colour": rec["colour"], "t": t}, g, protocol=pickle.HIGHEST_PROTOCOL)
+                             "colour": rec["colour"], "t": t, "qpos": np.asarray(rec["qpos"][t])},
+                            g, protocol=pickle.HIGHEST_PROTOCOL)
             rows.append({"name": name, "seed": rec["seed"], "colour": rec["colour"], "t": t, "reason": reason,
                          "episode_outcome": rec["outcome"], "episode_length": int(rec["length"])})
     with open(args.out / "branches.jsonl", "w") as g:

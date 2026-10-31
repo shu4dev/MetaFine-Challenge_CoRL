@@ -24,6 +24,8 @@ Example::
 ``--target-mask`` feeds the T3 target view (tools/target_mask.py) into pi0's third image slot;
 ``--target-offset`` appends the target-minus-other slider pixel offset to the state instead/as well.
 ``--t3-hint keypoint|crop`` adds the dagger/hints.py hint a dagger/train.py checkpoint was trained with.
+``--policy-path`` may be a LoRA checkpoint folder (adapter_config.json): it is then loaded on its base
+model without merging (dagger/lora.py), i.e. exactly as trained; merged bf16 models lose part of the update.
 Any argument not listed below is passed through to the official eval script
 (e.g. ``--n-seeds 5``, ``--torch-seed 0``, ``--save-video``).
 """
@@ -205,9 +207,24 @@ def main() -> None:
     config_path = (Path(args.config).resolve() if args.config
                    else _REPO / "eval" / "configs" / f"{args.task}.yaml")
     cfg = load_task_config(str(config_path))
+    lora_base = None
+    if args.policy_path:
+        from dagger.lora import adapter_base, check_policy_dir, is_adapter
+        problem = check_policy_dir(args.policy_path)
+        if problem:
+            raise SystemExit(problem)
+        if is_adapter(args.policy_path):
+            lora_base = str(adapter_base(args.policy_path))
     started = datetime.now(timezone.utc)
-    run_dir = _REPO / args.runs_dir / started.astimezone().strftime("%Y-%m-%d_%H%M%S")
-    (run_dir / "episodes").mkdir(parents=True)
+    stamp = started.astimezone().strftime("%Y-%m-%d_%H%M%S")
+    for k in range(1, 100):  # two evaluations started in the same second get _2, _3, ...
+        run_dir = _REPO / args.runs_dir / (stamp if k == 1 else f"{stamp}_{k}")
+        try:
+            run_dir.mkdir(parents=True)
+            break
+        except FileExistsError:
+            continue
+    (run_dir / "episodes").mkdir()
     shutil.copy(config_path, run_dir / "config.yaml")
     shutil.copy(args.seeds, run_dir / "seeds.json")
 
@@ -215,7 +232,7 @@ def main() -> None:
         "status": "running",
         "task_id": args.task,
         "mode": args.mode,
-        "policy": {"path": args.policy_path, "url": args.policy_url},
+        "policy": {"path": args.policy_path, "url": args.policy_url, "lora_base": lora_base},
         "config_file": str(config_path),
         "n_action_steps": args.n_action_steps,
         "guidance": args.guidance, "guidance_swap": args.guidance_swap if args.guidance is not None else None,
@@ -234,6 +251,9 @@ def main() -> None:
     module = importlib.import_module(TASK_MODULES[args.task])
     recorder = TrajectoryRecorder(module.run_episode, run_dir / "episodes")
     module.run_episode = recorder
+    if lora_base:  # unmerged LoRA on its base model (dagger/lora.py)
+        from dagger.lora import load_lora_pi0
+        module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
             or args.t3_hint):
         if not args.policy_path:

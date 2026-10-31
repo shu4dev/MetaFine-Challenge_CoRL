@@ -15,6 +15,15 @@ For each branch, in its own process:
 Writes <branches dir>/relabel/<name>/status.json for every branch (kept on failure, for the stats)
 and prints success rates by branch reason. Branches with a status.json are skipped on a rerun.
 --videos N also writes <branches dir>/videos/<name>.mp4 (base | hand camera) for N labelled segments.
+
+--keep-gripper: the planner starts every branch with an OPEN gripper command and closes it only at
+the pre-grasp pose, so from a state where the policy has already closed the gripper the label is
+"open fully, back off, close again", which the original demos never do (their gripper command
+changes sign once). With the flag, a branch whose gripper is closing or closed (finger width below
+--closed-width) keeps the CLOSED command throughout. Off by default: round-1 data of the d / dkp /
+dcrop arms was made without it (dagger/run.sh passes it for the fixed arms).
+status.json also records the gripper width at the branch and start_qpos_err, the largest joint
+difference between the branch state and the first frame of the replayed segment.
 """
 from __future__ import annotations
 
@@ -53,7 +62,8 @@ def run(job: dict) -> dict:
     d.mkdir(parents=True, exist_ok=True)
     br = pickle.loads(Path(job["state_file"]).read_bytes())
     status = {k: job[k] for k in ("name", "seed", "colour", "t", "reason")}
-    status.update(planner_ok=False, other_toggled=None, planner_steps=0, replay_ok=False, frames=0, error=None)
+    status.update(planner_ok=False, other_toggled=None, planner_steps=0, replay_ok=False, frames=0, error=None,
+                  gripper_width0=None, kept_closed=False, start_qpos_err=None)
     env = None
     try:
         env = gym.make("toggle_switch_table", obs_mode="none", control_mode="pd_joint_pos", render_mode="rgb_array",
@@ -80,6 +90,11 @@ def run(job: dict) -> dict:
 
         planner = PandaArmMotionPlanningSolver(env, vis=False, base_pose=base.agent.robot.pose,
                                                visualize_target_grasp_pose=False, print_env_info=False)
+        width = float(common.to_numpy(base.agent.robot.get_qpos()).reshape(-1)[7:9].sum())
+        status["gripper_width0"] = round(width, 4)
+        if job["keep_gripper"] and width < job["closed_width"]:
+            planner.gripper_state = planner.CLOSED   # follow_path sends this with every waypoint
+            status["kept_closed"] = True
         res = MP_SOLUTIONS["toggle_switch"](planner, part_name="button", verbose=False)
         ok = res != -1 and _flag(res[4].get("success", False))
         ev = base.evaluate()
@@ -103,11 +118,32 @@ def run(job: dict) -> dict:
             import h5py
             with h5py.File(d / RGB_H5) as f:
                 status["frames"] = int(f["traj_0"]["actions"].shape[0])
+                q0 = f["traj_0"]["obs"]["agent"]["qpos"][0]
+            if job.get("branch_qpos") is not None:
+                status["start_qpos_err"] = float(np.abs(np.asarray(q0, np.float64).reshape(-1)[:9]
+                                                        - np.asarray(job["branch_qpos"], np.float64)[:9]).max())
     if not status["replay_ok"]:
         for f in d.glob("trajectory*"):
             f.unlink()
     (d / "status.json").write_text(json.dumps(status) + "\n")
     return status
+
+
+def add_branch_qpos(branches: Path, jobs: list[dict]) -> None:
+    """Robot qpos at each branch: stored in the state file by dagger/branches.py, else taken from the
+    rollout it branched from (state files written before branches.py stored it); each rollout is read once."""
+    rollout, rec = None, None
+    for j in sorted(jobs, key=lambda j: (j["colour"], j["seed"])):
+        st = pickle.loads(Path(j["state_file"]).read_bytes())
+        j["branch_qpos"] = None
+        if st.get("qpos") is not None:
+            j["branch_qpos"] = [float(x) for x in st["qpos"]]
+            continue
+        path = branches / "rollouts" / f"{j['colour']}_{j['seed']}.pkl"
+        if path != rollout:
+            rollout, rec = path, (pickle.loads(path.read_bytes()) if path.exists() else None)
+        if rec is not None:
+            j["branch_qpos"] = [float(x) for x in rec["qpos"][int(j["t"])]]
 
 
 def main() -> None:
@@ -116,14 +152,19 @@ def main() -> None:
     p.add_argument("--procs", type=int, default=16)
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--videos", type=int, default=0, help="write mp4s of this many labelled segments")
+    p.add_argument("--keep-gripper", action="store_true",
+                   help="keep the gripper closed when the branch state has it closing/closed (see above)")
+    p.add_argument("--closed-width", type=float, default=0.07,
+                   help="finger width (m, both fingers; fully open 0.08) below which the gripper counts as closing")
     args = p.parse_args()
 
     rows = [json.loads(line) for line in (args.branches / "branches.jsonl").read_text().splitlines() if line]
     rows = rows[: args.limit]
     out = args.branches / "relabel"
-    jobs = [{**r, "dir": str(out / r["name"]), "state_file": str(args.branches / "states" / f"{r['name']}.pkl")}
-            for r in rows]
+    jobs = [{**r, "dir": str(out / r["name"]), "state_file": str(args.branches / "states" / f"{r['name']}.pkl"),
+             "keep_gripper": args.keep_gripper, "closed_width": args.closed_width} for r in rows]
     todo = [j for j in jobs if not (Path(j["dir"]) / "status.json").exists()]
+    add_branch_qpos(args.branches, todo)
     print(f"[relabel] {len(jobs)} branches, {len(jobs) - len(todo)} done already", flush=True)
     mp.set_start_method("spawn")
     with mp.Pool(args.procs, maxtasksperchild=1) as pool:
@@ -134,6 +175,10 @@ def main() -> None:
 
     stats = [json.loads((Path(j["dir"]) / "status.json").read_text()) for j in jobs
              if (Path(j["dir"]) / "status.json").exists()]
+    kept = sum(bool(s.get("kept_closed")) for s in stats)
+    errs = [s["start_qpos_err"] for s in stats if s.get("start_qpos_err") is not None]
+    print(f"[relabel] gripper kept closed in {kept}/{len(stats)} branches (--keep-gripper {args.keep_gripper}); "
+          f"segment start vs branch qpos: max err {max(errs) if errs else float('nan'):.2e} over {len(errs)}")
     print("[relabel] reason        n  planner  replay  other_toggled_after  frames")
     for reason in sorted({s["reason"] for s in stats}) + ["ALL"]:
         g = [s for s in stats if reason in ("ALL", s["reason"])]

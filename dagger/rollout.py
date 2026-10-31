@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run a pi0 policy on T3 jobs and keep what DAgger needs to branch the expert off its states.
 
-    python dagger/rollout.py --policy-path <merged_model> --jobs dagger/jobs/r1.txt --out <dir> \\
+    python dagger/rollout.py --policy-path <model or LoRA checkpoint> --jobs dagger/jobs/r1.txt --out <dir> \\
         [--hint keypoint|crop] [--n-action-steps 25]
 
 jobs: one "seed colour" per line. Env, policy loading and the step loop are the official eval's
@@ -156,7 +156,8 @@ def main() -> None:
 
     from dagger.hints import CROP, enable_hint
     from eval.eval_toggle_switch import _make_env, _variant_extra
-    from utils.eval_common import build_base_env_kwargs, load_pi0_policy, load_task_config
+    from dagger.lora import load_policy
+    from utils.eval_common import build_base_env_kwargs, load_task_config
 
     jobs = read_jobs(args.jobs)[: args.limit]
     out = args.out
@@ -167,7 +168,7 @@ def main() -> None:
 
     if todo:
         cfg = load_task_config(REPO / args.config)
-        policy, pre, post = load_pi0_policy(args.policy_path, device=args.device, tokenizer_path=args.tokenizer_path)
+        policy, pre, post = load_policy(args.policy_path, device=args.device, tokenizer_path=args.tokenizer_path)
         policy.config.n_action_steps = args.n_action_steps
         policy.reset()
         enable_hint(policy, args.hint, args.crop or CROP)
