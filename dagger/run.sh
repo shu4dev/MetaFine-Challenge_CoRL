@@ -11,7 +11,10 @@
 #                                               #   to run beside other trainings; round then trains only
 #   bash dagger/run.sh bc bc|bckp|bccrop        # equal-budget BC control: fresh expert demos, no DAgger
 #                                               #   (COLLECT_ONLY=1: only build the shared BC data)
-#   bash dagger/run.sh eval NAME                # evaluate outputs/NAME again (e.g. t3_kp, t3_dkp_r1)
+#   bash dagger/run.sh eval NAME                # evaluate outputs/NAME (or b0) again (e.g. t3_kp, t3_dkp_r1)
+#   bash dagger/run.sh verify                   # is the official SR better than B0? held-out test scenes,
+#                                               #   training-seed replicates, dagger/significance.py
+#   bash dagger/run.sh probe                    # where is red/blue lost: vision -> Gemma -> actions
 #   bash dagger/run.sh compare                  # table of the latest eval of every name (reference = B0)
 #   bash dagger/run.sh diag                     # dagger/diagnose.py on every eval and branch dir -> $WORK/diag
 #
@@ -29,13 +32,22 @@
 # seed 0). Merging rounds away many small weight updates (tools/check_merge.py) but barely changes the
 # actions (dagger/README.md); dagger/lora.py loads a LoRA checkpoint unmerged if ever needed.
 # Logs: $WORK/logs/. Overridable environment variables: B0 STEPS CROP PROCS PER_EPISODE LIMIT CONDA_ENV
-# WORK, and EVAL_ARGS (extra tools/run_eval.py arguments, e.g. "--n-seeds 20" for a quick look).
+# WORK, EVAL_ARGS (extra tools/run_eval.py arguments, e.g. "--n-seeds 20" for a quick look), and
+#   TRAIN_SEED  training seed of base / bc / round 1 (default 1000); others are named NAME@ts<seed>
+#   EVAL_SET    dev (default) | test: the held-out scenes of dagger/make_test_seeds.py, runs named NAME@test
+#   TSEED       torch seed of an evaluation (default 0); others are named NAME[@test]@s<seed>
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORK=${WORK:-$REPO/dagger/work}
 B0=${B0:-$REPO/outputs/lora_pi0_toggle_switch_table_s1000/checkpoints/020000/merged_model}
 ORIG=$REPO/demos/CoRL/toggle_switch_table/mixed/lerobot
 DEV_SEEDS=$REPO/eval/seeds/dev/toggle_switch_table_100.json
+TEST_SEEDS=$REPO/dagger/jobs/test_seeds_200.json
+TRAIN_SEED=${TRAIN_SEED:-1000}
+EVAL_SET=${EVAL_SET:-dev}
+TSEED=${TSEED:-0}
+case $EVAL_SET in dev) SEEDS_FILE=$DEV_SEEDS ;; test) SEEDS_FILE=$TEST_SEEDS ;;
+  *) echo "EVAL_SET must be dev or test" >&2; exit 1 ;; esac
 PI0_REV=26b99b9439acb1e352439e34ee9c67af0d76efa3   # as tools/t3_lora_baseline.sh
 STEPS=${STEPS:-4000}
 CROP=${CROP:-96}
@@ -65,7 +77,15 @@ model_of() {  # NAME -> its newest finished merge, else where $STEPS steps will 
   local m; m=$(ls -d "$REPO/outputs/$1"/checkpoints/*/merged_model/merged_from.txt 2>/dev/null | sort | tail -1)
   if [ -n "$m" ]; then dirname "$m"; else echo "$REPO/outputs/$1/checkpoints/$(printf %06d "$STEPS")/merged_model"; fi
 }
-arm_of() { local a=${1#t3_}; echo "${a%_r[0-9]*}"; }   # t3_dkp_r1 -> dkp
+arm_of() { local a=${1#t3_}; a=${a%%@*}; echo "${a%_r[0-9]*}"; }   # t3_dkp_r1, t3_bckp@ts2000 -> dkp, bckp
+tsuffix() { if [ "$TRAIN_SEED" != 1000 ]; then echo "@ts$TRAIN_SEED"; fi; }
+run_name() {  # NAME -> the name its evaluation is recorded under (eval set and torch seed)
+  local n=$1
+  if [ "$EVAL_SET" = test ]; then n=$n@test; fi
+  if [ "$TSEED" != 0 ]; then n=$n@s$TSEED; fi
+  echo "$n"
+}
+have_run() { [ -f "$WORK/runs.tsv" ] && awk -F'\t' -v n="$1" '$1 == n {f = 1} END {exit !f}' "$WORK/runs.tsv"; }
 need() { [ -e "$1" ] || { echo "missing $1${2:+ ($2)}" >&2; exit 1; }; }
 # PI0Policy.from_pretrained silently returns an untrained model for a folder without model.safetensors.
 # need_full: a full model (B0, the base every arm trains from). need_policy: full model or LoRA checkpoint
@@ -81,16 +101,19 @@ record_run() {  # NAME LOG: the last run folder printed into LOG
   if [ -n "$run" ]; then printf '%s\t%s\n' "$1" "$run" >> "$WORK/runs.tsv"; fi
 }
 
-# evaluate NAME POLICY HINT NOTE
+# evaluate NAME POLICY HINT NOTE (on $EVAL_SET with torch seed $TSEED, recorded as run_name NAME)
 evaluate() {
-  local log=$WORK/logs/$1.log flags=()
+  local name; name=$(run_name "$1")
+  local log=$WORK/logs/$name.log flags=()
   need_policy "$2" "evaluated policy"
+  need "$SEEDS_FILE" "test scenes: python dagger/make_test_seeds.py"
   if [ "$3" != none ]; then flags=(--t3-hint "$3" --t3-crop "$CROP"); fi
-  echo "== $(date) evaluating $1" | tee -a "$log"
+  echo "== $(date) evaluating $name" | tee -a "$log"
   python tools/run_eval.py --task toggle_switch_table --policy-path "$2" "${flags[@]}" \
-    --seeds "$DEV_SEEDS" --mode understanding --torch-seed 0 --n-action-steps 25 --note "$4" ${EVAL_ARGS:-} \
+    --seeds "$SEEDS_FILE" --mode understanding --torch-seed "$TSEED" --n-action-steps 25 \
+    --note "$4 [$EVAL_SET scenes, torch seed $TSEED]" ${EVAL_ARGS:-} \
     2>&1 | tee -a "$log" | grep -E "SR=|confusion|run folder"
-  record_run "$1" "$log"
+  record_run "$name" "$log"
 }
 
 # train_eval NAME DATASET SCENES HINT: fresh LoRA on B0, merge, evaluate
@@ -103,7 +126,7 @@ train_eval() {
     T3_HINT=$hint T3_SCENES=$scenes T3_CROP=$CROP python dagger/train.py \
       --policy.path="$B0" \
       --dataset.repo_id="$(basename "$data")" --dataset.root="$data" --dataset.video_backend=pyav \
-      --output_dir="$out" --job_name="$name" --steps="$STEPS" --batch_size=4 --num_workers=8 --seed=1000 \
+      --output_dir="$out" --job_name="$name" --steps="$STEPS" --batch_size=4 --num_workers=8 --seed="$TRAIN_SEED" \
       --save_freq="$STEPS" --log_freq=100 --policy.push_to_hub=false --policy.device=cuda \
       --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false \
       --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5 \
@@ -178,11 +201,15 @@ case ${1:-} in
   base)
     arm=${2:?arm: b1 | kp | crop}; hint=$(hint_of "$arm")
     need "$WORK/mixed_scenes.json" "run: bash dagger/run.sh prepare"
-    train_eval "t3_$arm" "$ORIG" "$WORK/mixed_scenes.json" "$hint"
+    train_eval "t3_$arm$(tsuffix)" "$ORIG" "$WORK/mixed_scenes.json" "$hint"
     ;;
   round|collect)  # collect = everything but training, to run beside another arm's training
     arm=${2:?arm: d | dkp | dcrop | df | dkpf | dcropf}; round=${3:?round: 1 | 2}; hint=$(hint_of "$arm")
     arm_opts "$arm"
+    if [ "$round" != 1 ] && [ "$TRAIN_SEED" != 1000 ]; then
+      echo "TRAIN_SEED replicates are for round 1 (they share its data); round $round would need its own rollouts" >&2
+      exit 1
+    fi
     need "$WORK/mixed_scenes.json" "run: bash dagger/run.sh prepare"
     if [ "$round" = 1 ]; then  # round 1 rolls out the arm's no-DAgger model
       case $arm in d|df) pname='' ;; dkp|dkpf) pname=t3_kp ;; dcrop|dcropf) pname=t3_crop ;; esac
@@ -208,7 +235,7 @@ case ${1:-} in
           | tee -a "$WORK/logs/collect_${arm}_r$round.log" | grep -E "^\[check\]"
       fi
     ) 9>"$WORK/$arm/r$round.lock"
-    if [ "$1" = round ]; then train_eval "t3_${arm}_r$round" "$data" "$data/t3_scenes.json" "$hint"; fi
+    if [ "$1" = round ]; then train_eval "t3_${arm}_r$round$(tsuffix)" "$data" "$data/t3_scenes.json" "$hint"; fi
     ;;
   bc)
     arm=${2:?arm: bc | bckp | bccrop}; hint=$(hint_of "$arm")
@@ -238,12 +265,43 @@ case ${1:-} in
       fi
     ) 9>"$d.lock"
     if [ "${COLLECT_ONLY:-0}" = 1 ]; then exit 0; fi   # build the shared BC data beside another training
-    train_eval "t3_$arm" "$data" "$data/t3_scenes.json" "$hint"
+    train_eval "t3_$arm$(tsuffix)" "$data" "$data/t3_scenes.json" "$hint"
     ;;
-  eval)  # evaluate a trained arm again (e.g. with EVAL_ARGS="--torch-seed 1"), with the arm's hint
-    name=${2:?name: t3_b1 | t3_kp | t3_dkp_r1 | ...}; hint=$(hint_of "$(arm_of "$name")")
-    need "$(model_of "$name")/merged_from.txt" "$name is not trained and merged yet"
-    evaluate "$name" "$(model_of "$name")" "$hint" "$name: re-evaluated, hint $hint (crop $CROP) ${EVAL_ARGS:-}"
+  eval)  # evaluate a trained arm (or b0) again, with the arm's hint, on $EVAL_SET with torch seed $TSEED
+    name=${2:?name: b0 | t3_b1 | t3_kp | t3_dkp_r1 | t3_bckp@ts2000 | ...}
+    if [ "$name" = b0 ]; then
+      need_full "$B0" "B0"
+      evaluate b0 "$B0" none "b0: Josh's 20k LoRA baseline"
+    else
+      hint=$(hint_of "$(arm_of "$name")")
+      need "$(model_of "$name")/merged_from.txt" "$name is not trained and merged yet"
+      evaluate "$name" "$(model_of "$name")" "$hint" "$name: re-evaluated, hint $hint (crop $CROP)"
+    fi
+    ;;
+  verify)  # Is the official SR better than Josh's baseline B0? All steps skip what is already done.
+    me=$REPO/dagger/run.sh
+    if [ ! -f "$TEST_SEEDS" ]; then python dagger/make_test_seeds.py --out "$TEST_SEEDS" 2>&1 | grep -E "^\[test seeds\]|Error"; fi
+    for n in b0 t3_bckp t3_b1 t3_dkpf_r2; do      # existing models on the held-out scenes
+      have_run "$n@test" || EVAL_SET=test TSEED=0 bash "$me" eval "$n"
+    done
+    have_run "b0@test@s1" || EVAL_SET=test TSEED=1 bash "$me" eval b0   # B0 is one model: a 2nd noise seed
+    for ts in ${VERIFY_TRAIN_SEEDS:-2000 3000}; do  # bckp's training variance: same data, new LoRA seed
+      [ -f "$(model_of "t3_bckp@ts$ts")/merged_from.txt" ] || TRAIN_SEED=$ts EVAL_SET=dev TSEED=0 bash "$me" bc bckp
+      have_run "t3_bckp@ts$ts@test" || EVAL_SET=test TSEED=0 bash "$me" eval "t3_bckp@ts$ts"
+    done
+    python dagger/significance.py --ref b0 --arm t3_bckp --arm t3_dkpf_r2 --arm t3_b1 --set test \
+      --runs "$WORK/runs.tsv" 2>&1 | tee "$WORK/verify.txt"
+    ;;
+  probe)  # dagger/probe.py on B0 and the main arms (PROBE_MODELS overrides the arms), dev + test scenes
+    out=$WORK/probe; mkdir -p "$out"
+    seeds=("$DEV_SEEDS"); if [ -f "$TEST_SEEDS" ]; then seeds+=("$TEST_SEEDS"); fi
+    models=("b0=$B0:none")
+    for n in ${PROBE_MODELS:-t3_b1 t3_kp t3_bckp t3_dkpf_r2}; do
+      need "$(model_of "$n")/merged_from.txt" "$n is not trained and merged yet"
+      models+=("$n=$(model_of "$n"):$(hint_of "$(arm_of "$n")")")
+    done
+    python dagger/probe.py extract "${models[@]}" --seeds "${seeds[@]}" --out "$out" 2>&1 | grep -E "^\[probe\]|Error"
+    python dagger/probe.py report "$out" 2>&1 | tee "$out/report.txt"
     ;;
   compare)  # latest evaluation per name, in order of first appearance
     need "$WORK/runs.tsv" "no evals yet"

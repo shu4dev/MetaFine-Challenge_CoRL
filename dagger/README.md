@@ -69,6 +69,22 @@ DAgger job scenes (r1 + r2 jobs, 400 candidates, ~99 frames each, a random subse
 segment frames), with the same normalisation and recipe as the fixed DAgger arms. DAgger vs BC then isolates
 "labels on the policy's own states" from "more expert data".
 
+## Verification and probes (2026-11-01)
+
+**Did the official SR improve over Josh's baseline B0?** (`bash dagger/run.sh verify`, `dagger/significance.py`)
+The dev scenes chose the hints and arms, so the claim is tested on 200 held-out scenes
+(`dagger/make_test_seeds.py`: planner-solvable for both colours like the dev seeds, disjoint from every seed used
+so far) x red/blue = 400 episodes per run. B0 gets two torch seeds (it is one fixed model); bckp gets three
+training seeds (`TRAIN_SEED`, same data, new LoRA init and data order) to include training variance; b1 and
+dkpf r2 one run each. Episodes are paired by scene and instruction; the success difference gets a bootstrap 95 %
+CI over scenes and a scene-level sign-flip p value, for the official success and for right-only.
+
+**Where is red/blue lost?** (`bash dagger/run.sh probe`, `dagger/probe.py`) On the first frame of the
+held-out scenes, linear probes read (1) the red slider's side from the SigLIP tokens Gemma receives, (2) the
+instructed slider's side from Gemma 2B's hidden states layer by layer (image features alone are at 50 % by
+construction, since every scene appears with both instructions), and (3) the instructed side from the action
+chunk; plus the action change from swapping the colour word or the keypoint, and a word-vs-keypoint conflict test.
+
 ## Pieces
 
 - `hints.py`: the two hints, shared by training, rollouts and evaluation. From the scene's first
