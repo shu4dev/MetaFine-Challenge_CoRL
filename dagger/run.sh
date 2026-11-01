@@ -9,14 +9,20 @@
 #   bash dagger/run.sh round ARM 1|2            # DAgger round: rollouts, expert labels, train, eval
 #   bash dagger/run.sh collect ARM 1|2          # the same without training (waits for its rollout policy),
 #                                               #   to run beside other trainings; round then trains only
+#   bash dagger/run.sh bc bc|bckp|bccrop        # equal-budget BC control: fresh expert demos, no DAgger
 #   bash dagger/run.sh eval NAME                # evaluate outputs/NAME again (e.g. t3_kp, t3_dkp_r1)
 #   bash dagger/run.sh compare                  # table of the latest eval of every name (reference = B0)
+#   bash dagger/run.sh diag                     # dagger/diagnose.py on every eval and branch dir -> $WORK/diag
 #
 # Arms: b1 = more training only (control), kp / crop = hint only, d = DAgger only, dkp / dcrop = both.
 # DAgger arms d, dkp, dcrop use the round-1 recipe, which has two flaws: the expert re-opens a gripper
 # the policy already closed (relabel.py --keep-gripper) and the aggregate's normalisation stats replace
 # B0's (build_dataset.py aggregate --stats-from). df, dkpf, dcropf are the same arms with both fixed;
 # their round 1 relabels the round-1 branch states of d / dkp / dcrop (same rollout policies).
+# bc, bckp, bccrop: the behaviour-cloning control for DAgger with the same expert budget. The planner
+# demonstrates from the reset states of the DAgger job scenes (dagger/jobs/r1.txt + r2.txt), and a random
+# subset is kept until it has as many frames as df's round-1 expert segments (BC_FRAMES overrides);
+# trained on the original demos + these, with the original normalisation stats, like df / dkpf / dcropf.
 # Every model is a fresh LoRA on top of B0 (merged), trained $STEPS steps on its dataset, merged into
 # bf16 weights and evaluated on the 100 dev scenes x red/blue (Understanding, replan every 25, torch
 # seed 0). Merging rounds away many small weight updates (tools/check_merge.py) but barely changes the
@@ -43,7 +49,7 @@ cd "$REPO"
 mkdir -p "$WORK/logs"
 
 hint_of() {  # arm -> none | keypoint | crop
-  case $1 in kp|dkp|dkpf) echo keypoint ;; crop|dcrop|dcropf) echo crop ;; b1|d|df) echo none ;;
+  case $1 in kp|dkp|dkpf|bckp) echo keypoint ;; crop|dcrop|dcropf|bccrop) echo crop ;; b1|d|df|bc) echo none ;;
     *) echo "unknown arm $1" >&2; return 1 ;; esac
 }
 KEEP_GRIP='' ORIG_STATS='' SHARE=''
@@ -65,6 +71,10 @@ need() { [ -e "$1" ] || { echo "missing $1${2:+ ($2)}" >&2; exit 1; }; }
 # whose base exists (dagger/lora.py loads it unmerged).
 need_full() { need "$1/model.safetensors" "${2:-} - needs a merged model, not a LoRA adapter folder"; }
 need_policy() { python dagger/lora.py "$1" || { echo "  (${2:-policy})" >&2; exit 1; }; }
+latest_runs() {  # name=run dir of the latest evaluation of every name in runs.tsv, in order of first appearance
+  awk -F'\t' '{if (!($1 in r)) o[++n] = $1; r[$1] = $2} END {for (i = 1; i <= n; i++) print o[i] "=" r[o[i]]}' \
+    "$WORK/runs.tsv"
+}
 record_run() {  # NAME LOG: the last run folder printed into LOG
   local run; run=$(grep -o "run folder: .*" "$2" | tail -1 | cut -d' ' -f3)
   if [ -n "$run" ]; then printf '%s\t%s\n' "$1" "$run" >> "$WORK/runs.tsv"; fi
@@ -199,6 +209,35 @@ case ${1:-} in
     ) 9>"$WORK/$arm/r$round.lock"
     if [ "$1" = round ]; then train_eval "t3_${arm}_r$round" "$data" "$data/t3_scenes.json" "$hint"; fi
     ;;
+  bc)
+    arm=${2:?arm: bc | bckp | bccrop}; hint=$(hint_of "$arm")
+    case $arm in bc|bckp|bccrop) ;; *) echo "unknown BC arm $arm" >&2; exit 1 ;; esac
+    need "$WORK/mixed_scenes.json" "run: bash dagger/run.sh prepare"
+    d=$WORK/bc; data=$d/dataset; log=$WORK/logs/collect_bc.log
+    mkdir -p "$d"
+    (  # one builder: the three BC arms share the dataset
+      flock 9
+      if [ ! -f "$data/t3_scenes.json" ]; then
+        if [ -n "${BC_FRAMES:-}" ]; then frames=$BC_FRAMES; else
+          need "$WORK/df/r1/segments/meta/info.json" "df's round-1 segments set the BC budget: bash dagger/run.sh collect df 1, or set BC_FRAMES"
+          frames=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['total_frames'])" \
+            "$WORK/df/r1/segments/meta/info.json")
+        fi
+        echo "== $(date) reset states of the r1 + r2 job scenes" | tee -a "$log"
+        python dagger/rollout.py --reset-only --jobs dagger/jobs/r1.txt dagger/jobs/r2.txt --out "$d/rollouts" \
+          2>&1 | tee -a "$log" | grep -E "^\[rollout\] [0-9]"
+        [ -f "$d/branches.jsonl" ] || python dagger/branches.py "$d/rollouts" "$d" --reset-only 2>&1 | tee -a "$log"
+        echo "== $(date) expert demos ($PROCS processes)" | tee -a "$log"
+        python dagger/relabel.py "$d" --procs "$PROCS" --videos "${VIDEOS:-4}" --keep-gripper \
+          2>&1 | tee -a "$log" | grep -E "^\[relabel\] "
+        [ -f "$d/segments/t3_scenes.json" ] || python dagger/build_dataset.py segments "$d" "$d/segments" \
+          --match-frames "$frames" 2>&1 | tee -a "$log" | grep -E "^\[(segments|check)\]"
+        python dagger/build_dataset.py aggregate "$data" "$ORIG:$WORK/mixed_scenes.json" "$d/segments" \
+          --stats-from "$ORIG" 2>&1 | tee -a "$log" | grep -E "^\[check\]"
+      fi
+    ) 9>"$d.lock"
+    train_eval "t3_$arm" "$data" "$data/t3_scenes.json" "$hint"
+    ;;
   eval)  # evaluate a trained arm again (e.g. with EVAL_ARGS="--torch-seed 1"), with the arm's hint
     name=${2:?name: t3_b1 | t3_kp | t3_dkp_r1 | ...}; hint=$(hint_of "$(arm_of "$name")")
     need "$(model_of "$name")/merged_from.txt" "$name is not trained and merged yet"
@@ -206,11 +245,29 @@ case ${1:-} in
     ;;
   compare)  # latest evaluation per name, in order of first appearance
     need "$WORK/runs.tsv" "no evals yet"
-    mapfile -t latest < <(awk -F'\t' '{if (!($1 in r)) o[++n] = $1; r[$1] = $2}
-                                      END {for (i = 1; i <= n; i++) print o[i] "=" r[o[i]]}' "$WORK/runs.tsv")
+    mapfile -t latest < <(latest_runs)
     ref=(); rest=()
     for x in "${latest[@]}"; do if [ "${x%%=*}" = b0 ]; then ref=("$x"); else rest+=("$x"); fi; done
     python dagger/analyze.py "${ref[@]}" "${rest[@]}"
+    ;;
+  diag)
+    need "$WORK/runs.tsv" "no evals yet"
+    out=$WORK/diag; mkdir -p "$out"
+    [ -f "$out/geometry_dev.json" ] || python dagger/diagnose.py geometry --seeds "$DEV_SEEDS" \
+      --out "$out/geometry_dev.json" 2>&1 | grep -E "^\[geometry\]"
+    mapfile -t latest < <(latest_runs)
+    ref=(); grep -q "^b0=" <(printf '%s\n' "${latest[@]}") && ref=(--ref b0)
+    python dagger/diagnose.py episodes "${latest[@]}" --geometry "$out/geometry_dev.json" "${ref[@]}" --out "$out" \
+      2>&1 | tee "$out/episodes.txt" | grep -v -i warn
+    dirs=()
+    for b in "$WORK"/*/r[0-9]*; do
+      if [ -d "$b/relabel" ]; then dirs+=("$(basename "$(dirname "$b")")_$(basename "$b")=$b"); fi
+    done
+    if [ -d "$WORK/bc/relabel" ]; then dirs+=("bc=$WORK/bc"); fi
+    if [ ${#dirs[@]} -gt 0 ]; then
+      python dagger/diagnose.py segments "${dirs[@]}" --out "$out" 2>&1 | tee "$out/segments.txt"
+      python dagger/diagnose.py collect "${dirs[@]}" 2>&1 | tee "$out/collect.txt"
+    fi
     ;;
   *)
     sed -n '2,15p' "$0"; exit 1 ;;

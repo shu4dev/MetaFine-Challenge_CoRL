@@ -12,6 +12,8 @@ Branches always come before the first slider toggle: once the policy has pressed
 stays down, so the expert could only demonstrate pressing both.
 Episodes that toggled only the target slider ("right") get a single random branch with probability
 --clean-prob, so the new data is not made of failures only.
+--reset-only takes step 0 of every episode instead (reason "reset"): with dagger/rollout.py --reset-only
+these are the start states of fresh expert demos for the equal-budget behaviour-cloning control.
 
 Writes <out>/branches.jsonl and <out>/states/<colour>_<seed>_t<step>.pkl (env state, robot qpos, scene record).
 """
@@ -70,6 +72,7 @@ def main() -> None:
     p.add_argument("--back", type=int, default=10, help="steps before an event to branch at (20 Hz)")
     p.add_argument("--min-gap", type=int, default=10)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--reset-only", action="store_true", help="one branch per episode at step 0 (reason 'reset')")
     args = p.parse_args()
 
     rng = np.random.default_rng(args.seed)
@@ -77,7 +80,9 @@ def main() -> None:
     rows = []
     for f in sorted(args.rollouts.glob("*.pkl")):
         rec = pickle.loads(f.read_bytes())
-        for t, reason in pick(rec, rng, args.per_episode, args.clean_prob, args.back, args.min_gap):
+        picks = [(0, "reset")] if args.reset_only else pick(rec, rng, args.per_episode, args.clean_prob, args.back,
+                                                             args.min_gap)
+        for t, reason in picks:
             name = f"{rec['colour']}_{rec['seed']}_t{t:03d}"
             with open(args.out / "states" / f"{name}.pkl", "wb") as g:
                 pickle.dump({"state": rec["states"][t], "scene": rec["scene"], "seed": rec["seed"],

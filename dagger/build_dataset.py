@@ -25,6 +25,8 @@ control arm (b1/kp/crop train on the original demos) has. --stats-from <original
 dataset's stats.json, so every arm keeps B0's normalisation. Off by default: the round-1 d / dkp /
 dcrop datasets were built without it (dagger/run.sh passes it for the fixed arms).
 Both commands build into <out>.tmp and rename it when complete, so an interrupted build can be rerun.
+segments --match-frames N keeps a seeded random subset of the usable segments whose frames first reach N
+(the equal-budget behaviour-cloning control matches the expert frames of a DAgger arm).
 """
 from __future__ import annotations
 
@@ -169,6 +171,9 @@ def main() -> None:
     a.add_argument("out", type=Path)
     a.add_argument("--max-start-err", type=float, default=1e-3,
                    help="drop segments whose first qpos differs from the branch state by more (rad / m)")
+    a.add_argument("--match-frames", type=int, default=None,
+                   help="keep a random subset of segments until their frames reach this many")
+    a.add_argument("--seed", type=int, default=0, help="subset order for --match-frames")
     a = sub.add_parser("aggregate")
     a.add_argument("out", type=Path)
     a.add_argument("parts", nargs="+")
@@ -202,6 +207,19 @@ def main() -> None:
               f"gripper kept closed in {sum(bool(s.get('kept_closed')) for s in status.values())}")
         if not dirs:
             raise SystemExit(f"no relabelled segments in {rel}")
+        if args.match_frames:
+            import numpy as np
+            order = np.random.default_rng(args.seed).permutation(len(dirs))
+            keep, total = [], 0
+            for i in order:
+                if total >= args.match_frames:
+                    break
+                keep.append(dirs[i])
+                total += int(status[dirs[i]]["frames"])
+            if total < args.match_frames:
+                raise SystemExit(f"only {total} frames in {len(dirs)} usable segments, {args.match_frames} wanted")
+            dirs = sorted(keep)
+            print(f"[segments] --match-frames {args.match_frames}: kept {len(dirs)} segments, {total} frames")
         scenes = [pickle.loads((args.branches / "states" / f"{d.name}.pkl").read_bytes())["scene"] for d in dirs]
         out = args.out.resolve()
         tmp = staging(out)

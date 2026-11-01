@@ -11,6 +11,10 @@ visits in evaluation. Per episode it writes
                                 sliders are toggled, both slider grasp points, the scene record
   <out>/frame0/<colour>_<seed>.png   first base-camera frame
 and <out>/rollouts.csv summarises all episodes. Finished episodes are skipped on a rerun.
+
+--reset-only records only the state right after env.reset(seed) (no policy, outcome "reset"): the start
+states of fresh expert demos for the equal-budget behaviour-cloning control (dagger/run.sh bc).
+Several --jobs files are concatenated.
 """
 from __future__ import annotations
 
@@ -85,7 +89,8 @@ def rollout_one(env, policy, pre, post, cfg: dict, seed: int, colour: str, max_s
     from utils.eval_common import _extract_success, adapt_action, maniskill_obs_to_batch
 
     task = cfg["variants"][colour]
-    policy.reset()
+    if policy is not None:
+        policy.reset()
     obs, info = env.reset(seed=int(seed))
     base = env.unwrapped
     rgb0 = np.asarray(common.to_numpy(obs["sensor_data"]["base_camera"]["rgb"]), np.uint8)
@@ -96,7 +101,7 @@ def rollout_one(env, policy, pre, post, cfg: dict, seed: int, colour: str, max_s
            "qpos": [_qpos(obs)], "red_toggled": [False], "blue_toggled": [False], "actions": []}
     env_dim = int(np.prod(env.action_space.shape))
     success = False
-    for _ in range(int(max_steps)):
+    for _ in range(int(max_steps) if policy is not None else 0):
         batch = pre(maniskill_obs_to_batch(obs, task))
         with torch.inference_mode():
             action = policy.select_action(batch)
@@ -115,7 +120,8 @@ def rollout_one(env, policy, pre, post, cfg: dict, seed: int, colour: str, max_s
     for k in ("tcp", "qpos", "actions", "red_toggled", "blue_toggled"):
         rec[k] = np.asarray(rec[k])
     rec.update(success=success, length=len(rec["actions"]),
-               outcome=outcome(_flag(ev, "red_toggled"), _flag(ev, "blue_toggled"), colour))
+               outcome=outcome(_flag(ev, "red_toggled"), _flag(ev, "blue_toggled"), colour)
+               if policy is not None else "reset")
     return rec
 
 
@@ -138,8 +144,9 @@ def summary_row(rec: dict) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--policy-path", required=True)
-    p.add_argument("--jobs", required=True, type=Path)
+    p.add_argument("--policy-path", default=None, help="model folder or LoRA checkpoint (dagger/lora.py)")
+    p.add_argument("--reset-only", action="store_true", help="only the reset state of every job, no policy")
+    p.add_argument("--jobs", required=True, type=Path, nargs="+")
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--hint", choices=("none", "keypoint", "crop"), default="none")
     p.add_argument("--crop", type=int, default=None, help="crop size for --hint crop (default dagger.hints.CROP)")
@@ -150,6 +157,8 @@ def main() -> None:
     p.add_argument("--device", default="cuda")
     p.add_argument("--limit", type=int, default=None, help="only the first N jobs")
     args = p.parse_args()
+    if bool(args.policy_path) == args.reset_only:
+        raise SystemExit("pass --policy-path, or --reset-only without a policy")
 
     import torch
     from PIL import Image
@@ -159,7 +168,7 @@ def main() -> None:
     from dagger.lora import load_policy
     from utils.eval_common import build_base_env_kwargs, load_task_config
 
-    jobs = read_jobs(args.jobs)[: args.limit]
+    jobs = [j for f in args.jobs for j in read_jobs(f)][: args.limit]
     out = args.out
     (out / "frame0").mkdir(parents=True, exist_ok=True)
     (out / "summary").mkdir(exist_ok=True)
@@ -168,10 +177,12 @@ def main() -> None:
 
     if todo:
         cfg = load_task_config(REPO / args.config)
-        policy, pre, post = load_policy(args.policy_path, device=args.device, tokenizer_path=args.tokenizer_path)
-        policy.config.n_action_steps = args.n_action_steps
-        policy.reset()
-        enable_hint(policy, args.hint, args.crop or CROP)
+        policy = pre = post = None
+        if not args.reset_only:
+            policy, pre, post = load_policy(args.policy_path, device=args.device, tokenizer_path=args.tokenizer_path)
+            policy.config.n_action_steps = args.n_action_steps
+            policy.reset()
+            enable_hint(policy, args.hint, args.crop or CROP)
         envs = {c: _make_env(build_base_env_kwargs(cfg, extra=_variant_extra(cfg, c))) for c in COLOURS}
         max_steps = int(cfg.get("max_episode_steps", 300))
         try:
@@ -198,6 +209,10 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
     n = len(rows)
+    if args.reset_only:
+        print(f"[rollout] {n} reset states, {sum(r['scene_found'] == '1' for r in rows)} with both sliders found",
+              flush=True)
+        return
     count = {k: sum(r["outcome"] == k for r in rows) for k in ("right", "wrong", "both", "none")}
     print(f"[rollout] {n} episodes: SR {sum(int(r['success']) for r in rows) / max(n, 1):.3f}; "
           f"right/wrong/both/none = {count['right']}/{count['wrong']}/{count['both']}/{count['none']}", flush=True)
