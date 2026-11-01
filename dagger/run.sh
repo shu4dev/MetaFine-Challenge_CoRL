@@ -10,6 +10,7 @@
 #   bash dagger/run.sh collect ARM 1|2          # the same without training (waits for its rollout policy),
 #                                               #   to run beside other trainings; round then trains only
 #   bash dagger/run.sh bc bc|bckp|bccrop        # equal-budget BC control: fresh expert demos, no DAgger
+#                                               #   (COLLECT_ONLY=1: only build the shared BC data)
 #   bash dagger/run.sh eval NAME                # evaluate outputs/NAME again (e.g. t3_kp, t3_dkp_r1)
 #   bash dagger/run.sh compare                  # table of the latest eval of every name (reference = B0)
 #   bash dagger/run.sh diag                     # dagger/diagnose.py on every eval and branch dir -> $WORK/diag
@@ -236,6 +237,7 @@ case ${1:-} in
           --stats-from "$ORIG" 2>&1 | tee -a "$log" | grep -E "^\[check\]"
       fi
     ) 9>"$d.lock"
+    if [ "${COLLECT_ONLY:-0}" = 1 ]; then exit 0; fi   # build the shared BC data beside another training
     train_eval "t3_$arm" "$data" "$data/t3_scenes.json" "$hint"
     ;;
   eval)  # evaluate a trained arm again (e.g. with EVAL_ARGS="--torch-seed 1"), with the arm's hint
