@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Diagnosis of the T3 arms: where unsuccessful episodes stop, what the expert labels do, data stats.
 
-  geometry  both slider grasp poses of every dev scene (simulator, CPU, once)
+  geometry  both slider grasp poses of every dev scene (simulator once; SAPIEN needs a visible GPU even
+            without rendering, it segfaults on CPU only)
       python dagger/diagnose.py geometry [--seeds eval/seeds/dev/toggle_switch_table_100.json] --out geo.json
   episodes  every Understanding episode of the given tools/run_eval.py runs: distances to both sliders over
             time, where the TCP ends relative to the planner's pre-grasp pose, stall, gripper; per run a table
@@ -102,7 +103,8 @@ def episode_row(run: str, r, z, g: dict) -> dict:
     a = z["action"].astype(np.float64)
     c = r.variant
     pt, po = np.array(g[c]["p"]), np.array(g[other(c)]["p"])
-    ap = np.array(g[c]["approach"])
+    ap, lv = np.array(g[c]["approach"]), np.array(g[c]["lever"])
+    across = np.cross(ap, lv)
     dt = np.linalg.norm(tcp - pt, axis=1) * 100
     do = np.linalg.norm(tcp - po, axis=1) * 100
     rel = tcp[-1] - pt
@@ -114,6 +116,8 @@ def episode_row(run: str, r, z, g: dict) -> dict:
             "length": int(r.episode_length), "min_target_cm": dt.min(), "min_other_cm": do.min(),
             "end_target_cm": dt[-1], "end_other_cm": do[-1],
             "end_depth_cm": depth, "end_lateral_cm": float(np.linalg.norm(rel - (rel @ ap) * ap)) * 100,
+            "end_lever_cm": float(rel @ lv) * 100, "end_across_cm": float(rel @ across) * 100,
+            "other_across_cm": float((po - pt) @ across) * 100, "other_lever_cm": float((po - pt) @ lv) * 100,
             "end_pregrasp_cm": float(np.linalg.norm(tcp[-1] - (pt - PRE_GRASP * ap))) * 100,
             "tail_move_cm": float(np.linalg.norm(tcp[tail].max(0) - tcp[tail].min(0))) * 100,
             "tail_width_cm": float(width[tail].mean()) * 100,
@@ -165,10 +169,14 @@ def episodes(runs: dict[str, Path], geo_file: Path, out: Path | None, ref: str |
           "100 steps; at pre-grasp: within 1.5 cm of the planner's pre-grasp point)")
     print(d[nn].pivot_table(index="run", columns="kind", values="seed", aggfunc="size", fill_value=0)
           .reindex(order).fillna(0).astype(int).to_string())
-    print("\n== 'none' episodes, medians (depth: along the approach axis, -4 = pre-grasp, 0 = grasp point)")
-    cols = ["min_target_cm", "end_target_cm", "end_depth_cm", "end_lateral_cm", "end_pregrasp_cm",
-            "tail_move_cm", "tail_width_cm", "tail_still_share"]
+    print("\n== 'none' episodes, medians. End position relative to the target grasp point: depth along the "
+          "approach axis (-4 = pre-grasp, 0 = grasp point), lever = along the push direction (the planner pushes "
+          "+2.2), across = sideways (the other slider is at other_across)")
+    cols = ["min_target_cm", "end_target_cm", "end_depth_cm", "end_lever_cm", "end_across_cm", "other_across_cm",
+            "end_pregrasp_cm", "tail_move_cm", "tail_width_cm", "tail_still_share"]
     print(d[nn].groupby("run")[cols].median().reindex(order).round(2).to_string())
+    print("\n== same for episodes that toggled the target and succeeded (where a good press ends)")
+    print(d[d.success & (d.outcome == "right")].groupby("run")[cols[:7]].median().reindex(order).round(2).to_string())
     if ref:
         if ref not in runs:
             raise SystemExit(f"--ref {ref} is not one of the runs")
@@ -293,7 +301,8 @@ def collect(dirs: dict[str, Path]) -> None:
                 m = json.loads(info.read_text())
                 r[f"{part}_eps"], r[f"{part}_frames"] = m["total_episodes"], m["total_frames"]
         tb = b / "dataset" / "t3_build.json"
-        r["stats"] = Path(json.loads(tb.read_text())["stats_from"]).name if tb.exists() else "aggregate"
+        src = json.loads(tb.read_text())["stats_from"] if tb.exists() else "aggregate"
+        r["stats"] = "original demos" if src != "aggregate" and Path(src).resolve() == ORIG.resolve() else src
         rows.append(r)
     pd.set_option("display.width", 250, "display.max_columns", 40)
     print(pd.DataFrame(rows).set_index("set").fillna("").to_string())

@@ -14,6 +14,7 @@ slider more often when it gets (a) expert corrections on the states it visits it
 | `dkp` | yes | keypoint | `round dkp 1`, `round dkp 2` (after `base kp`; round-1 recipe) |
 | `dcrop` | yes | crop | `round dcrop 1`, `round dcrop 2` (after `base crop`; round-1 recipe) |
 | `df`, `dkpf`, `dcropf` | yes | as above | `round df 1` ...: gripper and normalisation fixed |
+| `bc`, `bckp`, `bccrop` | no (fresh expert demos, same budget) | none / keypoint / crop | `bc bc` ... |
 
 Every arm is a fresh LoRA (r 16, all linear layers, 4000 steps, batch 4, lr 1e-4 to 1e-5) on top of
 merged B0, merged, and evaluated on the 100 dev scenes x red/blue (Understanding, replan every 25, torch seed 0).
@@ -42,6 +43,31 @@ Arms `d`, `dkp`, `dcrop` keep the round-1 recipe (2 and 3 unfixed); `df`, `dkpf`
 fixed arms. Their round 1 relabels the same round-1 branch states as `d` / `dkp` / `dcrop` (the
 rollout policies B0 / kp / crop are the same), so the fixed and unfixed arms differ only in the labels
 and the normalisation.
+
+## Diagnosis (`bash dagger/run.sh diag`, `dagger/diagnose.py`)
+
+Measured on the round-1 evaluations and labels (2026-10-31):
+
+- **What "none" episodes are.** Not a pause at the planner's pre-grasp pose (no episode ends there) and not
+  colour confusion: the gripper ends lined up with the *target* slider (sideways offset ~0; the other slider
+  is 3.1 cm to the side), has done the push motion (+3 cm along the push direction), but about **1.1 cm too
+  high** (a successful press ends at depth 0 and +2 cm), then holds still with the gripper closed. The push
+  passed over the slider knob. B0 has 22 such episodes, the DAgger arms 34-43.
+- **What the expert does near the slider.** From branch states closer than the pre-grasp point (within 4 cm
+  of the target; ~40 % of all segments, mostly `before_wrong`), the planner first moves 1.0-1.4 cm up/back
+  to the pre-grasp pose in ~55 % of segments (60-70 % of `before_wrong` ones) and only then comes down. That
+  is the likely source of the higher pushes; the gripper fix does not change it, the near-slider expert
+  (TODO DAG-3) would.
+- **Gripper fix.** Segments that re-open the gripper: 63-69 % (round-1 recipe) -> 0 % (fixed arms); expert
+  segments that end with both sliders toggled: 12-14 -> 0-3 per arm.
+
+## Equal-budget behaviour-cloning control (`bash dagger/run.sh bc bc|bckp|bccrop`)
+
+b1 only controls for more training on the same 200 demos; a DAgger arm also gets ~33k frames of new expert
+labels. The BC arms get the same number of expert frames as fresh planner demos from the reset states of the
+DAgger job scenes (r1 + r2 jobs, 400 candidates, ~99 frames each, a random subset matched to df's round-1
+segment frames), with the same normalisation and recipe as the fixed DAgger arms. DAgger vs BC then isolates
+"labels on the policy's own states" from "more expert data".
 
 ## Pieces
 

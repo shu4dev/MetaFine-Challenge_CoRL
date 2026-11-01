@@ -147,14 +147,14 @@ def staging(out: Path) -> Path:
     return tmp
 
 
-def check(root: Path, scenes: list[dict | None]) -> None:
+def check(root: Path, scenes: list[dict | None], shown: Path | None = None) -> None:
     from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata
 
     m = LeRobotDatasetMetadata(root.name, root=root)
     assert m.total_episodes == len(scenes), f"{root}: {m.total_episodes} episodes, {len(scenes)} scene records"
     for ep, (tasks, s) in enumerate(zip(m.episodes["tasks"], scenes)):
         assert s is None or s["colour"] == colour_of_task(tasks[0]), f"{root} episode {ep}: {tasks} vs {s}"
-    print(f"[check] {root}: {m.total_episodes} episodes, {m.total_frames} frames, "
+    print(f"[check] {shown or root}: {m.total_episodes} episodes, {m.total_frames} frames, "
           f"{sum(s is None for s in scenes)} without a scene record")
 
 
@@ -227,7 +227,7 @@ def main() -> None:
         fix_meta(tmp)
         save_table(tmp / "t3_scenes.json", scenes)
         (tmp / "t3_segments.json").write_text(json.dumps([d.name for d in dirs]) + "\n")
-        check(tmp, scenes)
+        check(tmp, scenes, out)
         tmp.rename(out)
 
     else:
@@ -248,7 +248,7 @@ def main() -> None:
             {"parts": [str(r) for r in roots],
              "stats_from": str(args.stats_from.resolve()) if args.stats_from else "aggregate"}, indent=1) + "\n")
         save_table(tmp / "t3_scenes.json", scenes)
-        check(tmp, scenes)
+        check(tmp, scenes, out)
         tmp.rename(out)
         print(f"[check] normalisation stats: {args.stats_from or 'aggregate of all parts'}")
 
