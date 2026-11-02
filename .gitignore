@@ -54,6 +54,7 @@ core/policies/*/eval_videos/
 
 # DAgger work tree (rollouts, expert labels, datasets): dagger/run.sh
 dagger/work/
+look/work/
 
 # Comparison PDFs from tools/make_report.py (shared directly, not via git)
 reports/

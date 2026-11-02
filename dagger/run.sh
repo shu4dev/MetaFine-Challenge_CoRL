@@ -11,6 +11,7 @@
 #                                               #   to run beside other trainings; round then trains only
 #   bash dagger/run.sh bc bc|bckp|bccrop        # equal-budget BC control: fresh expert demos, no DAgger
 #                                               #   (COLLECT_ONLY=1: only build the shared BC data)
+#   bash dagger/run.sh train NAME DATASET [HINT] # B0 + fresh LoRA on any built dataset, then evaluate (look/run.sh)
 #   bash dagger/run.sh eval NAME                # evaluate outputs/NAME (or b0) again (e.g. t3_kp, t3_dkp_r1)
 #   bash dagger/run.sh verify                   # is the official SR better than B0? held-out test scenes,
 #                                               #   training-seed replicates, dagger/significance.py
@@ -81,6 +82,12 @@ model_of() {  # NAME -> its newest finished merge, else where $STEPS steps will 
   if [ -n "$m" ]; then dirname "$m"; else echo "$REPO/outputs/$1/checkpoints/$(printf %06d "$STEPS")/merged_model"; fi
 }
 arm_of() { local a=${1#t3_}; a=${a%%@*}; echo "${a%_r[0-9]*}"; }   # t3_dkp_r1, t3_bckp@ts2000 -> dkp, bckp
+hint_for() {  # NAME -> the hint it was trained with (outputs/NAME/t3_hint.json, written by dagger/train.py), else by arm
+  local h
+  h=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['hint'])" "$REPO/outputs/$1/t3_hint.json" \
+      2>/dev/null) || h=''
+  if [ -n "$h" ]; then echo "$h"; else hint_of "$(arm_of "$1")"; fi
+}
 tsuffix() { if [ "$TRAIN_SEED" != 1000 ]; then echo "@ts$TRAIN_SEED"; fi; }
 run_name() {  # NAME -> the name its evaluation is recorded under (eval set and torch seed)
   local n=$1
@@ -276,10 +283,16 @@ case ${1:-} in
       need_full "$B0" "B0"
       evaluate b0 "$B0" none "b0: Josh's 20k LoRA baseline"
     else
-      hint=$(hint_of "$(arm_of "$name")")
+      hint=$(hint_for "$name")
       need "$(model_of "$name")/merged_from.txt" "$name is not trained and merged yet"
       evaluate "$name" "$(model_of "$name")" "$hint" "$name: re-evaluated, hint $hint (crop $CROP)"
     fi
+    ;;
+  train)
+    name=${2:?name, e.g. t3_look}; data=${3:?dataset root with t3_scenes.json}; hint=${4:-none}
+    need "$data/t3_scenes.json" "a dataset built by dagger/build_dataset.py"
+    data=$(cd "$data" && pwd)
+    train_eval "$name$(tsuffix)" "$data" "$data/t3_scenes.json" "$hint"
     ;;
   verify)  # Is the official SR better than Josh's baseline B0? All steps skip what is already done.
     me=$REPO/dagger/run.sh
@@ -309,7 +322,7 @@ case ${1:-} in
     models=("b0=$B0:none")
     for n in ${PROBE_MODELS:-t3_b1 t3_kp t3_bckp t3_dkpf_r2}; do
       need "$(model_of "$n")/merged_from.txt" "$n is not trained and merged yet"
-      models+=("$n=$(model_of "$n"):$(hint_of "$(arm_of "$n")")")
+      models+=("$n=$(model_of "$n"):$(hint_for "$n")")
     done
     python dagger/probe.py extract "${models[@]}" --seeds "${seeds[@]}" --out "$out" 2>&1 | grep -E "^\[probe\]|Error"
     python dagger/probe.py report "$out" 2>&1 | tee "$out/report.txt"

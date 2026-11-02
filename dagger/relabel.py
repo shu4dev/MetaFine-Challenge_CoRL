@@ -24,10 +24,15 @@ changes sign once). With the flag, a branch whose gripper is closing or closed (
 dcrop arms was made without it (dagger/run.sh passes it for the fixed arms).
 status.json also records the gripper width at the branch and start_qpos_err, the largest joint
 difference between the branch state and the first frame of the replayed segment.
+
+--expert module:function replaces the demo planner with another expert of the same signature
+(planner, part_name=..., **kwargs) -> -1 | last env.step result; --expert-kwargs passes it a JSON dict.
+look/expert.py:toggle_switch_look is one ("look, then choose", look/README.md).
 """
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import multiprocessing as mp
 import os
@@ -63,7 +68,8 @@ def run(job: dict) -> dict:
     br = pickle.loads(Path(job["state_file"]).read_bytes())
     status = {k: job[k] for k in ("name", "seed", "colour", "t", "reason")}
     status.update(planner_ok=False, other_toggled=None, planner_steps=0, replay_ok=False, frames=0, error=None,
-                  gripper_width0=None, kept_closed=False, start_qpos_err=None)
+                  gripper_width0=None, kept_closed=False, start_qpos_err=None,
+                  expert=job.get("expert") or "core.skill:toggle_switch", expert_kwargs=job.get("expert_kwargs") or {})
     env = None
     try:
         env = gym.make("toggle_switch_table", obs_mode="none", control_mode="pd_joint_pos", render_mode="rgb_array",
@@ -95,7 +101,12 @@ def run(job: dict) -> dict:
         if job["keep_gripper"] and width < job["closed_width"]:
             planner.gripper_state = planner.CLOSED   # follow_path sends this with every waypoint
             status["kept_closed"] = True
-        res = MP_SOLUTIONS["toggle_switch"](planner, part_name="button", verbose=False)
+        if job.get("expert"):
+            module, _, fn = job["expert"].partition(":")
+            expert = getattr(importlib.import_module(module), fn)
+        else:
+            expert = MP_SOLUTIONS["toggle_switch"]
+        res = expert(planner, part_name="button", **(job.get("expert_kwargs") or {}))
         ok = res != -1 and _flag(res[4].get("success", False))
         ev = base.evaluate()
         status.update(planner_ok=bool(ok), planner_steps=int(planner.elapsed_steps),
@@ -156,13 +167,16 @@ def main() -> None:
                    help="keep the gripper closed when the branch state has it closing/closed (see above)")
     p.add_argument("--closed-width", type=float, default=0.07,
                    help="finger width (m, both fingers; fully open 0.08) below which the gripper counts as closing")
+    p.add_argument("--expert", default=None, help="module:function of another expert (default: the demo planner)")
+    p.add_argument("--expert-kwargs", default="{}", help="JSON keyword arguments for --expert")
     args = p.parse_args()
 
     rows = [json.loads(line) for line in (args.branches / "branches.jsonl").read_text().splitlines() if line]
     rows = rows[: args.limit]
     out = args.branches / "relabel"
     jobs = [{**r, "dir": str(out / r["name"]), "state_file": str(args.branches / "states" / f"{r['name']}.pkl"),
-             "keep_gripper": args.keep_gripper, "closed_width": args.closed_width} for r in rows]
+             "keep_gripper": args.keep_gripper, "closed_width": args.closed_width,
+             "expert": args.expert, "expert_kwargs": json.loads(args.expert_kwargs)} for r in rows]
     todo = [j for j in jobs if not (Path(j["dir"]) / "status.json").exists()]
     add_branch_qpos(args.branches, todo)
     print(f"[relabel] {len(jobs)} branches, {len(jobs) - len(todo)} done already", flush=True)
