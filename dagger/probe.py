@@ -47,7 +47,8 @@ REPORT_LAYERS = ("emb", 0, 3, 6, 9, 12, 15, 17)
 PATCH, RES = 14, 224                 # SigLIP So400m/14 at 224 px: 16 x 16 patches
 GRID = RES // PATCH
 N_IMG_TOK = GRID * GRID
-STEPS = 25                           # action steps kept (what the evaluation executes before replanning)
+STEPS = 25                           # what the evaluation executes before replanning: the "early" window
+CHUNK = 50                           # pi0's full action chunk is kept; "late" = steps 25-50 of it
 RED_TOK, BLUE_TOK = 3118, 3868       # PaliGemma ids of " red" / " blue" (tools/target_mask.py)
 BASE_KEY = "observation.images.base_0_rgb"
 WRIST_KEY = "observation.images.left_wrist_0_rgb"
@@ -166,7 +167,7 @@ def capture(policy, batch: dict, noise, row: int, col: int) -> dict[str, np.ndar
     feats = {"vis_patch": f32(prefix[0, patch]), "vis_area": f32(prefix[0, area].mean(0)),
              "vis_mean": f32(prefix[0, b0:b0 + N_IMG_TOK].mean(0)),
              "wrist_mean": f32(prefix[0, w0:w0 + N_IMG_TOK].mean(0)),
-             "actions": f32(actions[0, :STEPS, :8])}
+             "actions": f32(actions[0, :CHUNK, :8])}
     seqs = {"emb": prefix[0], **{i: hidden[i][0] for i in LAYERS}}
     for name, h in seqs.items():
         feats[f"L{name}_patch"] = f32(h[patch])
@@ -296,27 +297,33 @@ def report(out: Path) -> None:
                 r[f"{layer}/{tok}"] = round(probe(z[f'L{layer}_{tok}'][ok], target_left[ok], g[ok])[0], 3)
         ground_rows.append(r)
 
-        A = z["actions"][:, :, :7].reshape(len(var), -1)    # arm joints only
-        m, s = probe(A[ok], target_left[ok], g[ok])
+        windows = {"early": z["actions"][:, :STEPS, :7]}           # arm joints only
+        if z["actions"].shape[1] > STEPS:                          # features from before the full chunk was kept
+            windows["late"] = z["actions"][:, STEPS:, :7]
         idx = {(sc, c, v): i for i, (sc, c, v) in enumerate(zip(g, col, var))}
 
-        def dist(a_key, b_key):
+        def dist(A, a_key, b_key):
             d = [np.linalg.norm(A[idx[(sc, *a_key)]] - A[idx[(sc, *b_key)]])
                  for sc in np.unique(g[keep]) if (sc, *a_key) in idx and (sc, *b_key) in idx]
             return float(np.mean(d)) if d else float("nan")
 
-        noise = dist(("red", "ok"), ("red", "noise2"))
-        r = {"model": name, "action probe": f"{m:.3f}±{s:.3f}", "noise effect": round(noise, 3)}
-        if hint == "keypoint":
-            word = dist(("red", "ok"), ("blue", "kpswap"))     # same keypoint (red slider), word red vs blue
-            kp = dist(("red", "ok"), ("red", "kpswap"))        # same word (red), keypoint red vs blue slider
-            r.update({"word effect / noise": round(word / noise, 2), "keypoint effect / noise": round(kp / noise, 2)})
-            conflict = keep & (var == "kpswap")
-            mod = _fit(A[ok].astype(np.float64), target_left[ok], 1.0)
-            pred = np.sign((A[conflict] - mod[0]) / mod[1] @ mod[2] + mod[3])
-            r["conflict: follows word"] = round(float((pred == target_left[conflict]).mean()), 3)
-        else:
-            r["word effect / noise"] = round(dist(("red", "ok"), ("blue", "ok")) / noise, 2)
+        r = {"model": name}
+        for wname, W in windows.items():
+            A = W.reshape(len(var), -1)
+            m, s = probe(A[ok], target_left[ok], g[ok])
+            noise = dist(A, ("red", "ok"), ("red", "noise2"))
+            r[f"{wname}: action probe"] = f"{m:.3f}±{s:.3f}"
+            if hint == "keypoint":
+                word = dist(A, ("red", "ok"), ("blue", "kpswap"))   # same keypoint (red slider), word red vs blue
+                kp = dist(A, ("red", "ok"), ("red", "kpswap"))      # same word (red), keypoint red vs blue slider
+                r[f"{wname}: word/noise"] = round(word / noise, 2)
+                r[f"{wname}: keypoint/noise"] = round(kp / noise, 2)
+                conflict = keep & (var == "kpswap")
+                mod = _fit(A[ok].astype(np.float64), target_left[ok], 1.0)
+                pred = np.sign((A[conflict] - mod[0]) / mod[1] @ mod[2] + mod[3])
+                r[f"{wname}: conflict follows word"] = round(float((pred == target_left[conflict]).mean()), 3)
+            else:
+                r[f"{wname}: word/noise"] = round(dist(A, ("red", "ok"), ("blue", "ok")) / noise, 2)
         act_rows.append(r)
 
     print("== 1. vision: is the RED slider's side decodable from the image tokens Gemma receives? "
@@ -326,9 +333,10 @@ def report(out: Path) -> None:
           "embedding, 0-17 = Gemma 2B layer outputs; patch = slider image token, word = colour word, lang = mean of "
           "instruction tokens). Image features cannot beat 0.5 here (control).")
     print(pd.DataFrame(ground_rows).set_index("model").T.to_string())
-    print("\n== 3/4. actions: is the instructed side decodable from the first 25 actions, and how much do they move "
-          "when the word (or the keypoint) is swapped, relative to a different noise sample? conflict: share of "
-          "word/keypoint conflicts where the actions go to the WORD's side (0 = follow the keypoint)")
+    print("\n== 3/4. actions: is the instructed side decodable from the predicted action chunk (early = steps 0-25, "
+          "what is executed before replanning; late = steps 25-50), and how much does it move when the word (or the "
+          "keypoint) is swapped, relative to a different noise sample? conflict: share of word/keypoint conflicts where "
+          "the actions go to the WORD's side (0 = follow the keypoint)")
     print(pd.DataFrame(act_rows).set_index("model").to_string())
 
 
