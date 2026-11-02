@@ -97,6 +97,50 @@ accuracy 0.81, test) because it enters the action expert directly through the st
 is a *learned* keypoint: a small head that reads the target position from Gemma's states (supervised by the
 simulator) and feeds it to the state instead of the hand-made colour detector.
 
+## Fixing the VLM -> action path (2026-11-02)
+
+Two runs on the same look data, both B0 + fresh LoRA, no hint:
+
+- `t3_look12k`: 12000 steps instead of 4000 (is it the amount of training?);
+- `t3_lookc`: 4000 steps plus the colour-word contrastive loss (`T3_CONTRAST=0.05`, `gmm_test/contrast`): the flow
+  loss with red <-> blue swapped in the prompt must be at least 0.05 higher than with the right word (is it the
+  training signal?). In training the gap grew from 0.000 to 0.26 (wrong 0.32 vs right 0.06, steps 3500-4000).
+
+Held-out test (400 episodes each; `dagger/significance.py`; single-press accuracy = right / (right + wrong)):
+
+| model | official SR | right/wrong/both/none | single-press accuracy | reaches look pose / dwells >= 25 |
+|---|---|---|---|---|
+| B0 | 0.514 | 116/113/119/53 | 0.51 | 0.30 / 0.00 |
+| `t3_look` (4k) | 0.463 | 116/98/97/89 | 0.54 | 0.77 / 0.51 |
+| `t3_look12k` | **0.557** | 156/86/91/67 | 0.645 (0.71 when it dwelt) | 0.87 / 0.60 |
+| `t3_lookc` | 0.350 | 150/**14**/28/208 | **0.915** | 0.38 / 0.21 |
+| `t3_bckp` (keypoint, reference) | 0.634 | | 0.81 | |
+
+- look12k vs look: SR +0.095 [+0.033, +0.158], p = 0.005; vs B0: SR +0.044, p = 0.16; right-only +0.100, p = 0.001.
+- lookc vs B0: SR -0.164, p = 0.0001; right-only +0.085, p = 0.009.
+
+Probes at the look pose (`look/work/probe/report2.txt`):
+
+| | look (4k) | look12k | lookc |
+|---|---|---|---|
+| action chunk 0-25 / 25-50 -> instructed side | 0.49 / 0.50 | 0.83 / 0.75 | **0.96** / 0.79 |
+| word swap vs noise, steps 0-25 / 25-50 | 0.20 / 0.15 | 0.72 / 0.48 | **0.90** / 0.51 |
+| Gemma layer 15, slider image token -> instructed side | 0.65 | 0.99 | 1.00 |
+
+Both runs open the path from the VLM to the actions, which was closed in every earlier model. More training opens it
+part way. The contrastive loss opens it almost fully: lookc picks the instructed slider in 91.5 % of single presses,
+more than the hand-made keypoint (0.81), without any detector. In both runs the instruction now also reaches the
+slider's image tokens in the later Gemma layers.
+
+But lookc loses motor precision, and its SR drops. Its 208 `none` episodes end aligned with the instructed slider
+(across the sliders -0.2 cm off), ~1 cm above it, and 4.2 cm off along the slide axis (others ~2 cm). So it chose
+the right slider and then missed the lever. It rarely stops at the look pose (0.38); it commits early and still gets
+the side right (0.89 without a dwell). Likely cause: the hinge acts on every frame, including the approach, the
+descent and the push, where the right action does not depend on the word. That part of the term cannot be satisfied,
+and it competes with the flow loss (main loss 0.062 at 4k vs 0.052 for look12k at the same step). Next: a weaker
+weight (`CONTRAST_LAMBDA` 0.1-0.3), or the term only on frames whose expert action depends on the instruction, and/or
+more steps.
+
 ## Files
 
 - `expert.py`: `toggle_switch_look`, a drop-in for the planner: `dagger/relabel.py --expert look.expert:toggle_switch_look`.
