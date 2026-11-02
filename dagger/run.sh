@@ -66,7 +66,8 @@ cd "$REPO"
 mkdir -p "$WORK/logs"
 
 hint_of() {  # arm -> none | keypoint | crop
-  case $1 in kp|dkp|dkpf|bckp) echo keypoint ;; crop|dcrop|dcropf|bccrop) echo crop ;; b1|d|df|bc) echo none ;;
+  case $1 in kp|dkp|dkpf|bckp) echo keypoint ;; crop|dcrop|dcropf|bccrop) echo crop ;;
+    b1|d|df|bc|look|straight) echo none ;;
     *) echo "unknown arm $1" >&2; return 1 ;; esac
 }
 KEEP_GRIP='' ORIG_STATS='' SHARE=''
@@ -283,8 +284,8 @@ case ${1:-} in
       need_full "$B0" "B0"
       evaluate b0 "$B0" none "b0: Josh's 20k LoRA baseline"
     else
-      hint=$(hint_for "$name")
       need "$(model_of "$name")/merged_from.txt" "$name is not trained and merged yet"
+      hint=$(hint_for "$name")
       evaluate "$name" "$(model_of "$name")" "$hint" "$name: re-evaluated, hint $hint (crop $CROP)"
     fi
     ;;
