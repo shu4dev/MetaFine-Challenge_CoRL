@@ -18,6 +18,9 @@ Layout (1280 x 720, 20 fps = real time):
 
 --pick takes outcomes (right, wrong, both, none, any), one episode each, distinct scenes; the chosen episodes are
 written to <out>/episodes.txt, so another model's run can be filmed on the same scenes and instructions.
+A replay is exact only up to small physics differences (fresh env vs the evaluation's reused one, ~1e-4 rad):
+an episode whose slider ends right at the 40 % threshold can replay to another outcome. With --pick such
+episodes are skipped for the next one of the same outcome; with --episodes they are kept and named *_differs.
 """
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ if str(REPO) not in sys.path:
 W, H, MAIN = 1280, 720, 720
 PANEL = 280
 FPS = 20
-EYE, LOOK = [0.45, 0.6, 0.55], [-0.3, 0.0, 0.12]   # third-person camera: front-left of the robot
+EYE, LOOK = [0.6, -1.0, 1.0], [-0.25, 0.0, 0.2]    # third-person camera: high, front-right of the robot
 COL = {"red": (225, 60, 60), "blue": (70, 120, 235)}
 BG, FG, DIM = (18, 20, 24), (235, 235, 235), (140, 145, 150)
 OUTCOME_COL = {"right": (80, 200, 120), "wrong": (230, 80, 80), "both": (235, 180, 60), "none": (150, 150, 150)}
@@ -246,22 +249,14 @@ def film(env, colour: str, seed: int, meta: dict, actions=None, policy=None, pre
     return frames, out, success, dev
 
 
-def pick_episodes(run: Path, pick: list[str], seed: int = 0) -> list[tuple[int, str]]:
+def candidates(run: Path, want: str, seed: int = 0) -> list[tuple[int, str]]:
+    """Episodes of the run with the wanted outcome, in a fixed random order."""
     from dagger.analyze import load
 
     e = load(run).reset_index()
     e = e.iloc[np.random.default_rng(seed).permutation(len(e))]
-    chosen, used = [], set()
-    for want in pick:
-        rows = e if want == "any" else e[e.outcome == want]
-        rows = rows[~rows.seed.isin(used)]
-        if rows.empty:
-            print(f"[video] no {want} episode left in {run}", flush=True)
-            continue
-        r = rows.iloc[0]
-        chosen.append((int(r.seed), str(r.variant)))
-        used.add(int(r.seed))
-    return chosen
+    rows = e if want == "any" else e[e.outcome == want]
+    return [(int(r.seed), str(r.variant)) for r in rows.itertuples()]
 
 
 def parse_episodes(items: list[str]) -> list[tuple[int, str]]:
@@ -291,22 +286,22 @@ def main() -> None:
     args = p.parse_args()
 
     if args.episodes:
-        episodes = parse_episodes(args.episodes)
+        plan = [[ep] for ep in parse_episodes(args.episodes)]
     elif args.replay and args.pick:
-        episodes = pick_episodes(args.replay, args.pick.split(","))
+        plan = [candidates(args.replay, want) for want in args.pick.split(",")]
     else:
         raise SystemExit("give --episodes, or --pick with --replay")
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "episodes.txt").write_text("".join(f"{s}:{c}\n" for s, c in episodes))
 
     policy = pre = post = None
     hint = args.hint
     if args.replay:
+        import json
+
         import pandas as pd
 
         e = pd.read_csv(args.replay / "episodes.csv")
         e = e[e.protocol == "understanding"].set_index(["seed", "variant"])
-        import json
         rj = json.loads((args.replay / "run.json").read_text())
         hint = rj.get("t3_hint") or "none"
         parts = Path(str((rj.get("policy") or {}).get("path") or args.replay)).parts
@@ -325,31 +320,42 @@ def main() -> None:
         label = args.label or (parts[-4] if len(parts) >= 4 else parts[-1])
 
     envs: dict = {}
+    done: list[tuple[int, str]] = []
     try:
-        for seed, colour in episodes:
-            if colour not in envs:
-                envs[colour] = make_env(colour)
-            env, cfg = envs[colour]
-            meta = {"label": label, "seed": seed, "colour": colour, "hint": hint,
-                    "mode": "replay of the evaluated episode" if args.replay else f"live, torch seed {args.torch_seed}"}
-            if args.replay:
-                row = e.loc[(seed, colour)]
-                z = np.load(args.replay / row.traj_file)
-                frames, out, success, dev = film(env, colour, seed, meta, actions=z["action"], ref_qpos=z["qpos"])
-                rec = str(row.toggled)
-                rec_out = "both" if rec == "both" else "right" if rec == colour else "none" if rec == "none" else "wrong"
-                check = (f"recorded {rec_out} / success {bool(row.success)}; max joint deviation {dev:.1e} rad"
-                         + ("" if (rec_out == out and bool(row.success) == success) else "  ** DIFFERS **"))
+        for options in plan:
+            explicit = len(options) == 1 and args.episodes
+            for seed, colour in [o for o in options if o[0] not in {s for s, _ in done}][:8]:
+                if colour not in envs:
+                    envs[colour] = make_env(colour)
+                env, cfg = envs[colour]
+                meta = {"label": label, "seed": seed, "colour": colour, "hint": hint,
+                        "mode": "replay of the evaluated episode" if args.replay else f"live, torch seed {args.torch_seed}"}
+                if args.replay:
+                    row = e.loc[(seed, colour)]
+                    z = np.load(args.replay / row.traj_file)
+                    frames, out, success, dev = film(env, colour, seed, meta, actions=z["action"], ref_qpos=z["qpos"])
+                    rec = str(row.toggled)
+                    rec_out = "both" if rec == "both" else "right" if rec == colour else "none" if rec == "none" else "wrong"
+                    same = rec_out == out and bool(row.success) == success
+                    check = f"recorded {rec_out} / success {bool(row.success)}; max joint deviation {dev:.1e} rad"
+                    if not same and not explicit:
+                        print(f"[video] {seed}:{colour} replays to {out} ({check}); trying another episode", flush=True)
+                        continue
+                else:
+                    torch.manual_seed(args.torch_seed * 1000003 + seed)
+                    frames, out, success, dev = film(env, colour, seed, meta, policy=policy, pre=pre, post=post, cfg=cfg)
+                    check, same = "live", True
+                path = args.out / f"{label}_{seed}_{colour}_{out}{'' if same else '_differs'}.mp4"
+                imageio.mimwrite(path, frames, fps=FPS, quality=8, macro_block_size=8)
+                done.append((seed, colour))
+                print(f"[video] {path}: {out}, success {success} ({check})", flush=True)
+                break
             else:
-                torch.manual_seed(args.torch_seed * 1000003 + seed)
-                frames, out, success, dev = film(env, colour, seed, meta, policy=policy, pre=pre, post=post, cfg=cfg)
-                check = "live"
-            path = args.out / f"{label}_{seed}_{colour}_{out}.mp4"
-            imageio.mimwrite(path, frames, fps=FPS, quality=8, macro_block_size=8)
-            print(f"[video] {path}: {out}, success {success} ({check})", flush=True)
+                print(f"[video] nothing filmed for {options[:1]}...", flush=True)
     finally:
         for env, _ in envs.values():
             env.close()
+    (args.out / "episodes.txt").write_text("".join(f"{s}:{c}\n" for s, c in done))
 
 
 if __name__ == "__main__":
