@@ -15,6 +15,9 @@
 #   bash dagger/run.sh verify                   # is the official SR better than B0? held-out test scenes,
 #                                               #   training-seed replicates, dagger/significance.py
 #   bash dagger/run.sh probe                    # where is red/blue lost: vision -> Gemma -> actions
+#   bash dagger/run.sh video NAME [PICK|FILE]   # engineering videos of NAME's evaluated episodes (replayed):
+#                                               #   PICK = outcomes (default right,right,wrong,both,none) or
+#                                               #   another video folder's episodes.txt for the same scenes
 #   bash dagger/run.sh compare                  # table of the latest eval of every name (reference = B0)
 #   bash dagger/run.sh diag                     # dagger/diagnose.py on every eval and branch dir -> $WORK/diag
 #
@@ -291,6 +294,14 @@ case ${1:-} in
     done
     python dagger/significance.py --ref b0 --arm t3_bckp --arm t3_dkpf_r2 --arm t3_b1 --set test \
       --runs "$WORK/runs.tsv" 2>&1 | tee "$WORK/verify.txt"
+    ;;
+  video)
+    name=${2:?name: b0 | t3_bckp | ...}; sel=${3:-right,right,wrong,both,none}
+    run=$(latest_runs | awk -F= -v n="$name" '$1 == n {print $2}')
+    [ -n "$run" ] || { echo "no evaluation of $name in $WORK/runs.tsv" >&2; exit 1; }
+    if [ -f "$sel" ]; then sel_args=(--episodes "$sel"); else sel_args=(--pick "$sel"); fi
+    python dagger/video.py --replay "$run" "${sel_args[@]}" --label "$name" --out "$WORK/videos/$name" 2>&1 \
+      | grep -E "^\[video\]|Error"
     ;;
   probe)  # dagger/probe.py on B0 and the main arms (PROBE_MODELS overrides the arms), dev + test scenes
     out=$WORK/probe; mkdir -p "$out"
