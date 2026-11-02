@@ -65,6 +65,38 @@ Results land in `dagger/work/runs.tsv` (names `t3_look`, `t3_straight`; `bash da
   wrist tokens, Gemma, or the actions. Next steps are longer training, or a loss that ties actions to the word.
 - Episodes get ~35 steps longer. T3 scores success only, within 300 steps.
 
+## Results (2026-11-02)
+
+Held-out test scenes (200 x red/blue = 400 episodes per run; `dagger/significance.py`):
+
+| model | official SR | right/wrong/both/none | single-press accuracy |
+|---|---|---|---|
+| B0 (2 torch seeds) | 0.514 | 116/113/119/53 | 0.51 |
+| `t3_straight` | 0.505 | 114/108/117/61 | 0.51 |
+| `t3_look` | 0.463 | 116/98/97/89 | 0.54 |
+
+look vs straight: SR -0.043 [-0.102, +0.018], p = 0.19; right-only +0.005, p = 0.94. The look policy *does* imitate
+the look: 77 % of its episodes reach the look pose (others ~30 %, passing by), 51 % stay there >= 25 steps
+(at least one replanning with the clear wrist view). Even those choose at chance (single-press accuracy 0.538, n = 204).
+It also waits more when unsure (none 61 -> 89; 83-91 % of none/wrong episodes end standing still).
+
+Probes at the look pose (300 held-out scenes; `look/work/probe/report.txt`):
+
+| | B0 | straight | look |
+|---|---|---|---|
+| wrist tokens -> which side the red slider is on | 1.00 | 1.00 | 1.00 |
+| Gemma 2B (layers 3-15, colour-word token) -> which side the INSTRUCTED slider is on | 0.97-0.99 | 0.98-0.99 | 1.00 |
+| action chunk, steps 0-25 / 25-50 -> instructed side | 0.50 / 0.50 | 0.50 / 0.50 | 0.49 / 0.50 |
+| action change from swapping the colour word, relative to a new noise sample | 0.13 / 0.19 | 0.09 / 0.11 | 0.20 / 0.15 |
+
+At the first frame (`dagger/work/probe`), Gemma's states are at chance (0.45-0.56), because the sliders are 4 px apart
+there. Once the view is clear, the language model binds the word to the slider (~100 %), in every model, B0
+included. The action expert ignores it. So the bottleneck at the look pose is not perception and not grounding
+inside the VLM: it is the path from the VLM's representation to the actions. The keypoint hint works (single-press
+accuracy 0.81, test) because it enters the action expert directly through the state token. The natural next step
+is a *learned* keypoint: a small head that reads the target position from Gemma's states (supervised by the
+simulator) and feeds it to the state instead of the hand-made colour detector.
+
 ## Files
 
 - `expert.py`: `toggle_switch_look`, a drop-in for the planner: `dagger/relabel.py --expert look.expert:toggle_switch_look`.

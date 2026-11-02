@@ -85,6 +85,21 @@ instructed slider's side from Gemma 2B's hidden states layer by layer (image fea
 construction, since every scene appears with both instructions), and (3) the instructed side from the action
 chunk; plus the action change from swapping the colour word or the keypoint, and a word-vs-keypoint conflict test.
 
+## Verification on held-out scenes (2026-11-02, `bash dagger/run.sh verify`)
+
+200 test scenes x red/blue (400 episodes per run), episodes paired by scene and instruction:
+
+| model | runs | official SR | right-only | right/wrong/both/none |
+|---|---|---|---|---|
+| B0 (Josh's baseline) | 2 torch seeds | 0.505, 0.522 -> 0.514 | 0.290 | ~116/113/119/53 |
+| b1 | 1 | 0.477 | 0.300 | 120/121/102/57 |
+| bckp | 3 training seeds | 0.623, 0.642, 0.637 -> 0.634 | 0.485 | ~194/45/108/53 |
+| dkpf r2 | 1 | 0.630 | 0.438 | 175/71/108/46 |
+
+bckp vs B0: official SR +0.120 [+0.080, +0.162], p = 0.0001 (all 6 run-pair McNemar tests p <= 0.003);
+dkpf r2 vs B0: +0.116 [+0.064, +0.168], p = 0.0001; b1 vs B0: -0.036 [-0.087, +0.016], p = 0.18.
+The dev scenes overstated B0 (0.605 there).
+
 ## Pieces
 
 - `hints.py`: the two hints, shared by training, rollouts and evaluation. From the scene's first
