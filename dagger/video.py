@@ -321,15 +321,17 @@ def main() -> None:
 
     envs: dict = {}
     done: list[tuple[int, str]] = []
+    tried: set[tuple[int, str]] = set()
     try:
         for options in plan:
             explicit = len(options) == 1 and args.episodes
-            for seed, colour in [o for o in options if o[0] not in {s for s, _ in done}][:8]:
+            for seed, colour in [o for o in options if o[0] not in {s for s, _ in done} and o not in tried][:8]:
+                tried.add((seed, colour))
                 if colour not in envs:
                     envs[colour] = make_env(colour)
                 env, cfg = envs[colour]
                 meta = {"label": label, "seed": seed, "colour": colour, "hint": hint,
-                        "mode": "replay of the evaluated episode" if args.replay else f"live, torch seed {args.torch_seed}"}
+                        "mode": "eval replay" if args.replay else f"live, seed {args.torch_seed}"}
                 if args.replay:
                     row = e.loc[(seed, colour)]
                     z = np.load(args.replay / row.traj_file)
