@@ -1,5 +1,7 @@
-"""Masked colour-word contrastive loss: gmm_test/contrast/train_contrast.py, restricted to the targets that depend on
-the instruction. Imported by dagger/train.py when T3_CONTRAST and CONTRAST_DIVERGE are set; patches PI0Policy.forward.
+"""Colour-word contrastive loss (gmm_test/contrast/train_contrast.py), optionally restricted to the targets that depend
+on the instruction (CONTRAST_DIVERGE) and to the first CONTRAST_DIMS action dimensions. Imported by dagger/train.py
+when T3_CONTRAST and either of them is set; patches PI0Policy.forward. With neither, it is the teammate's loss
+(padded steps excluded).
 
 The teammate's loss asks every sample's flow-matching loss with red <-> blue swapped in the prompt (L_wrong) to be
 at least CONTRAST_MARGIN above the loss with the right word (L_right). In a look demo the motion is the same for
@@ -18,7 +20,13 @@ there (1 / (H * action dims)). Without the n_b / H weight (first t3_lookm), a sa
 the diverge frame put its whole hinge on 1-2 tiny steps, up to 50 x the gradient per element, and training diverged
 (grad norm 0.4 at step 100 vs 0.05 unmasked, main loss 2-50). Samples without masked steps get no contrast. The main
 loss is lerobot's, unchanged.
-CONTRAST_LOG gets: step, loss, L_right, L_wrong (both over the masked steps), term, share of masked steps.
+CONTRAST_DIMS=7 compares the arm joints only. t3_lookc reopened its gripper on the way to the slider in 52 % of its
+test episodes (B0 1 %, t3_look12k 0 %; the demos never reopen it): flipping the +-1 gripper command is the cheapest
+way to make the wrong word's loss high, and the policy appears to have learned that shortcut. Without CONTRAST_DIVERGE
+every non-padded step is compared.
+
+CONTRAST_LOG gets: step, loss, L_right, L_wrong (both over the masked steps and compared dims), term, share of masked
+steps, and the gripper's own gap L_wrong - L_right over the masked steps (logged whether or not it is compared).
 """
 from __future__ import annotations
 
@@ -34,15 +42,22 @@ RED, BLUE = 3118, 3868          # PaliGemma token ids of " red" / " blue" (as gm
 MARGIN = float(os.environ.get("CONTRAST_MARGIN", "0.05"))
 LAMBDA = float(os.environ.get("CONTRAST_LAMBDA", "1"))
 LOG = os.environ.get("CONTRAST_LOG")
-DIVERGE = torch.tensor(json.load(open(os.environ["CONTRAST_DIVERGE"]))["diverge_index"], dtype=torch.long)
+DIVERGE = (torch.tensor(json.load(open(os.environ["CONTRAST_DIVERGE"]))["diverge_index"], dtype=torch.long)
+           if os.environ.get("CONTRAST_DIVERGE") else None)
+DIMS = int(os.environ["CONTRAST_DIMS"]) if os.environ.get("CONTRAST_DIMS") else None
+GRIPPER = 7
 _step = [0]
 _forward = M.PI0Policy.forward
 
 
 def contrast_mask(index: torch.Tensor, episode: torch.Tensor, horizon: int, pad: torch.Tensor | None) -> torch.Tensor:
-    """(B, horizon) bool: chunk step k of sample b targets a frame whose demonstrated motion depends on the word."""
-    div = DIVERGE.to(index.device)[episode.long()]
-    m = index.long()[:, None] + torch.arange(horizon, device=index.device)[None] >= div[:, None]
+    """(B, horizon) bool: chunk step k of sample b targets a frame whose demonstrated motion depends on the word
+    (every step without CONTRAST_DIVERGE), and is not padding."""
+    if DIVERGE is None:
+        m = torch.ones(len(index), horizon, dtype=torch.bool, device=index.device)
+    else:
+        div = DIVERGE.to(index.device)[episode.long()]
+        m = index.long()[:, None] + torch.arange(horizon, device=index.device)[None] >= div[:, None]
     return m & ~pad.bool() if pad is not None else m
 
 
@@ -79,11 +94,18 @@ def forward(self, batch, reduction="mean"):
     out["loss"] = losses.mean().item()
 
     m = contrast_mask(batch["index"], batch["episode_index"], losses.shape[1], batch.get(f"{ACTION}_is_pad"))
-    l_right = losses.detach().mean(2)
+    k = DIMS or d
+    l_right = losses.detach()[:, :, :k].mean(2)
+    grip_gap = float("nan")
     if m.any():
-        l_wrong = self.model.forward(images, img_masks, swap_colour(tok), lmask, state, actions,
-                                     noise=noise, time=time)[:, :, :d].mean(2)
+        wrong = self.model.forward(images, img_masks, swap_colour(tok), lmask, state, actions,
+                                   noise=noise, time=time)[:, :, :d]
+        l_wrong = wrong[:, :, :k].mean(2)
         term = masked_term(l_right, l_wrong, m)
+        if d > GRIPPER:
+            mf = m.float()
+            grip_gap = (((wrong[:, :, GRIPPER].detach() - losses.detach()[:, :, GRIPPER]) * mf).sum()
+                        / mf.sum()).item()
         if LAMBDA > 0 and term.requires_grad:
             (LAMBDA * term).backward()   # separate graph: its gradients add to the main loss's in the optimizer step
     else:
@@ -96,7 +118,7 @@ def forward(self, batch, reduction="mean"):
         with open(LOG, "a") as f:
             f.write(f"{_step[0]},{out['loss']:.6f},{(l_right * mf).sum().item() / n.item():.6f},"
                     f"{(l_wrong.detach() * mf).sum().item() / n.item():.6f},{term.item():.6f},"
-                    f"{mf.mean().item():.4f}\n")
+                    f"{mf.mean().item():.4f},{grip_gap:.6f}\n")
     return loss, out
 
 

@@ -196,6 +196,8 @@ def main() -> None:
     p.add_argument("--t3-hint", choices=["keypoint", "crop"], default=None,
                    help="T3 observation hint of a dagger/train.py checkpoint (dagger/hints.py); --policy-path only")
     p.add_argument("--t3-crop", type=int, default=None, help="crop size for --t3-hint crop (default dagger.hints.CROP)")
+    p.add_argument("--latch-gripper", action="store_true",
+                   help="diagnostic: keep the gripper closed once the policy closes it (dagger/latch.py)")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--note", default="", help="free-text note stored in run.json")
     args, passthrough = p.parse_known_args()
@@ -237,7 +239,7 @@ def main() -> None:
         "n_action_steps": args.n_action_steps,
         "guidance": args.guidance, "guidance_swap": args.guidance_swap if args.guidance is not None else None,
         "target_mask": args.target_mask, "target_offset": args.target_offset,
-        "t3_hint": args.t3_hint, "t3_crop": args.t3_crop,
+        "t3_hint": args.t3_hint, "t3_crop": args.t3_crop, "latch_gripper": args.latch_gripper,
         "seeds_file": str(args.seeds),
         "eval_passthrough_args": passthrough,
         "command": " ".join([sys.executable, *sys.argv]),
@@ -255,10 +257,10 @@ def main() -> None:
         from dagger.lora import load_lora_pi0
         module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
-            or args.t3_hint):
+            or args.t3_hint or args.latch_gripper):
         if not args.policy_path:
-            raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint "
-                             "need --policy-path")
+            raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
+                             "--latch-gripper need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -275,6 +277,9 @@ def main() -> None:
             if args.t3_hint:
                 from dagger.hints import CROP, enable_hint
                 enable_hint(policy, args.t3_hint, args.t3_crop or CROP)
+            if args.latch_gripper:
+                from dagger.latch import enable_latch
+                post = enable_latch(policy, post)
             return policy, pre, post
 
         module.load_pi0_policy = load_with_overrides
