@@ -141,6 +141,20 @@ and it competes with the flow loss (main loss 0.062 at 4k vs 0.052 for look12k a
 weight (`CONTRAST_LAMBDA` 0.1-0.3), or the term only on frames whose expert action depends on the instruction, and/or
 more steps.
 
+A weaker weight does not keep the word. Same data and margin, 4000 steps (test; `look/work/probe/report3.txt`):
+
+| CONTRAST_LAMBDA | SR | right/wrong/both/none | single-press acc. | gap L_wrong - L_right, steps 3500-4000 | action probe 0-25 | word/noise 0-25 |
+|---|---|---|---|---|---|---|
+| 0 (`t3_look`) | 0.463 | 116/98/97/89 | 0.54 | | 0.49 | 0.20 |
+| 0.1 (`t3_lookc01`) | 0.495 | 98/96/122/84 | 0.51 | 0.005 | 0.52 | 0.34 |
+| 0.3 (`t3_lookc03`) | 0.492 | 125/106/102/67 | 0.54 | 0.014 | 0.61 | 0.52 |
+| 1 (`t3_lookc`) | 0.350 | 150/14/28/208 | 0.915 | 0.258 | 0.96 | 0.90 |
+
+The word's effect on the actions grows with the weight, but below 1 the gap never reaches the margin (0.05) in 4000
+steps, and the choice stays at chance. Only at 1 does the policy bind the word, and then its flow loss suffers from
+the start (L_right 0.22 vs 0.10 in steps 0-500). So the weight is not the knob. The remaining test is whether the
+precision loss comes from the targets on which the word cannot matter: the masked variant, at weight 1.
+
 Masked variant (`dagger/contrast.py`, `CONTRAST_DIVERGE`): `look/contrast_mask.py` finds, in every look demo, the
 frame where the arm leaves the look pose after its 37-step pause (all 350 episodes; median frame 72 of ~143). The
 two words are compared only on the target steps at or after that frame: 48 % of the (frame, chunk step) targets.
