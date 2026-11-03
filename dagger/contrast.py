@@ -22,7 +22,8 @@ the diverge frame put its whole hinge on 1-2 tiny steps, up to 50 x the gradient
 loss is lerobot's, unchanged.
 CONTRAST_DIMS=7 compares the arm joints only. t3_lookc reopened its gripper on the way to the slider in 52 % of its
 test episodes (B0 1 %, t3_look12k 0 %; the demos never reopen it): flipping the +-1 gripper command is the cheapest
-way to make the wrong word's loss high, and the policy appears to have learned that shortcut. Without CONTRAST_DIVERGE
+way to make the wrong word's loss high. (Latching the gripper closed at evaluation did not raise lookc's SR, so the
+reopening is not what makes it miss the lever; look/README.md.) Without CONTRAST_DIVERGE
 every non-padded step is compared.
 
 CONTRAST_LOG gets: step, loss, L_right, L_wrong (both over the masked steps and compared dims), term, share of masked
