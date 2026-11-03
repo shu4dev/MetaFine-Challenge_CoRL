@@ -9,10 +9,15 @@ steps whose target frame is at or after the episode's diverge frame (look/contra
 not padded:
 
     m[b, k]  = index_b + k >= diverge_index[episode_b]  and not action_is_pad[b, k]
-    gap_b    = sum_k m (L_wrong - L_right.detach()) / sum_k m
-    term     = CONTRAST_LAMBDA * sum_b [sum_k m > 0] relu(CONTRAST_MARGIN - gap_b) / B
+    n_b      = sum_k m
+    gap_b    = sum_k m (L_wrong - L_right.detach()) / n_b
+    term     = CONTRAST_LAMBDA * sum_b (n_b / H) relu(CONTRAST_MARGIN - gap_b) / B
 
-Samples without such steps (the start of the approach) get no contrast. The main loss is lerobot's, unchanged.
+So each masked step must show the same mean gap as in the unmasked loss, and no target element weighs more than
+there (1 / (H * action dims)). Without the n_b / H weight (first t3_lookm), a sample whose chunk only just reaches
+the diverge frame put its whole hinge on 1-2 tiny steps, up to 50 x the gradient per element, and training diverged
+(grad norm 0.4 at step 100 vs 0.05 unmasked, main loss 2-50). Samples without masked steps get no contrast. The main
+loss is lerobot's, unchanged.
 CONTRAST_LOG gets: step, loss, L_right, L_wrong (both over the masked steps), term, share of masked steps.
 """
 from __future__ import annotations
@@ -42,11 +47,11 @@ def contrast_mask(index: torch.Tensor, episode: torch.Tensor, horizon: int, pad:
 
 
 def masked_term(l_right: torch.Tensor, l_wrong: torch.Tensor, m: torch.Tensor) -> torch.Tensor:
-    """l_*: (B, H) per-step losses; returns the scalar hinge (mean over the whole batch)."""
+    """l_*: (B, H) per-step losses; the scalar hinge, each sample weighted by its share of masked steps."""
     mf = m.float()
     n = mf.sum(1)
     gap = ((l_wrong - l_right.detach()) * mf).sum(1) / n.clamp(min=1)
-    return (torch.relu(MARGIN - gap) * (n > 0)).sum() / len(n)
+    return (torch.relu(MARGIN - gap) * n / m.shape[1]).sum() / len(n)
 
 
 def swap_colour(tok: torch.Tensor) -> torch.Tensor:
