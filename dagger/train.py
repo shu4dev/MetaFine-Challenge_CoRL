@@ -9,6 +9,8 @@
   T3_CONTRAST  margin of the teammate's colour-word contrastive loss (gmm_test/contrast/train_contrast.py):
              a second pass with red <-> blue swapped in the instruction must have a flow-matching loss at least
              this much higher, so the actions have to depend on the word (CONTRAST_LAMBDA, default 1, weights it)
+  CONTRAST_DIVERGE  with T3_CONTRAST: t3_diverge.json (look/contrast_mask.py); the masked loss (dagger/contrast.py)
+             compares the words only on target steps whose demonstrated motion depends on the instruction
 
 The hint is added in the training forward by episode_index, exactly as tools/run_eval.py --t3-hint
 adds it at evaluation (gmm_test/color_mask/train_mask.py does the same for the target view).
@@ -25,7 +27,10 @@ from dagger.hints import CROP, MODES, apply_hint, load_table  # noqa: E402
 CONTRAST = os.environ.get("T3_CONTRAST")
 if CONTRAST:
     os.environ["CONTRAST_MARGIN"] = CONTRAST
-    import gmm_test.contrast.train_contrast  # noqa: E402,F401  patches PI0Policy.forward (training passes only)
+    if os.environ.get("CONTRAST_DIVERGE"):
+        import dagger.contrast  # noqa: E402,F401  the masked version; patches PI0Policy.forward (training only)
+    else:
+        import gmm_test.contrast.train_contrast  # noqa: E402,F401  patches PI0Policy.forward (training passes only)
 
 MODE = os.environ.get("T3_HINT", "none")
 CROP_PX = int(os.environ.get("T3_CROP", CROP))
@@ -60,4 +65,5 @@ if __name__ == "__main__":
         Path(out, "t3_hint.json").write_text(json.dumps(
             {"hint": MODE, "crop": CROP_PX, "scenes": os.environ.get("T3_SCENES"),
              "contrast_margin": float(CONTRAST) if CONTRAST else None,
-             "contrast_lambda": float(os.environ.get("CONTRAST_LAMBDA", "1")) if CONTRAST else None}) + "\n")
+             "contrast_lambda": float(os.environ.get("CONTRAST_LAMBDA", "1")) if CONTRAST else None,
+             "contrast_diverge": os.environ.get("CONTRAST_DIVERGE") if CONTRAST else None}) + "\n")
