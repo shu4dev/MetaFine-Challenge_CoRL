@@ -141,6 +141,15 @@ and it competes with the flow loss (main loss 0.062 at 4k vs 0.052 for look12k a
 weight (`CONTRAST_LAMBDA` 0.1-0.3), or the term only on frames whose expert action depends on the instruction, and/or
 more steps.
 
+Why lookc misses the lever: it reopens the gripper. In 52 % of its test episodes the gripper opens again after closing
+(B0 1 %, look12k 0 %; the demos never reopen it), 2-3 times, up to ~5 cm wide, on the way to the slider (1-6 cm
+above it), and mostly closes again. It happens in 63 % of the `none` episodes and 29 % of the `right` ones; in
+`none` the TCP never gets below ~1 cm above the lever (only 38 % reach the lever's height, `right` 89 %) and then
+slides along the push axis above it. At the look pose itself it does not open (probe chunks). Likely mechanism:
+flipping the +-1 gripper command is the cheapest way to raise the wrong word's flow loss, and the shortcut leaks
+into the right word's actions. Tests: `tools/run_eval.py --latch-gripper` (keep it closed once closed: how much SR
+does the reopening cost?) and `CONTRAST_DIMS=7` (the contrast on the arm joints only).
+
 A weaker weight does not keep the word. Same data and margin, 4000 steps (test; `look/work/probe/report3.txt`):
 
 | CONTRAST_LAMBDA | SR | right/wrong/both/none | single-press acc. | gap L_wrong - L_right, steps 3500-4000 | action probe 0-25 | word/noise 0-25 |
