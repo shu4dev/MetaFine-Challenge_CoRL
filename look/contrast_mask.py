@@ -30,11 +30,18 @@ def diverge_frames(actions: np.ndarray, thr: float) -> tuple[int, int]:
     if not len(closed):
         raise ValueError("the gripper never closes")
     close = int(closed[0])
-    # while the gripper closes the arm actions are ~5e-3 and then ~1e-4, both below thr
-    moving = np.flatnonzero(np.abs(actions[close:, :7]).max(1) > thr)
+    # right after the close the arm still settles (up to ~1.3e-2), then holds at ~1e-4: the motion that depends on the
+    # instruction starts at the first step above thr after the arm has settled
+    # (the first, closing frame itself is exactly 0, so "settled" means a run of >= 10 still frames)
+    still = np.abs(actions[close:, :7]).max(1) < 1e-3
+    run = np.convolve(still, np.ones(10, dtype=int), "valid") == 10
+    if not run.any():
+        raise ValueError("the arm never holds still after the gripper closes")
+    hold = int(np.flatnonzero(run)[0])
+    moving = np.flatnonzero(np.abs(actions[close + hold:, :7]).max(1) > thr)
     if not len(moving):
         raise ValueError("the arm never moves after the gripper closes")
-    return close, close + int(moving[0])
+    return close, close + hold + int(moving[0])
 
 
 def main() -> None:
