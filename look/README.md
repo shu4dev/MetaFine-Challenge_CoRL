@@ -141,9 +141,20 @@ and it competes with the flow loss (main loss 0.062 at 4k vs 0.052 for look12k a
 weight (`CONTRAST_LAMBDA` 0.1-0.3), or the term only on frames whose expert action depends on the instruction, and/or
 more steps.
 
+Masked variant (`dagger/contrast.py`, `CONTRAST_DIVERGE`): `look/contrast_mask.py` finds, in every look demo, the
+frame where the arm leaves the look pose after its 37-step pause (all 350 episodes; median frame 72 of ~143). The
+two words are compared only on the target steps at or after that frame: 48 % of the (frame, chunk step) targets.
+The other 52 % (the approach and the pause, identical for both words) get only the flow loss.
+
+```bash
+python look/contrast_mask.py look/work/look/dataset      # -> look/work/look/dataset/t3_diverge.json
+T3_CONTRAST=0.05 CONTRAST_DIVERGE=$PWD/look/work/look/dataset/t3_diverge.json bash dagger/run.sh train t3_lookm ...
+```
+
 ## Files
 
 - `expert.py`: `toggle_switch_look`, a drop-in for the planner: `dagger/relabel.py --expert look.expert:toggle_switch_look`.
+- `contrast_mask.py`: the diverge frame of every look demo, for the masked contrastive loss (`dagger/contrast.py`).
 - `scenes.py`: frames at the look pose in the format `dagger/probe.py` caches its scenes in.
 - `run.sh`: the experiment. The data, training, evaluation, probes and videos reuse `dagger/`.
 - `work/`: git-ignored data of this experiment.
