@@ -165,6 +165,16 @@ python look/contrast_mask.py look/work/look/dataset      # -> look/work/look/dat
 T3_CONTRAST=0.05 CONTRAST_DIVERGE=$PWD/look/work/look/dataset/t3_diverge.json bash dagger/run.sh train t3_lookm ...
 ```
 
+The first version (`t3_lookm` 4k, `t3_lookm12k` 12k; commits before 8e693e1) diverged. It averaged each sample's
+gap over its masked steps only, so a sample whose chunk just reaches the diverge frame put its whole hinge on 1-2
+nearly motionless steps. That is up to 50 x the per-element gradient of the unmasked loss, on targets where a 0.05
+gap is hardly possible. Grad norm at step 100 was 0.40 (unmasked 0.05) and rose to 4-17; the main loss stayed at
+2-50 (normal: ~0.05). Test results of the broken models: `t3_lookm` SR 0.060 (27/6/8/359); `t3_lookm12k` SR 0.343
+(152/**5**/23/220, single-press accuracy 0.97, 0.99 after a dwell, but 220 `none` episodes that hover ~4 cm above
+the sliders and never descend). Even a model whose flow loss is broken binds the word once the contrast reaches it.
+Fixed in 8e693e1: each sample's hinge is weighted by its share of masked steps (n_b / H). A 500-step smoke with
+run.sh's arguments: loss 0.150, grad norm 0.079 at step 500 (unmasked 0.184 / 0.055; broken 2.72 / 12.2).
+
 ## Files
 
 - `expert.py`: `toggle_switch_look`, a drop-in for the planner: `dagger/relabel.py --expert look.expert:toggle_switch_look`.
