@@ -196,7 +196,9 @@ run.sh's arguments: loss 0.150, grad norm 0.079 at step 500 (unmasked 0.184 / 0.
 | `t3_look12k` | 0.557 | 0.390 | 156/86/91/67 | 0.64 | |
 | `t3_lookc` (contrast 4k) | 0.350 | 0.375 | 150/14/28/208 | 0.915 | 38 % / 1.1 cm |
 | `t3_lookm2` (masked contrast 4k, fixed) | 0.415 | 0.403 | 161/20/54/165 | 0.89 | 51 % / 1.0 cm |
-| **`t3_lookc_ft`** (lookc + BC 2k) | 0.512 | **0.545** | 218/12/39/131 | **0.948** | 34 % / 1.1 cm |
+| `t3_lookc_ft` (lookc + BC 2k) | 0.512 | 0.545 | 218/12/39/131 | 0.948 | 34 % / 1.1 cm |
+| **`t3_lookc_ft6k`** (lookc + BC 6k) | **0.618** | **0.603** | 241/10/59/90 | **0.960** | 41 % / 1.1 cm |
+| `t3_lookm2_ft` (lookm2 + BC 2k) | 0.438 | 0.417 | 167/12/73/148 | 0.93 | 53 % / 0.8 cm |
 | `t3_lookca` (contrast, arm dims only) | 0.000 | | 3/1/0/396 | | diverged |
 
 - **`t3_lookc_ft`**: lookc's merged model as B0, then 2000 steps of plain flow loss on the same data
@@ -207,6 +209,15 @@ run.sh's arguments: loss 0.150, grad norm 0.079 at step 500 (unmasked 0.184 / 0.
   The remaining `none` episodes fail as lookc's did: the descent stops ~1.1 cm above the lever and the push slides over it.
   Final main loss 0.042-0.045 (lookc 0.062 at 4k, look12k 0.052). So contrast first, then BC: the word binds in the
   contrast phase and stays when the contrast is removed.
+- **`t3_lookc_ft6k`** (the same with `STEPS=6000`; main loss 0.038 at 6k): `none` 208 -> 131 -> 90 with 0 / 2k / 6k BC
+  steps, the word kept (acc. 0.960, wrong 10). The first T3 model whose official SR is above B0's: +0.104
+  [+0.045, +0.164], p = 0.002; right-only +0.312 [+0.250, +0.371], p = 0.0002. Against BC alone with more steps
+  (`t3_look12k`, 12k vs 4k + 6k): official SR +0.060 [+0.000, +0.120], p = 0.07; right-only +0.212 [+0.150, +0.273],
+  p = 0.0002. Against `t3_lookc_ft`: official +0.105, p = 0.004; right-only +0.058, p = 0.09. `both` rises with the
+  BC steps (28 -> 39 -> 59). One training seed so far.
+- `t3_lookm2_ft` (lookm2 + BC 2k): no better than lookm2 (+0.022, p = 0.51) and below lookc_ft (right-only -0.128,
+  p = 0.0002), with the word kept as well (acc. 0.93) but more `none` (148) and `both` (73). Why the masked start
+  fine-tunes worse is open.
 - `t3_lookm2` (masked, n_b / H fix): stable (main loss 0.055, grad norm ~0.1-0.2), but neither better precision nor
   better choice than lookc (SR +0.065 [-0.003, +0.133], p = 0.064; right-only +0.028, p = 0.47). It never reopens its
   gripper. Masking the targets the word cannot change did not buy the precision back.
