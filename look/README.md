@@ -188,6 +188,34 @@ the sliders and never descend). Even a model whose flow loss is broken binds the
 Fixed in 8e693e1: each sample's hinge is weighted by its share of masked steps (n_b / H). A 500-step smoke with
 run.sh's arguments: loss 0.150, grad norm 0.079 at step 500 (unmasked 0.184 / 0.055; broken 2.72 / 12.2).
 
+### Results (2026-11-04)
+
+| model (test, 400 episodes) | SR | right-only | right/wrong/both/none | single-press acc. | `none`: reach lever height / lowest point |
+|---|---|---|---|---|---|
+| B0 | 0.505 | 0.285 | 114/113/118/55 | 0.50 | 58 % / 0.8 cm |
+| `t3_look12k` | 0.557 | 0.390 | 156/86/91/67 | 0.64 | |
+| `t3_lookc` (contrast 4k) | 0.350 | 0.375 | 150/14/28/208 | 0.915 | 38 % / 1.1 cm |
+| `t3_lookm2` (masked contrast 4k, fixed) | 0.415 | 0.403 | 161/20/54/165 | 0.89 | 51 % / 1.0 cm |
+| **`t3_lookc_ft`** (lookc + BC 2k) | 0.512 | **0.545** | 218/12/39/131 | **0.948** | 34 % / 1.1 cm |
+| `t3_lookca` (contrast, arm dims only) | 0.000 | | 3/1/0/396 | | diverged |
+
+- **`t3_lookc_ft`**: lookc's merged model as B0, then 2000 steps of plain flow loss on the same data
+  (`B0=$PWD/outputs/t3_lookc/checkpoints/004000/merged_model STEPS=2000 bash dagger/run.sh train t3_lookc_ft
+  look/work/look/dataset none`). The BC steps keep the word (acc. 0.948, wrong 12) and recover much of the precision:
+  `none` 208 -> 131, right-only 0.375 -> 0.545, the best of every T3 model so far (vs lookc +0.170 [+0.107, +0.230],
+  p = 0.0002; vs B0 +0.255 [+0.198, +0.312], p = 0.0002; official SR equal to B0's, because B0's `both` counts).
+  The remaining `none` episodes fail as lookc's did: the descent stops ~1.1 cm above the lever and the push slides over it.
+  Final main loss 0.042-0.045 (lookc 0.062 at 4k, look12k 0.052). So contrast first, then BC: the word binds in the
+  contrast phase and stays when the contrast is removed.
+- `t3_lookm2` (masked, n_b / H fix): stable (main loss 0.055, grad norm ~0.1-0.2), but neither better precision nor
+  better choice than lookc (SR +0.065 [-0.003, +0.133], p = 0.064; right-only +0.028, p = 0.47). It never reopens its
+  gripper. Masking the targets the word cannot change did not buy the precision back.
+- `t3_lookca` (`CONTRAST_DIMS=7`, unmasked, weight 1): diverged from the first few hundred steps (main loss 1.2 at
+  step 250, 7-46 from step 1000; grad norm 4-16). lookc (the teammate's loss: all 8 dims, unmasked, same per-sample
+  hinge, differing only in the padded steps) was stable, as was lookm2 (this code, 8 dims, masked). Reading: on the shared part of each demo the 0.05 gap cannot come from
+  the observation; with the gripper dimension in the mean, flipping the gripper command was where lookc found it
+  cheaply; without it, the arm joints must be pushed apart, and the flow loss breaks.
+
 ## Files
 
 - `expert.py`: `toggle_switch_look`, a drop-in for the planner: `dagger/relabel.py --expert look.expert:toggle_switch_look`.
