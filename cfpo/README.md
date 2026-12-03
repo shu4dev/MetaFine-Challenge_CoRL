@@ -44,7 +44,22 @@ bash cfpo/run.sh t1 all      # train: B0 -> P -> held-out evaluation -> results 
 - The D model built by the default settings of `cfpo/run.sh` (training
   seed 2000) reaches SR 0.821 on its own.
 
-**T1 (grasp the cap or the body):** to be added after the held-out verdict.
+**T1 (grasp the cap or the body)**
+
+- Held-out scenes: 200 scenes (`cfpo/data/t1_test_seeds.json`) that are
+  planner-solvable for both parts and disjoint from every demonstration seed.
+- Each model was evaluated with 3 evaluation seeds (1,200 episodes per model).
+
+| Model | SR | Instructed part, success | Wrong part | No grasp | Accuracy |
+|---|---|---|---|---|---|
+| B0 (BC baseline) | 0.342 | 0.333 | 0.142 | 0.473 | 0.729 |
+| P (final) | 0.359 | 0.352 | 0.148 | 0.457 | 0.727 |
+
+- The pre-registered check passed: P is not worse than B0 at the same number
+  of updates. The SR difference is +0.017, with a 95% scene-bootstrap CI of
+  [−0.020, +0.054].
+- P did not reduce wrong-part grasps on T1. On T1 the dominant failure is
+  missing the grasp altogether (47% of episodes), not choosing the wrong part.
 
 ## Method
 
@@ -95,14 +110,19 @@ a policy input.
 
 ## 2. Trained models and the viewer (no training)
 
-The evaluated models are kept in the team's private Hugging Face store
-(`cs593-metafine/checkpoints`, under `cfpo/models/`). Log in once with
+The evaluated models are kept as LoRA adapters in the team's private Hugging
+Face store (`cs593-metafine/checkpoints`, under `cfpo/adapters/`). They take
+about 1 GB for all six. Log in once with
 `hf auth login`, using a token with read access to the `cs593-metafine`
 organization (`docs/SETUP.md`, "Team store").
 
 ```bash
-bash cfpo/share.sh fetch-models all     # or t3 / t1; 6.6 GB per model, SHA-256 verified
+bash cfpo/share.sh fetch-models all     # or t3 / t1: download adapters, verify SHA-256, merge locally
 ```
+
+`fetch-models` merges each adapter, in order, on top of the public
+`lerobot/pi0_base`. Each merge runs on the CPU, takes about 2 minutes and
+16 GB of RAM, and writes a 6.6 GB model folder.
 
 | Folder in `outputs/cfpo/models/` | Model |
 |---|---|
@@ -110,28 +130,43 @@ bash cfpo/share.sh fetch-models all     # or t3 / t1; 6.6 GB per model, SHA-256 
 | `t3_p` | T3 P (preference stage only), training seed 2000 |
 | `t3_d` | T3 D, the final T3 model (SR 0.821 on the held-out scenes) |
 | `t1_b0` | T1 BC baseline |
+| `t1_b0_10k` | T1 BC at 10k steps (the base of T1 P) |
 | `t1_p` | T1 P, the final T1 model |
 
-The models are shared merged, exactly as evaluated. Re-merging a LoRA adapter
-on another machine changes a few bf16 values (up to about 1e-4), so adapters
-alone would not reproduce the evaluated weights.
+bf16 rounding in the merge differs slightly between machines. Re-merging the
+T3 chain (B0 → P → D) on another machine left 6 of 777 tensors of D different
+from the evaluated model, by at most 1.2e-4.
 
 **Viewer.** A browser page for rollouts and quick held-out evaluations. It
 uses the Python standard library only.
 
-```bash
-python cfpo/viewer.py                   # http://localhost:7860
-ssh -L 7860:localhost:7860 <gpu-host>   # when the GPU machine is remote, then open the same address locally
-```
+1. Start it on the GPU machine:
+   ```bash
+   python cfpo/viewer.py                   # serves http://localhost:7860 (--port to change)
+   ```
+   If the GPU machine is remote, forward the port from your laptop with
+   `ssh -L 7860:localhost:7860 <gpu-host>`, then open the same address
+   locally.
+2. Pick a **Task** (T3 or T1) and a **Model**. The list shows the downloaded
+   models, models trained with `cfpo/run.sh`, and the local B0. Any merged
+   model folder can also be typed into the path box.
+3. **Rollout** tab: enter one or more held-out scene seeds (up to 8), or press
+   *Pick a random held-out scene*, then **Run**. Each scene runs under both
+   instructions ("red" and "blue", or "cap" and "body"). The two videos appear
+   side by side with their outcomes, for example "right, success" or "both".
+   Expect 1 to 2 minutes per scene plus about a minute to load the model.
+4. **Held-out eval** tab: choose N and press **Run**. The first N held-out
+   scenes run under both instructions. The page then shows SR, single press
+   with success, wrong, both with success, no press and accuracy, plus a
+   per-episode table. All 200 scenes take about an hour.
+5. The **Jobs** list keeps every job, including after a restart. Jobs run one
+   at a time, and the page shows each queued job's position. The address
+   `http://localhost:7860/#<job id>` opens a job directly.
 
-- **Rollout:** choose a task, a model and one or more held-out scenes. Each
-  scene runs under both instructions (for example "red" and "blue"), and the
-  page shows the two videos side by side with their outcomes.
-- **Held-out eval:** runs the first N held-out scenes and shows SR, single
-  press, wrong, both, no press and accuracy.
-- Both run the official evaluation (`tools/run_eval.py`, understanding
-  protocol, replanning every 25 steps), one job at a time. Results and videos
-  are stored in `outputs/cfpo/viewer/`.
+Each job runs the official evaluation (`tools/run_eval.py`, understanding
+protocol, replanning every 25 steps), so the numbers match `cfpo/run.sh eval`
+on the same scenes. Logs, results and videos are stored in
+`outputs/cfpo/viewer/<job id>/`.
 
 **Command line.** `run.sh` uses the downloaded models when none were trained
 locally:
@@ -305,14 +340,14 @@ Completed stages are skipped. To rerun a stage, delete its folder under
 Uploading needs write access to the `cs593-metafine` organization.
 
 ```bash
-bash cfpo/share.sh export-models        # links the evaluated models into outputs/cfpo/models + SHA256SUMS
-hf upload cs593-metafine/checkpoints outputs/cfpo/models cfpo/models
+bash cfpo/share.sh export-models        # stages the evaluated adapters in outputs/cfpo/adapters + SHA256SUMS (~1 GB)
+hf upload cs593-metafine/checkpoints outputs/cfpo/adapters cfpo/adapters
 
 bash cfpo/share.sh export-data t3       # data tarball (cfpo/run.sh pack); set CF_ROOT / AIM_ROOT if the data lives elsewhere
 hf upload cs593-metafine/artifacts outputs/cfpo/t3/t3_data.tar cfpo/data/t3_data.tar --repo-type dataset
 ```
 
-The model list (name → evaluated checkpoint) is at the top of
+The model list (name, base, evaluated checkpoint) is at the top of
 `cfpo/share.sh`.
 
 ## Files

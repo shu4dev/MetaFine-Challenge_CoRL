@@ -54,11 +54,25 @@ def models(t):
             found[f"trained here: {s.upper()}"] = d
     if (CFG[t]["b0"] / "config.json").exists() and CFG[t]["b0"] not in found.values():
         found["B0 (local)"] = CFG[t]["b0"]
-    return [{"label": k, "path": str(v)} for k, v in found.items()]
+    return [{"label": k, "path": str(v.relative_to(REPO)) if REPO in v.parents else str(v)} for k, v in found.items()]
+
+
+def save(job, **kw):
+    job.update(kw)
+    (OUT / job["id"] / "job.json").write_text(json.dumps(job))
+
+
+def load_jobs():
+    """Past jobs survive a restart; one that was queued or running when the viewer stopped is marked interrupted."""
+    for f in sorted(OUT.glob("*/job.json")):
+        job = json.loads(f.read_text())
+        if job["status"] in ("queued", "running"):
+            job["status"] = "interrupted"
+        JOBS[job["id"]] = job
 
 
 def run_job(job):
-    job.update(status="running", started=time.time())
+    save(job, status="running", started=time.time())
     d = OUT / job["id"]
     cfg, t = CFG[job["t"]], job["t"]
     seeds = job["seeds"] if job["kind"] == "rollout" else cfg["seeds"][:job["n"]]
@@ -72,7 +86,7 @@ def run_job(job):
         rc = subprocess.run(cmd, cwd=REPO, stdout=log, stderr=subprocess.STDOUT).returncode
     runs = sorted((d / "runs").glob("*/episodes.csv"))
     if rc or not runs:
-        job.update(status="failed", finished=time.time())
+        save(job, status="failed", finished=time.time())
         return
     run = runs[-1].parent
     e = outcomes(t, run).reset_index(drop=True)
@@ -82,7 +96,7 @@ def run_job(job):
         rows.append({"seed": int(r.seed), "variant": str(r.variant), "outcome": str(r.outcome), "success": bool(r.success),
                      "video": f"/files/{job['id']}/{vid[0].relative_to(d)}" if vid else None})
     o, s = e.outcome, e.success
-    job.update(status="done", finished=time.time(), rows=rows, summary={
+    save(job, status="done", finished=time.time(), rows=rows, summary={
         "episodes": len(e), "SR": round(float(s.mean()), 3),
         "single ok": round(float(((o == "right") & s).mean()), 3), "wrong": round(float((o == "wrong").mean()), 3),
         "both ok": round(float(((o == "both") & s).mean()), 3), "none": round(float((o == "none").mean()), 3),
@@ -95,7 +109,7 @@ def worker():
         try:
             run_job(job)
         except Exception as exc:  # keep the worker alive; the job shows the error
-            job.update(status="failed", error=f"{type(exc).__name__}: {exc}", finished=time.time())
+            save(job, status="failed", error=f"{type(exc).__name__}: {exc}", finished=time.time())
 
 
 def new_job(b):
@@ -107,7 +121,8 @@ def new_job(b):
     if not (model / "config.json").exists():
         raise ValueError(f"{model} is not a merged model folder (no config.json)")
     kind = b.get("kind")
-    job = {"id": time.strftime("%m%d_%H%M%S_") + uuid.uuid4().hex[:4], "t": t, "kind": kind, "model": str(model),
+    shown = str(model.relative_to(REPO)) if REPO in model.parents else str(model)   # repo-relative when possible
+    job = {"id": time.strftime("%m%d_%H%M%S_") + uuid.uuid4().hex[:4], "t": t, "kind": kind, "model": shown,
            "tseed": int(b.get("tseed", 0)), "status": "queued", "created": time.time()}
     if kind == "rollout":
         job["seeds"] = [int(x) for x in str(b.get("seeds", "")).replace(",", " ").split()][:8]
@@ -118,6 +133,7 @@ def new_job(b):
     else:
         raise ValueError("kind must be rollout or heldout")
     (OUT / job["id"]).mkdir(parents=True)
+    save(job)
     JOBS[job["id"]] = job
     QUEUE.put(job)
     return job
@@ -177,7 +193,7 @@ label{display:block;font-weight:600;margin:10px 0 4px}select,input{width:100%;pa
 button.ghost{background:transparent;color:var(--acc);border:1px solid var(--line);margin-top:6px;padding:6px}
 .tabs{display:flex;gap:6px}.tabs button{margin:0;background:transparent;color:var(--mute);border:1px solid var(--line)}.tabs button.on{background:var(--acc);color:#fff}
 .hint{color:var(--mute);font-size:12px;margin-top:4px}.job{padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.job:first-child{border-top:0}
-.st{font-size:12px;font-weight:600}.done{color:var(--ok)}.failed{color:var(--bad)}.running,.queued{color:var(--warn)}
+.st{font-size:12px;font-weight:600}.done{color:var(--ok)}.failed,.interrupted{color:var(--bad)}.running,.queued{color:var(--warn)}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.ep{border:1px solid var(--line);border-radius:8px;padding:8px}
 video{width:100%;border-radius:6px;background:#000}.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor}
@@ -208,13 +224,13 @@ async function state(){S=await (await fetch('/api/state')).json();if(!$('model')
 $('go').onclick=async()=>{const b={t:$('task').value,kind:mode,model:$('custom').value.trim()||$('model').value,tseed:+$('tseed').value,seeds:$('seeds').value,n:+$('n').value};
  const r=await fetch('/api/jobs',{method:'POST',body:JSON.stringify(b)});const j=await r.json();if(!r.ok){$('msg').textContent=j.error;return}$('msg').textContent='';show(j.id);state()};
 const badge=(o,s)=>{const c=s?'done':(o=='none'?'running':'failed');return `<span class="badge ${c}">${o}${s?', success':''}</span>`};
-async function show(id){cur=id;const j=await (await fetch('/api/jobs/'+id)).json();let h=`<b>${j.t.toUpperCase()} ${j.kind}</b> <span class="st ${j.status}">${j.status}${j.position?` (queue position ${j.position})`:''}</span><div class="hint">${esc(j.model)} · torch seed ${j.tseed}</div>`;
+async function show(id){cur=id;history.replaceState(null,'','#'+id);const j=await (await fetch('/api/jobs/'+id)).json();let h=`<b>${j.t.toUpperCase()} ${j.kind}</b> <span class="st ${j.status}">${j.status}${j.position?` (queue position ${j.position})`:''}</span><div class="hint">${esc(j.model)} · torch seed ${j.tseed}</div>`;
  if(j.summary)h+='<table style="margin:10px 0"><tr>'+Object.keys(j.summary).map(k=>`<th>${k}</th>`).join('')+'</tr><tr>'+Object.values(j.summary).map(v=>`<td>${v}</td>`).join('')+'</tr></table>';
  if(j.rows&&j.kind=='rollout')h+='<div class="grid">'+j.rows.map(r=>`<div class="ep"><div style="margin-bottom:6px">scene ${r.seed} · <b>"${r.variant}"</b> ${badge(r.outcome,r.success)}</div>${r.video?`<video src="${r.video}" controls autoplay muted loop playsinline></video>`:'<span class="hint">no video</span>'}</div>`).join('')+'</div>';
  if(j.rows&&j.kind=='heldout')h+='<details><summary>Episodes</summary><table><tr><th>scene</th><th>instruction</th><th>outcome</th></tr>'+j.rows.map(r=>`<tr><td>${r.seed}</td><td>${r.variant}</td><td>${badge(r.outcome,r.success)}</td></tr>`).join('')+'</table></details>';
  if(j.error)h+=`<p class="failed">${esc(j.error)}</p>`;if(j.status!='done')h+=`<pre>${esc(j.log.join('\n'))||'waiting...'}</pre>`;
  $('view').innerHTML=h;if(j.status=='queued'||j.status=='running')setTimeout(()=>{if(cur==id)show(id)},3000);else state()}
-state();setInterval(state,10000);
+state().then(()=>{if(location.hash.length>1)show(location.hash.slice(1))});setInterval(state,10000);
 </script></body></html>"""
 
 
@@ -224,6 +240,7 @@ def main():
     ap.add_argument("--port", type=int, default=7860)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+    load_jobs()
     threading.Thread(target=worker, daemon=True).start()
     print(f"[cfpo viewer] http://{a.host}:{a.port}  (models: {', '.join(m['label'] for t in VARIANTS for m in models(t))})", flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
