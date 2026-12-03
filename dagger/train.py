@@ -12,6 +12,8 @@
   CONTRAST_DIVERGE  with T3_CONTRAST: t3_diverge.json (look/contrast_mask.py); the masked loss (dagger/contrast.py)
              compares the words only on target steps whose demonstrated motion depends on the instruction
   CONTRAST_DIMS  with T3_CONTRAST: compare only the first N action dims (7 = arm joints, not the gripper)
+  T3_PREF    pairs.json of look/pref.py: add the counterfactual preference loss (look/pref_loss.py; PREF_K, PREF_BETA,
+             PREF_LOG). Not combinable with T3_CONTRAST.
 
 The hint is added in the training forward by episode_index, exactly as tools/run_eval.py --t3-hint
 adds it at evaluation (gmm_test/color_mask/train_mask.py does the same for the target view).
@@ -32,6 +34,11 @@ if CONTRAST:
         import dagger.contrast  # noqa: E402,F401  the masked version; patches PI0Policy.forward (training only)
     else:
         import gmm_test.contrast.train_contrast  # noqa: E402,F401  patches PI0Policy.forward (training passes only)
+
+if os.environ.get("T3_PREF"):
+    if CONTRAST:
+        raise SystemExit("T3_PREF and T3_CONTRAST both patch PI0Policy.forward: use one")
+    import look.pref_loss  # noqa: E402,F401  patches PI0Policy.forward (training passes only)
 
 MODE = os.environ.get("T3_HINT", "none")
 CROP_PX = int(os.environ.get("T3_CROP", CROP))
@@ -68,4 +75,6 @@ if __name__ == "__main__":
              "contrast_margin": float(CONTRAST) if CONTRAST else None,
              "contrast_lambda": float(os.environ.get("CONTRAST_LAMBDA", "1")) if CONTRAST else None,
              "contrast_diverge": os.environ.get("CONTRAST_DIVERGE") if CONTRAST else None,
-             "contrast_dims": os.environ.get("CONTRAST_DIMS") if CONTRAST else None}) + "\n")
+             "contrast_dims": os.environ.get("CONTRAST_DIMS") if CONTRAST else None,
+             "pref_pairs": os.environ.get("T3_PREF"), "pref_k": os.environ.get("PREF_K", "2") if os.environ.get("T3_PREF") else None,
+             "pref_beta": os.environ.get("PREF_BETA", "40") if os.environ.get("T3_PREF") else None}) + "\n")

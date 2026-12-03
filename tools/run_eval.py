@@ -82,8 +82,9 @@ def _to_np(x) -> np.ndarray:
 class TrajectoryRecorder:
     """Wraps ``run_episode`` to keep per-step robot state; results are unchanged."""
 
-    def __init__(self, run_episode, out_dir: Path):
+    def __init__(self, run_episode, out_dir: Path, slider_qpos: bool = False):
         self.run_episode = run_episode
+        self.slider_qpos = slider_qpos  # T3 slider joints per step (--swap-word-at: was a slider touched before the swap?)
         self.out_dir = out_dir
         self.calls: list[dict] = []
         self.dt: float | None = None
@@ -92,6 +93,7 @@ class TrajectoryRecorder:
         base = env.unwrapped
         qpos: list[np.ndarray] = []
         tcp: list[np.ndarray] = []
+        sliders: list[np.ndarray] = []
 
         def record(step_i, obs, info):
             try:
@@ -99,6 +101,8 @@ class TrajectoryRecorder:
                 tcp.append(_to_np(base.agent.tcp.pose.raw_pose))
             except AttributeError:
                 pass
+            if self.slider_qpos:
+                sliders.append(_to_np(base.target_object.get_qpos()))
             if on_step is not None:
                 on_step(step_i, obs, info)
 
@@ -116,6 +120,7 @@ class TrajectoryRecorder:
             seed=int(ep["seed"]),
             instruction=str(kwargs.get("task", "")),
             dt=np.float32(self.dt),
+            **({"slider_qpos": np.asarray(sliders, dtype=np.float32)} if self.slider_qpos else {}),
         )
         self.calls.append({"seed": int(ep["seed"]), "instruction": str(kwargs.get("task", "")),
                            "path": path})
@@ -189,6 +194,11 @@ def main() -> None:
                    help="contrastive instruction guidance weight w (tools/guidance.py); --policy-path only")
     p.add_argument("--guidance-swap", default="red,blue",
                    help="the two words swapped to make the negative instruction")
+    p.add_argument("--guidance-window", choices=["look", "post"], default=None,
+                   help="guide only the chunks that start before / at or after --guidance-split (look/cfg.py)")
+    p.add_argument("--guidance-split", type=int, default=100, help="control step for --guidance-window")
+    p.add_argument("--guidance-dims", type=int, default=None,
+                   help="guide only the first N action dims (7 = arm, gripper unguided; look/cfg.py arm_mask)")
     p.add_argument("--target-mask", action="store_true",
                    help="T3 target view in the third image slot (tools/target_mask.py); --policy-path only")
     p.add_argument("--target-offset", action="store_true",
@@ -196,11 +206,15 @@ def main() -> None:
     p.add_argument("--t3-hint", choices=["keypoint", "crop"], default=None,
                    help="T3 observation hint of a dagger/train.py checkpoint (dagger/hints.py); --policy-path only")
     p.add_argument("--t3-crop", type=int, default=None, help="crop size for --t3-hint crop (default dagger.hints.CROP)")
+    p.add_argument("--swap-word-at", type=int, default=None,
+                   help="diagnostic: swap red <-> blue in the instruction from this control step on (tools/swap_word.py)")
     p.add_argument("--latch-gripper", action="store_true",
                    help="diagnostic: keep the gripper closed once the policy closes it (dagger/latch.py)")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--note", default="", help="free-text note stored in run.json")
     args, passthrough = p.parse_known_args()
+    if (args.guidance_window or args.guidance_dims is not None) and args.guidance is None:
+        p.error("--guidance-window / --guidance-dims need --guidance")
     if bool(args.policy_path) == bool(args.policy_url):
         raise SystemExit("pass exactly one of --policy-path / --policy-url")
 
@@ -239,7 +253,9 @@ def main() -> None:
         "n_action_steps": args.n_action_steps,
         "guidance": args.guidance, "guidance_swap": args.guidance_swap if args.guidance is not None else None,
         "target_mask": args.target_mask, "target_offset": args.target_offset,
-        "t3_hint": args.t3_hint, "t3_crop": args.t3_crop, "latch_gripper": args.latch_gripper,
+        "t3_hint": args.t3_hint, "t3_crop": args.t3_crop, "latch_gripper": args.latch_gripper, "swap_word_at": args.swap_word_at,
+        "guidance_window": args.guidance_window, "guidance_split": args.guidance_split if args.guidance_window else None,
+        "guidance_dims": args.guidance_dims,
         "seeds_file": str(args.seeds),
         "eval_passthrough_args": passthrough,
         "command": " ".join([sys.executable, *sys.argv]),
@@ -251,16 +267,16 @@ def main() -> None:
     print(f"[run_eval] run folder: {run_dir}")
 
     module = importlib.import_module(TASK_MODULES[args.task])
-    recorder = TrajectoryRecorder(module.run_episode, run_dir / "episodes")
+    recorder = TrajectoryRecorder(module.run_episode, run_dir / "episodes", slider_qpos=args.swap_word_at is not None)
     module.run_episode = recorder
     if lora_base:  # unmerged LoRA on its base model (dagger/lora.py)
         from dagger.lora import load_lora_pi0
         module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
-            or args.t3_hint or args.latch_gripper):
+            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None):
         if not args.policy_path:
             raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
-                             "--latch-gripper need --policy-path")
+                             "--latch-gripper / --swap-word-at need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -270,7 +286,13 @@ def main() -> None:
                 policy.reset()  # rebuild the action queue with the new length
             if args.guidance is not None:
                 from tools.guidance import enable_guidance
+                if args.guidance_dims is not None:
+                    from look.cfg import arm_mask
+                    arm_mask(policy, args.guidance_dims)
                 enable_guidance(policy, pre, args.guidance, tuple(args.guidance_swap.split(",")))
+                if args.guidance_window:
+                    from look.cfg import window_guidance
+                    window_guidance(policy, args.guidance_window, args.guidance_split)
             if args.target_mask or args.target_offset:
                 from tools.target_mask import enable_target_mask
                 enable_target_mask(policy, view=args.target_mask, offset=args.target_offset)
@@ -280,6 +302,9 @@ def main() -> None:
             if args.latch_gripper:
                 from dagger.latch import enable_latch
                 post = enable_latch(policy, post)
+            if args.swap_word_at is not None:
+                from tools.swap_word import enable_swap
+                pre = enable_swap(policy, pre, args.swap_word_at)
             return policy, pre, post
 
         module.load_pi0_policy = load_with_overrides

@@ -35,10 +35,11 @@
 # bf16 weights and evaluated on the 100 dev scenes x red/blue (Understanding, replan every 25, torch
 # seed 0). Merging rounds away many small weight updates (tools/check_merge.py) but barely changes the
 # actions (dagger/README.md); dagger/lora.py loads a LoRA checkpoint unmerged if ever needed.
-# Logs: $WORK/logs/. Overridable environment variables: B0 STEPS CROP PROCS PER_EPISODE LIMIT CONDA_ENV
+# Logs: $WORK/logs/. Overridable environment variables: B0 STEPS SAVE_FREQ RUN_TAG CROP PROCS PER_EPISODE LIMIT CONDA_ENV
 # WORK, EVAL_ARGS (extra tools/run_eval.py arguments, e.g. "--n-seeds 20" for a quick look), and
 #   TRAIN_SEED  training seed of base / bc / round 1 (default 1000); others are named NAME@ts<seed>
 #   EVAL_SET    dev (default) | test: the held-out scenes of dagger/make_test_seeds.py, runs named NAME@test
+#               | test2: the fresh held-out set of research iter-017 (dagger/jobs/test2_seeds_200.json), NAME@test2
 #   TSEED       torch seed of an evaluation (default 0); others are named NAME[@test]@s<seed>
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -51,7 +52,9 @@ TRAIN_SEED=${TRAIN_SEED:-1000}
 EVAL_SET=${EVAL_SET:-dev}
 TSEED=${TSEED:-0}
 case $EVAL_SET in dev) SEEDS_FILE=$DEV_SEEDS ;; test) SEEDS_FILE=$TEST_SEEDS ;;
-  *) echo "EVAL_SET must be dev or test" >&2; exit 1 ;; esac
+  test2) SEEDS_FILE=$REPO/dagger/jobs/test2_seeds_200.json ;;
+  test3) SEEDS_FILE=$REPO/dagger/jobs/test3_seeds_200.json ;;   # research iter-021's held-out set, NAME@test3
+  *) echo "EVAL_SET must be dev, test, test2 or test3" >&2; exit 1 ;; esac
 PI0_REV=26b99b9439acb1e352439e34ee9c67af0d76efa3   # as tools/t3_lora_baseline.sh
 STEPS=${STEPS:-4000}
 CROP=${CROP:-96}
@@ -92,9 +95,9 @@ hint_for() {  # NAME -> the hint it was trained with (outputs/NAME/t3_hint.json,
 tsuffix() { if [ "$TRAIN_SEED" != 1000 ]; then echo "@ts$TRAIN_SEED"; fi; }
 run_name() {  # NAME -> the name its evaluation is recorded under (eval set and torch seed)
   local n=$1
-  if [ "$EVAL_SET" = test ]; then n=$n@test; fi
+  if [ "$EVAL_SET" != dev ]; then n=$n@$EVAL_SET; fi
   if [ "$TSEED" != 0 ]; then n=$n@s$TSEED; fi
-  echo "$n"
+  echo "$n${RUN_TAG:+@$RUN_TAG}"  # RUN_TAG: e.g. home (re-evaluated on homeserver), swap100 (EVAL_ARGS=--swap-word-at 100)
 }
 have_run() { [ -f "$WORK/runs.tsv" ] && awk -F'\t' -v n="$1" '$1 == n {f = 1} END {exit !f}' "$WORK/runs.tsv"; }
 need() { [ -e "$1" ] || { echo "missing $1${2:+ ($2)}" >&2; exit 1; }; }
@@ -138,7 +141,7 @@ train_eval() {
       --policy.path="$B0" \
       --dataset.repo_id="$(basename "$data")" --dataset.root="$data" --dataset.video_backend=pyav \
       --output_dir="$out" --job_name="$name" --steps="$STEPS" --batch_size=4 --num_workers=8 --seed="$TRAIN_SEED" \
-      --save_freq="$STEPS" --log_freq=100 --policy.push_to_hub=false --policy.device=cuda \
+      --save_freq="${SAVE_FREQ:-$STEPS}" --log_freq=100 --policy.push_to_hub=false --policy.device=cuda \
       --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false \
       --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5 \
       --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear \

@@ -121,10 +121,11 @@ def run(job: dict) -> dict:
     if status["planner_ok"]:
         r = subprocess.run([sys.executable, "utils/replay_trajectory.py", "--traj-path", str(d / "trajectory.h5"),
                             "-o", "rgb", "-c", "pd_joint_delta_pos", "-b", "physx_cpu", "--save-traj",
-                            "--use-first-env-state", "--no-verbose"],
+                            "--use-first-env-state", "--no-verbose",
+                            *(["--allow-failure"] if job.get("keep_failed") else [])],
                            capture_output=True, text=True, cwd=REPO, env={**os.environ, "OMP_NUM_THREADS": "1"})
         (d / "replay.log").write_text(r.stdout[-4000:] + r.stderr[-4000:])
-        status["replay_ok"] = "1/1=100" in r.stdout and (d / RGB_H5).exists()
+        status["replay_ok"] = "1/1=100" in r.stdout and (d / RGB_H5).exists()   # with --keep-failed: saved, not succeeded
         if status["replay_ok"]:
             import h5py
             with h5py.File(d / RGB_H5) as f:
@@ -169,6 +170,8 @@ def main() -> None:
                    help="finger width (m, both fingers; fully open 0.08) below which the gripper counts as closing")
     p.add_argument("--expert", default=None, help="module:function of another expert (default: the demo planner)")
     p.add_argument("--expert-kwargs", default="{}", help="JSON keyword arguments for --expert")
+    p.add_argument("--keep-failed", action="store_true",
+                   help="replay with --allow-failure, keeping segments that end without success (research iter-021 rejected aim segments; their outcome is read from the h5); off by default")
     args = p.parse_args()
 
     rows = [json.loads(line) for line in (args.branches / "branches.jsonl").read_text().splitlines() if line]
@@ -176,7 +179,8 @@ def main() -> None:
     out = args.branches / "relabel"
     jobs = [{**r, "dir": str(out / r["name"]), "state_file": str(args.branches / "states" / f"{r['name']}.pkl"),
              "keep_gripper": args.keep_gripper, "closed_width": args.closed_width,
-             "expert": args.expert, "expert_kwargs": json.loads(args.expert_kwargs)} for r in rows]
+             "expert": args.expert, "expert_kwargs": json.loads(args.expert_kwargs),
+             "keep_failed": args.keep_failed} for r in rows]
     todo = [j for j in jobs if not (Path(j["dir"]) / "status.json").exists()]
     add_branch_qpos(args.branches, todo)
     print(f"[relabel] {len(jobs)} branches, {len(jobs) - len(todo)} done already", flush=True)

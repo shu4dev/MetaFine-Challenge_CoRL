@@ -8,6 +8,7 @@ every candidate), and they are disjoint from the training demos, every eval/seed
 job scenes (dagger/jobs/*.txt) and the teammate's job files (gmm_test/**/jobs*.txt).
 
     python dagger/make_test_seeds.py [--n 200] [--rng 2026] [--procs 8] [--out dagger/jobs/test_seeds_200.json]
+                                     [--exclude-json FILE ...]   # e.g. an earlier test set (research iter-017)
 
 The selection runs in --procs processes (one planner env pair each); each process draws from its own
 random stream and the results are merged. Output format is that of the dev seed file.
@@ -61,11 +62,14 @@ def main() -> None:
     p.add_argument("--rng", type=int, default=2026)
     p.add_argument("--procs", type=int, default=8)
     p.add_argument("--out", type=Path, default=REPO / "dagger/jobs/test_seeds_200.json")
+    p.add_argument("--exclude-json", type=Path, nargs="*", default=[], help="seed files whose seeds are excluded too")
     args = p.parse_args()
     if args.out.exists():
         raise SystemExit(f"{args.out} exists; delete it to draw new test scenes")
 
     taken = excluded_seeds()
+    for f in args.exclude_json:
+        taken |= {int(s) for s in json.loads(f.read_text())["seeds"]}
     procs = max(1, min(args.procs, args.n))
     sizes = [args.n // procs + (i < args.n % procs) for i in range(procs)]
     mp.set_start_method("spawn")
@@ -85,7 +89,8 @@ def main() -> None:
     args.out.write_text(json.dumps({"seeds": seeds, "meta": {
         "task_id": "toggle_switch_table", "n_seeds": len(seeds), "rng_seed": args.rng, "procs": procs,
         "check_variants": ["red", "blue"], "require_all_variants": True,
-        "disjoint_from": "train demos, eval/seeds/**, dagger/jobs/*.txt, gmm_test/**/jobs*.txt",
+        "disjoint_from": "train demos, eval/seeds/**, dagger/jobs/*.txt, gmm_test/**/jobs*.txt"
+                         + "".join(f", {f}" for f in args.exclude_json),
         "excluded": len(taken), "made_by": "dagger/make_test_seeds.py"}}, indent=1) + "\n")
     print(f"[test seeds] {len(seeds)} planner-solvable scenes, disjoint from {len(taken)} used seeds -> {args.out}")
 
