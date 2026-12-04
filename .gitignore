@@ -58,3 +58,6 @@ data/segments/
 data/tcp/
 data/signals/
 data/stages_raw/
+
+# Overleaf clone of the midterm report (docs stay out of git)
+6ae1215959ee616da72cfd2e/
