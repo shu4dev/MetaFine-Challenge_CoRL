@@ -88,6 +88,7 @@ class TrajectoryRecorder:
         self.out_dir = out_dir
         self.calls: list[dict] = []
         self.dt: float | None = None
+        self.retry = None  # tools/retry_stall.RetryOnStall when --retry-on-stall
 
     def __call__(self, env, *args, on_step=None, **kwargs):
         base = env.unwrapped
@@ -123,7 +124,9 @@ class TrajectoryRecorder:
             **({"slider_qpos": np.asarray(sliders, dtype=np.float32)} if self.slider_qpos else {}),
         )
         self.calls.append({"seed": int(ep["seed"]), "instruction": str(kwargs.get("task", "")),
-                           "path": path})
+                           "path": path,
+                           **({"retries": self.retry.retries, "first_trigger": self.retry.first_trigger}
+                              if self.retry is not None else {})})
         return ep
 
 
@@ -166,6 +169,7 @@ def build_episodes_csv(run_dir: Path, recorder: TrajectoryRecorder, cfg: dict, m
             "completion_time_s": round(row["episode_length"] * recorder.dt, 4),
             "traj_file": str(traj.relative_to(run_dir)),
             **{k: v for k, v in row.items() if k != "video" and not isinstance(v, (dict, list))},
+            **{k: call[k] for k in ("retries", "first_trigger") if k in call},
         }
         extra_cols += [k for k in out if k not in BASE_COLUMNS and k not in extra_cols]
         out_rows.append(out)
@@ -174,6 +178,12 @@ def build_episodes_csv(run_dir: Path, recorder: TrajectoryRecorder, cfg: dict, m
         writer.writeheader()
         writer.writerows(out_rows)
     return len(out_rows)
+
+
+def _retry_params() -> dict:
+    from tools import retry_stall as r
+    return {"eps": r.EPS, "K": r.K, "backoff_steps": r.BACKOFF, "max_retries": r.MAX_RETRIES,
+            "delta_scale": r.DELTA_SCALE, "p95": r.P95.tolist()}
 
 
 def main() -> None:
@@ -210,6 +220,8 @@ def main() -> None:
                    help="diagnostic: swap red <-> blue in the instruction from this control step on (tools/swap_word.py)")
     p.add_argument("--latch-gripper", action="store_true",
                    help="diagnostic: keep the gripper closed once the policy closes it (dagger/latch.py)")
+    p.add_argument("--retry-on-stall", action="store_true",
+                   help="back off toward the first joint configuration when the arm stalls (tools/retry_stall.py)")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--note", default="", help="free-text note stored in run.json")
     args, passthrough = p.parse_known_args()
@@ -261,6 +273,7 @@ def main() -> None:
         "command": " ".join([sys.executable, *sys.argv]),
         "git": _git_info(),
         "note": args.note,
+        **({"retry_on_stall": _retry_params()} if args.retry_on_stall else {}),
         "started_utc": started.isoformat(timespec="seconds"),
     }
     _write_json(run_dir / "run.json", run_info)
@@ -273,10 +286,10 @@ def main() -> None:
         from dagger.lora import load_lora_pi0
         module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
-            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None):
+            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None or args.retry_on_stall):
         if not args.policy_path:
             raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
-                             "--latch-gripper / --swap-word-at need --policy-path")
+                             "--latch-gripper / --swap-word-at / --retry-on-stall need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -305,6 +318,9 @@ def main() -> None:
             if args.swap_word_at is not None:
                 from tools.swap_word import enable_swap
                 pre = enable_swap(policy, pre, args.swap_word_at)
+            if args.retry_on_stall:  # last, so its reset wraps the reset that n_action_steps rebuilt
+                from tools.retry_stall import enable_retry
+                recorder.retry, pre, post = enable_retry(policy, pre, post)
             return policy, pre, post
 
         module.load_pi0_policy = load_with_overrides
