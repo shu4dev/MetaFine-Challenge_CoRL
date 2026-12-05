@@ -1,0 +1,539 @@
+official-replan-50: full log (plans/official-replan-50.md, issue #50)
+Machine: corallab4 (RTX 3090 24 GB, 31 GB RAM), worktree /home/shu4/Workspace/MetaFine/wt-wsp, branch issue-46-weight-space, HEAD f40d6924b7300d44200cc242a8a6c64e1793a9f5 (never switched).
+Code diff against f40d692 (tools/ cfpo/ dagger/ eval/ look/ utils/): 0 lines (no code change). Every run.json: commit f40d692, dirty true (own run folder).
+
+== Setup notes
+- One scheduler for plans/weight-space-pairs-and-threshold.md and this plan: outputs/wsp/evals_wsp2.sh (not in git; copy at the end).
+  Step 1 merges ran first, before any eval of either plan loaded. Merge gate: wt-rtc confirm's second arm started (or the pair done),
+  no python run_eval/train/merge process younger than 5 min, and >= 23 GB available RAM on 3 checks in a row, 20 s apart;
+  re-checked before the second merge. Merges ran with oom_score_adj 1000 under /usr/bin/time -v.
+  Eval gate (parent v2): for 2 min in a row free GPU >= 10250 MiB and available RAM >= 17 GB; at most min(logs2/max_jobs, 2)
+  of our evals at once (1 until wt-rtc/logs/confirm.DONE). oom_score_adj 500. Every eval ran once and exited 0.
+  Plan B evals ran after plan A's seven. From 06:52:54 to 06:57:04 launches were held (max_jobs 0) for plans/weight-space-edit-as-fix.md's merges.
+- References read in place: B0 at 25 eval_runs/weight-space/2026-12-05_015318 (merged), P at 25 unmerged eval_runs/weight-space/2026-12-05_014433.
+
+== Step 1: merges (cfpo/share.sh merge_one runs the same call: CUDA_VISIBLE_DEVICES= python tools/merge_lora.py AD/name MD/name --base MD/base)
+-- logs2/merge_t3_p.log
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_b0
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote outputs/cfpo/models/t3_p
+	Command being timed: "python tools/merge_lora.py outputs/cfpo/adapters/t3_p outputs/cfpo/models/t3_p --base outputs/cfpo/models/t3_b0"
+	User time (seconds): 88.77
+	System time (seconds): 34.47
+	Percent of CPU this job got: 243%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:50.59
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15429764
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 18922
+	Minor (reclaiming a frame) page faults: 17211165
+	Voluntary context switches: 40494
+	Involuntary context switches: 18011
+	Swaps: 0
+	File system inputs: 12703696
+	File system outputs: 13694544
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+-- merged_from.txt
+adapter: /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/adapters/t3_p
+base: outputs/cfpo/models/t3_b0
+total 6847252
+-rw-rw-r-- 1 shu4 shu4       2381 Dec  5 04:47 config.json
+-rw-rw-r-- 1 shu4 shu4        105 Dec  5 04:47 merged_from.txt
+-rw------- 1 shu4 shu4 7011548640 Dec  5 04:47 model.safetensors
+-rw-rw-r-- 1 shu4 shu4        660 Dec  5 04:47 policy_postprocessor.json
+-rw-rw-r-- 1 shu4 shu4       4748 Dec  5 04:47 policy_postprocessor_step_0_unnormalizer_processor.safetensors
+-rw-rw-r-- 1 shu4 shu4       2068 Dec  5 04:47 policy_preprocessor.json
+-rw-rw-r-- 1 shu4 shu4       4748 Dec  5 04:47 policy_preprocessor_step_5_normalizer_processor.safetensors
+-- logs2/merge_t3_d.log
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_p
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote outputs/cfpo/models/t3_d
+	Command being timed: "python tools/merge_lora.py outputs/cfpo/adapters/t3_d outputs/cfpo/models/t3_d --base outputs/cfpo/models/t3_p"
+	User time (seconds): 92.16
+	System time (seconds): 30.26
+	Percent of CPU this job got: 240%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:50.86
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15428468
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 7222
+	Minor (reclaiming a frame) page faults: 17397125
+	Voluntary context switches: 25093
+	Involuntary context switches: 912
+	Swaps: 0
+	File system inputs: 7506848
+	File system outputs: 13694552
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+-- merged_from.txt
+adapter: /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/adapters/t3_d
+base: outputs/cfpo/models/t3_p
+total 6847252
+-rw-rw-r-- 1 shu4 shu4       2381 Dec  5 04:49 config.json
+-rw-rw-r-- 1 shu4 shu4        104 Dec  5 04:49 merged_from.txt
+-rw------- 1 shu4 shu4 7011548640 Dec  5 04:49 model.safetensors
+-rw-rw-r-- 1 shu4 shu4        660 Dec  5 04:49 policy_postprocessor.json
+-rw-rw-r-- 1 shu4 shu4       4748 Dec  5 04:49 policy_postprocessor_step_0_unnormalizer_processor.safetensors
+-rw-rw-r-- 1 shu4 shu4       2068 Dec  5 04:49 policy_preprocessor.json
+-rw-rw-r-- 1 shu4 shu4       4748 Dec  5 04:49 policy_preprocessor_step_5_normalizer_processor.safetensors
+
+== Scheduler driver log (outputs/wsp/logs2/driver.log at 07:27:39; plan A arms are plans/weight-space-pairs-and-threshold.md, [C] / [D] lines are plans/rtc-on-final-method.md / plans/weight-space-edit-as-fix.md)
+04:33:27 start; waiting for the merge gate
+04:46:47 merge t3_p (try 1): ram=25836 MiB, young=0
+04:47:38 merge t3_p: EXIT 0
+04:48:38 merge t3_d (try 1): ram=26088 MiB, young=0
+04:49:29 merge t3_d: EXIT 0
+04:49:29 merges verified (config.json present, dagger/lora.py exit 0)
+04:51:14 launch lang_expert (try 1): free_gpu=16019 MiB, ram=25957 MiB, running=0, cap=1, peak=0
+05:09:31 launch no_lang (try 1): free_gpu=15724 MiB, ram=25877 MiB, running=1, cap=2, peak=8202
+05:18:02 lang_expert: EXIT 0 05:17:50
+05:19:47 launch lang_vision (try 1): free_gpu=15724 MiB, ram=25780 MiB, running=1, cap=2, peak=8202
+05:22:44 [C] waiting for evals_wsp2.sh to launch its last eval
+05:41:49 no_lang: EXIT 0 05:41:38
+05:42:19 lang_vision: EXIT 0 05:42:19
+05:43:34 launch s060 (try 1): free_gpu=23950 MiB, ram=28894 MiB, running=0, cap=2, peak=8202
+05:49:20 launch s070 (try 1): free_gpu=15724 MiB, ram=25754 MiB, running=1, cap=2, peak=8202
+06:07:52 s060: EXIT 0 06:07:42
+06:09:37 launch s080 (try 1): free_gpu=15706 MiB, ram=25367 MiB, running=1, cap=2, peak=8202
+06:14:37 s070: EXIT 0 06:14:23
+06:16:23 launch s090 (try 1): free_gpu=15707 MiB, ram=25649 MiB, running=1, cap=2, peak=8202
+06:34:24 s080: EXIT 0 06:34:19
+06:36:10 launch t3_b0_n50 (try 1): free_gpu=15726 MiB, ram=25615 MiB, running=1, cap=2, peak=8202
+06:41:25 s090: EXIT 0 06:41:20
+06:43:10 launch t3_p_n50 (try 1): free_gpu=16114 MiB, ram=25663 MiB, running=1, cap=2, peak=8202
+06:52:26 t3_b0_n50: EXIT 0 06:52:20
+06:52:54 [D] hold: max_jobs 2 -> 0 for plan D merges (manual, before the merge script starts)
+06:53:19 [D] merge script start; hold (max_jobs 0), restore value 2
+06:54:09 [D] eval queue waiting for evals_rtc_c.sh to launch its last eval
+06:54:19 [D] merge t3_plv (try 1): ram=25644 MiB, young=0
+06:55:11 [D] merge t3_plv: EXIT 0
+06:56:11 [D] merge t3_dlv (try 1): ram=26088 MiB, young=0
+06:57:04 [D] merge t3_dlv: EXIT 0
+06:57:04 [D] plan D merges verified (config.json present, dagger/lora.py exit 0)
+06:57:04 [D] hold released: max_jobs 2
+06:58:27 t3_p_n50: EXIT 0 06:58:13
+06:58:57 launch t3_d_n50 (try 1): free_gpu=23951 MiB, ram=29258 MiB, running=0, cap=2, peak=8202
+07:04:43 launch t3_d_n25 (try 1): free_gpu=16116 MiB, ram=25913 MiB, running=1, cap=2, peak=8202
+07:09:43 t3_d_n50: EXIT 0 07:09:39
+07:11:28 launch t3_p_n25 (try 1): free_gpu=16116 MiB, ram=26099 MiB, running=1, cap=2, peak=8202
+07:17:14 t3_d_n25: EXIT 0 07:17:02
+07:24:14 t3_p_n25: EXIT 0 07:24:04
+07:24:30 all done; peak of one eval 8202 MiB
+07:24:45 [C] dagger/lora.py /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d: exit 0 (run from wt-rtc at 20b96dd)
+07:26:30 [C] launch C_ctrl (try 1): free_gpu=23951 MiB, ram=29204 MiB, ours running=0, cap=2
+07:27:01 [D] eval queue restarted (wait condition: C_rtc launch line + 4 min, not log mtime)
+07:27:01 [D] eval queue waiting for evals_rtc_c.sh to launch its last eval
+
+== Out-of-memory check: journalctl -k Killed process lines since 04:30 Dec 5
+(none)
+
+== logs2/t3_b0_n50.log (eval t3_b0_n50)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_063610
+config=/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml
+policy=outputs/cfpo/models/t3_b0
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_b0
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:10<18:08, 11.00s/it]understanding:   2%|▏         | 2/100 [00:16<12:27,  7.63s/it]understanding:   3%|▎         | 3/100 [00:25<13:11,  8.16s/it]understanding:   4%|▍         | 4/100 [00:36<15:23,  9.62s/it]understanding:   5%|▌         | 5/100 [00:47<15:47,  9.97s/it]understanding:   6%|▌         | 6/100 [00:57<15:29,  9.88s/it]understanding:   7%|▋         | 7/100 [01:00<12:05,  7.80s/it]understanding:   8%|▊         | 8/100 [01:12<14:04,  9.18s/it]understanding:   9%|▉         | 9/100 [01:21<13:25,  8.85s/it]understanding:  10%|█         | 10/100 [01:32<14:37,  9.75s/it]understanding:  11%|█         | 11/100 [01:44<15:31, 10.46s/it]understanding:  12%|█▏        | 12/100 [01:53<14:19,  9.77s/it]understanding:  13%|█▎        | 13/100 [02:05<15:18, 10.56s/it]understanding:  14%|█▍        | 14/100 [02:17<15:51, 11.06s/it]understanding:  15%|█▌        | 15/100 [02:22<12:57,  9.15s/it]understanding:  16%|█▌        | 16/100 [02:29<12:08,  8.68s/it]understanding:  17%|█▋        | 17/100 [02:41<13:21,  9.66s/it]understanding:  18%|█▊        | 18/100 [02:49<12:19,  9.02s/it]understanding:  19%|█▉        | 19/100 [02:58<12:02,  8.92s/it]understanding:  20%|██        | 20/100 [03:06<11:52,  8.91s/it]understanding:  21%|██        | 21/100 [03:19<12:58,  9.86s/it]understanding:  22%|██▏       | 22/100 [03:27<12:18,  9.47s/it]understanding:  23%|██▎       | 23/100 [03:35<11:30,  8.97s/it]understanding:  24%|██▍       | 24/100 [03:47<12:30,  9.87s/it]understanding:  25%|██▌       | 25/100 [03:55<11:49,  9.46s/it]understanding:  26%|██▌       | 26/100 [04:07<12:37, 10.23s/it]understanding:  27%|██▋       | 27/100 [04:16<11:49,  9.72s/it]understanding:  28%|██▊       | 28/100 [04:27<11:59,  9.99s/it]understanding:  29%|██▉       | 29/100 [04:33<10:35,  8.95s/it]understanding:  30%|███       | 30/100 [04:37<08:34,  7.35s/it]understanding:  31%|███       | 31/100 [04:43<08:08,  7.08s/it]understanding:  32%|███▏      | 32/100 [04:52<08:39,  7.63s/it]understanding:  33%|███▎      | 33/100 [05:00<08:27,  7.58s/it]understanding:  34%|███▍      | 34/100 [05:09<09:06,  8.28s/it]understanding:  35%|███▌      | 35/100 [05:20<09:36,  8.87s/it]understanding:  36%|███▌      | 36/100 [05:23<07:37,  7.15s/it]understanding:  37%|███▋      | 37/100 [05:33<08:26,  8.04s/it]understanding:  38%|███▊      | 38/100 [05:36<06:42,  6.50s/it]understanding:  39%|███▉      | 39/100 [05:46<07:43,  7.60s/it]understanding:  40%|████      | 40/100 [05:56<08:16,  8.28s/it]understanding:  41%|████      | 41/100 [05:59<06:45,  6.88s/it]understanding:  42%|████▏     | 42/100 [06:10<07:33,  7.83s/it]understanding:  43%|████▎     | 43/100 [06:12<06:01,  6.34s/it]understanding:  44%|████▍     | 44/100 [06:19<06:06,  6.55s/it]understanding:  45%|████▌     | 45/100 [06:30<07:01,  7.66s/it]understanding:  46%|████▌     | 46/100 [06:40<07:33,  8.40s/it]understanding:  47%|████▋     | 47/100 [06:47<07:07,  8.07s/it]understanding:  48%|████▊     | 48/100 [06:57<07:27,  8.61s/it]understanding:  49%|████▉     | 49/100 [07:05<07:13,  8.50s/it]understanding:  50%|█████     | 50/100 [07:18<08:03,  9.67s/it]understanding:  51%|█████     | 51/100 [07:26<07:31,  9.21s/it]understanding:  52%|█████▏    | 52/100 [07:34<07:04,  8.83s/it]understanding:  53%|█████▎    | 53/100 [07:47<07:53, 10.07s/it]understanding:  54%|█████▍    | 54/100 [07:55<07:14,  9.45s/it]understanding:  55%|█████▌    | 55/100 [08:00<06:07,  8.17s/it]understanding:  56%|█████▌    | 56/100 [08:08<05:57,  8.12s/it]understanding:  57%|█████▋    | 57/100 [08:21<06:48,  9.49s/it]understanding:  58%|█████▊    | 58/100 [08:33<07:18, 10.43s/it]understanding:  59%|█████▉    | 59/100 [08:46<07:34, 11.08s/it]understanding:  60%|██████    | 60/100 [08:55<06:56, 10.42s/it]understanding:  61%|██████    | 61/100 [09:05<06:41, 10.28s/it]understanding:  62%|██████▏   | 62/100 [09:15<06:28, 10.22s/it]understanding:  63%|██████▎   | 63/100 [09:27<06:41, 10.84s/it]understanding:  64%|██████▍   | 64/100 [09:39<06:47, 11.32s/it]understanding:  65%|██████▌   | 65/100 [09:48<06:10, 10.59s/it]understanding:  66%|██████▌   | 66/100 [09:57<05:43, 10.11s/it]understanding:  67%|██████▋   | 67/100 [10:10<05:57, 10.84s/it]understanding:  68%|██████▊   | 68/100 [10:22<06:02, 11.33s/it]understanding:  69%|██████▉   | 69/100 [10:28<04:57,  9.60s/it]understanding:  70%|███████   | 70/100 [10:40<05:15, 10.50s/it]understanding:  71%|███████   | 71/100 [10:50<04:52, 10.08s/it]understanding:  72%|███████▏  | 72/100 [10:58<04:28,  9.60s/it]understanding:  73%|███████▎  | 73/100 [11:07<04:13,  9.41s/it]understanding:  74%|███████▍  | 74/100 [11:15<03:53,  8.97s/it]understanding:  75%|███████▌  | 75/100 [11:24<03:44,  8.98s/it]understanding:  76%|███████▌  | 76/100 [11:36<04:01, 10.04s/it]understanding:  77%|███████▋  | 77/100 [11:45<03:41,  9.61s/it]understanding:  78%|███████▊  | 78/100 [11:57<03:49, 10.44s/it]understanding:  79%|███████▉  | 79/100 [12:10<03:49, 10.93s/it]understanding:  80%|████████  | 80/100 [12:23<03:52, 11.64s/it]understanding:  81%|████████  | 81/100 [12:26<02:55,  9.22s/it]understanding:  82%|████████▏ | 82/100 [12:39<03:05, 10.29s/it]understanding:  83%|████████▎ | 83/100 [12:47<02:44,  9.68s/it]understanding:  84%|████████▍ | 84/100 [13:00<02:50, 10.63s/it]understanding:  85%|████████▌ | 85/100 [13:09<02:31, 10.09s/it]understanding:  86%|████████▌ | 86/100 [13:17<02:12,  9.46s/it]understanding:  87%|████████▋ | 87/100 [13:25<01:57,  9.04s/it]understanding:  88%|████████▊ | 88/100 [13:38<02:00, 10.06s/it]understanding:  89%|████████▉ | 89/100 [13:45<01:43,  9.37s/it]understanding:  90%|█████████ | 90/100 [13:50<01:19,  7.98s/it]understanding:  91%|█████████ | 91/100 [13:59<01:14,  8.29s/it]understanding:  92%|█████████▏| 92/100 [14:09<01:08,  8.61s/it]understanding:  93%|█████████▎| 93/100 [14:18<01:01,  8.75s/it]understanding:  94%|█████████▍| 94/100 [14:30<00:59,  9.92s/it]understanding:  95%|█████████▌| 95/100 [14:43<00:54, 10.80s/it]understanding:  96%|█████████▌| 96/100 [14:55<00:45, 11.28s/it]understanding:  97%|█████████▋| 97/100 [14:59<00:26,  8.97s/it]understanding:  98%|█████████▊| 98/100 [15:07<00:17,  8.54s/it]understanding:  99%|█████████▉| 99/100 [15:15<00:08,  8.38s/it]understanding: 100%|██████████| 100/100 [15:18<00:00,  6.92s/it]understanding: 100%|██████████| 100/100 [15:18<00:00,  9.19s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_063610/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_063610/official/understanding_summary.json
+Understanding SR=0.395
+per-variant: {'red': 0.4, 'blue': 0.39}
+confusion: {'red': {'both': 29, 'blue': 22, 'none': 29, 'red': 20}, 'blue': {'none': 29, 'blue': 28, 'red': 24, 'both': 19}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_063610/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_063610/report.pdf
+EXIT 0 06:52:20
+
+== logs2/t3_p_n50.log (eval t3_p_n50)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_064311
+config=/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml
+policy=outputs/cfpo/models/t3_p
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_p
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:09<16:06,  9.76s/it]understanding:   2%|▏         | 2/100 [00:22<18:28, 11.31s/it]understanding:   3%|▎         | 3/100 [00:31<16:28, 10.19s/it]understanding:   4%|▍         | 4/100 [00:35<12:48,  8.00s/it]understanding:   5%|▌         | 5/100 [00:45<13:58,  8.82s/it]understanding:   6%|▌         | 6/100 [00:53<13:02,  8.33s/it]understanding:   7%|▋         | 7/100 [01:05<14:53,  9.61s/it]understanding:   8%|▊         | 8/100 [01:14<14:22,  9.37s/it]understanding:   9%|▉         | 9/100 [01:24<14:30,  9.56s/it]understanding:  10%|█         | 10/100 [01:33<14:14,  9.50s/it]understanding:  11%|█         | 11/100 [01:41<13:30,  9.11s/it]understanding:  12%|█▏        | 12/100 [01:48<12:13,  8.34s/it]understanding:  13%|█▎        | 13/100 [01:53<10:33,  7.28s/it]understanding:  14%|█▍        | 14/100 [02:01<10:52,  7.59s/it]understanding:  15%|█▌        | 15/100 [02:10<11:25,  8.06s/it]understanding:  16%|█▌        | 16/100 [02:15<10:02,  7.17s/it]understanding:  17%|█▋        | 17/100 [02:28<12:08,  8.77s/it]understanding:  18%|█▊        | 18/100 [02:40<13:26,  9.84s/it]understanding:  19%|█▉        | 19/100 [02:52<14:10, 10.50s/it]understanding:  20%|██        | 20/100 [03:02<13:30, 10.13s/it]understanding:  21%|██        | 21/100 [03:06<11:02,  8.39s/it]understanding:  22%|██▏       | 22/100 [03:11<09:32,  7.34s/it]understanding:  23%|██▎       | 23/100 [03:20<10:03,  7.83s/it]understanding:  24%|██▍       | 24/100 [03:29<10:30,  8.30s/it]understanding:  25%|██▌       | 25/100 [03:38<10:37,  8.50s/it]understanding:  26%|██▌       | 26/100 [03:43<09:11,  7.46s/it]understanding:  27%|██▋       | 27/100 [03:48<08:02,  6.60s/it]understanding:  28%|██▊       | 28/100 [03:58<09:14,  7.70s/it]understanding:  29%|██▉       | 29/100 [04:07<09:24,  7.95s/it]understanding:  30%|███       | 30/100 [04:13<08:48,  7.55s/it]understanding:  31%|███       | 31/100 [04:22<08:57,  7.79s/it]understanding:  32%|███▏      | 32/100 [04:30<09:07,  8.06s/it]understanding:  33%|███▎      | 33/100 [04:41<09:52,  8.85s/it]understanding:  34%|███▍      | 34/100 [04:53<10:54,  9.92s/it]understanding:  35%|███▌      | 35/100 [05:01<09:56,  9.18s/it]understanding:  36%|███▌      | 36/100 [05:14<11:05, 10.40s/it]understanding:  37%|███▋      | 37/100 [05:21<09:52,  9.41s/it]understanding:  38%|███▊      | 38/100 [05:30<09:27,  9.16s/it]understanding:  39%|███▉      | 39/100 [05:35<08:14,  8.11s/it]understanding:  40%|████      | 40/100 [05:40<07:12,  7.20s/it]understanding:  41%|████      | 41/100 [05:49<07:29,  7.62s/it]understanding:  42%|████▏     | 42/100 [05:58<07:45,  8.02s/it]understanding:  43%|████▎     | 43/100 [06:07<07:49,  8.24s/it]understanding:  44%|████▍     | 44/100 [06:19<08:51,  9.50s/it]understanding:  45%|████▌     | 45/100 [06:32<09:33, 10.43s/it]understanding:  46%|████▌     | 46/100 [06:44<09:55, 11.02s/it]understanding:  47%|████▋     | 47/100 [06:51<08:30,  9.64s/it]understanding:  48%|████▊     | 48/100 [07:00<08:24,  9.70s/it]understanding:  49%|████▉     | 49/100 [07:06<07:06,  8.37s/it]understanding:  50%|█████     | 50/100 [07:14<06:54,  8.30s/it]understanding:  51%|█████     | 51/100 [07:23<07:00,  8.58s/it]understanding:  52%|█████▏    | 52/100 [07:29<06:07,  7.66s/it]understanding:  53%|█████▎    | 53/100 [07:34<05:24,  6.90s/it]understanding:  54%|█████▍    | 54/100 [07:47<06:39,  8.69s/it]understanding:  55%|█████▌    | 55/100 [07:52<05:47,  7.73s/it]understanding:  56%|█████▌    | 56/100 [07:58<05:13,  7.12s/it]understanding:  57%|█████▋    | 57/100 [08:07<05:28,  7.64s/it]understanding:  58%|█████▊    | 58/100 [08:19<06:14,  8.92s/it]understanding:  59%|█████▉    | 59/100 [08:29<06:19,  9.25s/it]understanding:  60%|██████    | 60/100 [08:34<05:27,  8.20s/it]understanding:  61%|██████    | 61/100 [08:44<05:36,  8.63s/it]understanding:  62%|██████▏   | 62/100 [08:48<04:33,  7.19s/it]understanding:  63%|██████▎   | 63/100 [08:58<04:57,  8.04s/it]understanding:  64%|██████▍   | 64/100 [09:07<05:00,  8.35s/it]understanding:  65%|██████▌   | 65/100 [09:14<04:40,  8.02s/it]understanding:  66%|██████▌   | 66/100 [09:24<04:49,  8.52s/it]understanding:  67%|██████▋   | 67/100 [09:34<04:56,  8.98s/it]understanding:  68%|██████▊   | 68/100 [09:41<04:30,  8.46s/it]understanding:  69%|██████▉   | 69/100 [09:45<03:39,  7.07s/it]understanding:  70%|███████   | 70/100 [09:55<03:59,  7.98s/it]understanding:  71%|███████   | 71/100 [10:02<03:46,  7.82s/it]understanding:  72%|███████▏  | 72/100 [10:09<03:29,  7.47s/it]understanding:  73%|███████▎  | 73/100 [10:17<03:25,  7.62s/it]understanding:  74%|███████▍  | 74/100 [10:25<03:19,  7.68s/it]understanding:  75%|███████▌  | 75/100 [10:30<02:53,  6.96s/it]understanding:  76%|███████▌  | 76/100 [10:37<02:48,  7.00s/it]understanding:  77%|███████▋  | 77/100 [10:45<02:44,  7.17s/it]understanding:  78%|███████▊  | 78/100 [10:52<02:39,  7.26s/it]understanding:  79%|███████▉  | 79/100 [11:07<03:16,  9.37s/it]understanding:  80%|████████  | 80/100 [11:14<02:56,  8.80s/it]understanding:  81%|████████  | 81/100 [11:19<02:23,  7.56s/it]understanding:  82%|████████▏ | 82/100 [11:29<02:28,  8.24s/it]understanding:  83%|████████▎ | 83/100 [11:39<02:30,  8.85s/it]understanding:  84%|████████▍ | 84/100 [11:45<02:08,  8.03s/it]understanding:  85%|████████▌ | 85/100 [11:51<01:50,  7.35s/it]understanding:  86%|████████▌ | 86/100 [11:58<01:42,  7.33s/it]understanding:  87%|████████▋ | 87/100 [12:03<01:25,  6.55s/it]understanding:  88%|████████▊ | 88/100 [12:13<01:31,  7.65s/it]understanding:  89%|████████▉ | 89/100 [12:21<01:24,  7.67s/it]understanding:  90%|█████████ | 90/100 [12:31<01:24,  8.48s/it]understanding:  91%|█████████ | 91/100 [12:39<01:14,  8.31s/it]understanding:  92%|█████████▏| 92/100 [12:51<01:14,  9.31s/it]understanding:  93%|█████████▎| 93/100 [13:01<01:07,  9.61s/it]understanding:  94%|█████████▍| 94/100 [13:08<00:53,  8.94s/it]understanding:  95%|█████████▌| 95/100 [13:18<00:46,  9.31s/it]understanding:  96%|█████████▌| 96/100 [13:28<00:38,  9.52s/it]understanding:  97%|█████████▋| 97/100 [13:39<00:29,  9.73s/it]understanding:  98%|█████████▊| 98/100 [13:49<00:19,  9.87s/it]understanding:  99%|█████████▉| 99/100 [13:56<00:08,  8.91s/it]understanding: 100%|██████████| 100/100 [14:04<00:00,  8.85s/it]understanding: 100%|██████████| 100/100 [14:04<00:00,  8.45s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_064311/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_064311/official/understanding_summary.json
+Understanding SR=0.545
+per-variant: {'red': 0.51, 'blue': 0.58}
+confusion: {'red': {'red': 51, 'none': 29, 'both': 16, 'blue': 4}, 'blue': {'blue': 62, 'none': 23, 'both': 13, 'red': 2}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_064311/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_064311/report.pdf
+EXIT 0 06:58:13
+
+== logs2/t3_d_n50.log (eval t3_d_n50)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_065859
+config=/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml
+policy=outputs/cfpo/models/t3_d
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_d
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:06<11:08,  6.75s/it]understanding:   2%|▏         | 2/100 [00:12<10:09,  6.22s/it]understanding:   3%|▎         | 3/100 [00:16<08:02,  4.97s/it]understanding:   4%|▍         | 4/100 [00:20<07:31,  4.70s/it]understanding:   5%|▌         | 5/100 [00:27<08:55,  5.64s/it]understanding:   6%|▌         | 6/100 [00:33<08:57,  5.72s/it]understanding:   7%|▋         | 7/100 [00:39<08:52,  5.72s/it]understanding:   8%|▊         | 8/100 [00:43<08:08,  5.31s/it]understanding:   9%|▉         | 9/100 [00:49<08:11,  5.40s/it]understanding:  10%|█         | 10/100 [00:57<09:17,  6.20s/it]understanding:  11%|█         | 11/100 [01:05<10:06,  6.81s/it]understanding:  12%|█▏        | 12/100 [01:11<09:38,  6.57s/it]understanding:  13%|█▎        | 13/100 [01:17<09:14,  6.37s/it]understanding:  14%|█▍        | 14/100 [01:22<08:29,  5.93s/it]understanding:  15%|█▌        | 15/100 [01:25<07:21,  5.20s/it]understanding:  16%|█▌        | 16/100 [01:29<06:32,  4.67s/it]understanding:  17%|█▋        | 17/100 [01:35<06:59,  5.05s/it]understanding:  18%|█▊        | 18/100 [01:40<07:12,  5.27s/it]understanding:  19%|█▉        | 19/100 [01:49<08:16,  6.13s/it]understanding:  20%|██        | 20/100 [01:52<07:07,  5.34s/it]understanding:  21%|██        | 21/100 [01:56<06:18,  4.80s/it]understanding:  22%|██▏       | 22/100 [02:01<06:22,  4.91s/it]understanding:  23%|██▎       | 23/100 [02:04<05:44,  4.48s/it]understanding:  24%|██▍       | 24/100 [02:09<05:50,  4.62s/it]understanding:  25%|██▌       | 25/100 [02:13<05:20,  4.27s/it]understanding:  26%|██▌       | 26/100 [02:16<04:57,  4.02s/it]understanding:  27%|██▋       | 27/100 [02:22<05:23,  4.43s/it]understanding:  28%|██▊       | 28/100 [02:27<05:52,  4.89s/it]understanding:  29%|██▉       | 29/100 [02:31<05:18,  4.49s/it]understanding:  30%|███       | 30/100 [02:35<04:55,  4.22s/it]understanding:  31%|███       | 31/100 [02:38<04:36,  4.01s/it]understanding:  32%|███▏      | 32/100 [02:41<04:05,  3.61s/it]understanding:  33%|███▎      | 33/100 [02:47<04:50,  4.33s/it]understanding:  34%|███▍      | 34/100 [02:53<05:29,  4.99s/it]understanding:  35%|███▌      | 35/100 [03:01<06:16,  5.80s/it]understanding:  36%|███▌      | 36/100 [03:07<06:04,  5.69s/it]understanding:  37%|███▋      | 37/100 [03:11<05:43,  5.45s/it]understanding:  38%|███▊      | 38/100 [03:14<04:54,  4.75s/it]understanding:  39%|███▉      | 39/100 [03:23<05:52,  5.78s/it]understanding:  40%|████      | 40/100 [03:28<05:46,  5.77s/it]understanding:  41%|████      | 41/100 [03:34<05:40,  5.78s/it]understanding:  42%|████▏     | 42/100 [03:42<06:15,  6.47s/it]understanding:  43%|████▎     | 43/100 [03:50<06:37,  6.97s/it]understanding:  44%|████▍     | 44/100 [03:56<06:00,  6.44s/it]understanding:  45%|████▌     | 45/100 [04:02<05:56,  6.49s/it]understanding:  46%|████▌     | 46/100 [04:10<06:15,  6.95s/it]understanding:  47%|████▋     | 47/100 [04:17<05:58,  6.76s/it]understanding:  48%|████▊     | 48/100 [04:22<05:22,  6.20s/it]understanding:  49%|████▉     | 49/100 [04:26<04:55,  5.79s/it]understanding:  50%|█████     | 50/100 [04:30<04:14,  5.09s/it]understanding:  51%|█████     | 51/100 [04:36<04:20,  5.32s/it]understanding:  52%|█████▏    | 52/100 [04:41<04:20,  5.43s/it]understanding:  53%|█████▎    | 53/100 [04:47<04:20,  5.54s/it]understanding:  54%|█████▍    | 54/100 [04:50<03:35,  4.69s/it]understanding:  55%|█████▌    | 55/100 [04:53<03:14,  4.32s/it]understanding:  56%|█████▌    | 56/100 [05:01<04:00,  5.46s/it]understanding:  57%|█████▋    | 57/100 [05:10<04:33,  6.36s/it]understanding:  58%|█████▊    | 58/100 [05:18<04:50,  6.92s/it]understanding:  59%|█████▉    | 59/100 [05:22<04:04,  5.96s/it]understanding:  60%|██████    | 60/100 [05:25<03:29,  5.23s/it]understanding:  61%|██████    | 61/100 [05:30<03:12,  4.94s/it]understanding:  62%|██████▏   | 62/100 [05:37<03:35,  5.67s/it]understanding:  63%|██████▎   | 63/100 [05:44<03:40,  5.95s/it]understanding:  64%|██████▍   | 64/100 [05:47<03:09,  5.27s/it]understanding:  65%|██████▌   | 65/100 [05:52<02:55,  5.01s/it]understanding:  66%|██████▌   | 66/100 [05:57<02:54,  5.12s/it]understanding:  67%|██████▋   | 67/100 [06:04<03:07,  5.69s/it]understanding:  68%|██████▊   | 68/100 [06:15<03:49,  7.18s/it]understanding:  69%|██████▉   | 69/100 [06:19<03:17,  6.36s/it]understanding:  70%|███████   | 70/100 [06:24<02:53,  5.80s/it]understanding:  71%|███████   | 71/100 [06:34<03:30,  7.26s/it]understanding:  72%|███████▏  | 72/100 [06:42<03:24,  7.29s/it]understanding:  73%|███████▎  | 73/100 [06:46<02:50,  6.33s/it]understanding:  74%|███████▍  | 74/100 [06:50<02:30,  5.77s/it]understanding:  75%|███████▌  | 75/100 [06:55<02:14,  5.39s/it]understanding:  76%|███████▌  | 76/100 [06:59<02:02,  5.11s/it]understanding:  77%|███████▋  | 77/100 [07:03<01:51,  4.84s/it]understanding:  78%|███████▊  | 78/100 [07:11<02:05,  5.70s/it]understanding:  79%|███████▉  | 79/100 [07:22<02:32,  7.26s/it]understanding:  80%|████████  | 80/100 [07:33<02:45,  8.27s/it]understanding:  81%|████████  | 81/100 [07:37<02:15,  7.11s/it]understanding:  82%|████████▏ | 82/100 [07:48<02:27,  8.17s/it]understanding:  83%|████████▎ | 83/100 [07:55<02:15,  7.99s/it]understanding:  84%|████████▍ | 84/100 [08:03<02:06,  7.90s/it]understanding:  85%|████████▌ | 85/100 [08:11<01:57,  7.81s/it]understanding:  86%|████████▌ | 86/100 [08:21<02:01,  8.67s/it]understanding:  87%|████████▋ | 87/100 [08:29<01:48,  8.32s/it]understanding:  88%|████████▊ | 88/100 [08:36<01:36,  8.02s/it]understanding:  89%|████████▉ | 89/100 [08:41<01:17,  7.04s/it]understanding:  90%|█████████ | 90/100 [08:51<01:20,  8.07s/it]understanding:  91%|█████████ | 91/100 [08:56<01:03,  7.03s/it]understanding:  92%|█████████▏| 92/100 [08:59<00:47,  5.92s/it]understanding:  93%|█████████▎| 93/100 [09:06<00:43,  6.28s/it]understanding:  94%|█████████▍| 94/100 [09:14<00:40,  6.70s/it]understanding:  95%|█████████▌| 95/100 [09:21<00:33,  6.67s/it]understanding:  96%|█████████▌| 96/100 [09:28<00:27,  6.90s/it]understanding:  97%|█████████▋| 97/100 [09:39<00:24,  8.03s/it]understanding:  98%|█████████▊| 98/100 [09:44<00:14,  7.27s/it]understanding:  99%|█████████▉| 99/100 [09:51<00:07,  7.01s/it]understanding: 100%|██████████| 100/100 [09:55<00:00,  6.19s/it]understanding: 100%|██████████| 100/100 [09:55<00:00,  5.95s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_065859/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_065859/official/understanding_summary.json
+Understanding SR=0.650
+per-variant: {'red': 0.63, 'blue': 0.67}
+confusion: {'red': {'red': 57, 'both': 15, 'none': 27, 'blue': 1}, 'blue': {'blue': 62, 'none': 22, 'both': 16}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_065859/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_065859/report.pdf
+EXIT 0 07:09:39
+
+== logs2/t3_d_n25.log (eval t3_d_n25)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444
+config=/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml
+policy=outputs/cfpo/models/t3_d
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_d
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:06<11:20,  6.87s/it]understanding:   2%|▏         | 2/100 [00:13<10:48,  6.62s/it]understanding:   3%|▎         | 3/100 [00:18<09:22,  5.80s/it]understanding:   4%|▍         | 4/100 [00:30<13:25,  8.39s/it]understanding:   5%|▌         | 5/100 [00:42<15:27,  9.76s/it]understanding:   6%|▌         | 6/100 [00:48<13:23,  8.55s/it]understanding:   7%|▋         | 7/100 [00:58<13:45,  8.87s/it]understanding:   8%|▊         | 8/100 [01:05<12:29,  8.14s/it]understanding:   9%|▉         | 9/100 [01:09<10:35,  6.98s/it]understanding:  10%|█         | 10/100 [01:19<11:42,  7.81s/it]understanding:  11%|█         | 11/100 [01:24<10:39,  7.19s/it]understanding:  12%|█▏        | 12/100 [01:30<09:46,  6.66s/it]understanding:  13%|█▎        | 13/100 [01:35<09:06,  6.28s/it]understanding:  14%|█▍        | 14/100 [01:41<08:45,  6.11s/it]understanding:  15%|█▌        | 15/100 [01:46<08:22,  5.91s/it]understanding:  16%|█▌        | 16/100 [01:52<08:18,  5.93s/it]understanding:  17%|█▋        | 17/100 [01:58<08:15,  5.97s/it]understanding:  18%|█▊        | 18/100 [02:04<07:51,  5.75s/it]understanding:  19%|█▉        | 19/100 [02:11<08:22,  6.20s/it]understanding:  20%|██        | 20/100 [02:16<07:59,  5.99s/it]understanding:  21%|██        | 21/100 [02:30<10:49,  8.22s/it]understanding:  22%|██▏       | 22/100 [02:37<10:24,  8.01s/it]understanding:  23%|██▎       | 23/100 [02:48<11:18,  8.81s/it]understanding:  24%|██▍       | 24/100 [02:53<09:50,  7.76s/it]understanding:  25%|██▌       | 25/100 [02:59<08:49,  7.05s/it]understanding:  26%|██▌       | 26/100 [03:04<08:08,  6.60s/it]understanding:  27%|██▋       | 27/100 [03:09<07:23,  6.07s/it]understanding:  28%|██▊       | 28/100 [03:20<09:09,  7.63s/it]understanding:  29%|██▉       | 29/100 [03:26<08:22,  7.07s/it]understanding:  30%|███       | 30/100 [03:32<07:40,  6.58s/it]understanding:  31%|███       | 31/100 [03:37<07:00,  6.09s/it]understanding:  32%|███▏      | 32/100 [03:42<06:40,  5.88s/it]understanding:  33%|███▎      | 33/100 [03:49<06:59,  6.26s/it]understanding:  34%|███▍      | 34/100 [04:03<09:15,  8.41s/it]understanding:  35%|███▌      | 35/100 [04:08<08:10,  7.55s/it]understanding:  36%|███▌      | 36/100 [04:13<07:07,  6.68s/it]understanding:  37%|███▋      | 37/100 [04:17<06:23,  6.09s/it]understanding:  38%|███▊      | 38/100 [04:22<05:41,  5.51s/it]understanding:  39%|███▉      | 39/100 [04:26<05:16,  5.18s/it]understanding:  40%|████      | 40/100 [04:35<06:18,  6.31s/it]understanding:  41%|████      | 41/100 [04:42<06:33,  6.68s/it]understanding:  42%|████▏     | 42/100 [04:50<06:40,  6.90s/it]understanding:  43%|████▎     | 43/100 [04:55<05:55,  6.24s/it]understanding:  44%|████▍     | 44/100 [05:02<06:11,  6.63s/it]understanding:  45%|████▌     | 45/100 [05:10<06:19,  6.89s/it]understanding:  46%|████▌     | 46/100 [05:15<05:39,  6.28s/it]understanding:  47%|████▋     | 47/100 [05:19<05:07,  5.80s/it]understanding:  48%|████▊     | 48/100 [05:27<05:29,  6.34s/it]understanding:  49%|████▉     | 49/100 [05:31<04:43,  5.57s/it]understanding:  50%|█████     | 50/100 [05:38<05:02,  6.05s/it]understanding:  51%|█████     | 51/100 [05:42<04:35,  5.63s/it]understanding:  52%|█████▏    | 52/100 [05:49<04:44,  5.92s/it]understanding:  53%|█████▎    | 53/100 [05:54<04:20,  5.54s/it]understanding:  54%|█████▍    | 54/100 [06:01<04:43,  6.16s/it]understanding:  55%|█████▌    | 55/100 [06:06<04:13,  5.63s/it]understanding:  56%|█████▌    | 56/100 [06:14<04:38,  6.32s/it]understanding:  57%|█████▋    | 57/100 [06:18<04:06,  5.73s/it]understanding:  58%|█████▊    | 58/100 [06:26<04:27,  6.36s/it]understanding:  59%|█████▉    | 59/100 [06:33<04:32,  6.64s/it]understanding:  60%|██████    | 60/100 [06:38<04:07,  6.18s/it]understanding:  61%|██████    | 61/100 [06:43<03:50,  5.90s/it]understanding:  62%|██████▏   | 62/100 [06:48<03:31,  5.58s/it]understanding:  63%|██████▎   | 63/100 [06:54<03:24,  5.52s/it]understanding:  64%|██████▍   | 64/100 [07:00<03:27,  5.75s/it]understanding:  65%|██████▌   | 65/100 [07:06<03:23,  5.82s/it]understanding:  66%|██████▌   | 66/100 [07:11<03:14,  5.71s/it]understanding:  67%|██████▋   | 67/100 [07:21<03:49,  6.96s/it]understanding:  68%|██████▊   | 68/100 [07:29<03:48,  7.15s/it]understanding:  69%|██████▉   | 69/100 [07:34<03:28,  6.71s/it]understanding:  70%|███████   | 70/100 [07:48<04:19,  8.65s/it]understanding:  71%|███████   | 71/100 [07:54<03:47,  7.85s/it]understanding:  72%|███████▏  | 72/100 [07:59<03:20,  7.16s/it]understanding:  73%|███████▎  | 73/100 [08:05<03:00,  6.68s/it]understanding:  74%|███████▍  | 74/100 [08:10<02:40,  6.19s/it]understanding:  75%|███████▌  | 75/100 [08:16<02:34,  6.19s/it]understanding:  76%|███████▌  | 76/100 [08:22<02:24,  6.01s/it]understanding:  77%|███████▋  | 77/100 [08:27<02:15,  5.89s/it]understanding:  78%|███████▊  | 78/100 [08:37<02:33,  6.98s/it]understanding:  79%|███████▉  | 79/100 [08:42<02:17,  6.55s/it]understanding:  80%|████████  | 80/100 [08:55<02:46,  8.33s/it]understanding:  81%|████████  | 81/100 [09:01<02:27,  7.77s/it]understanding:  82%|████████▏ | 82/100 [09:07<02:10,  7.27s/it]understanding:  83%|████████▎ | 83/100 [09:17<02:15,  7.95s/it]understanding:  84%|████████▍ | 84/100 [09:27<02:17,  8.59s/it]understanding:  85%|████████▌ | 85/100 [09:33<01:56,  7.76s/it]understanding:  86%|████████▌ | 86/100 [09:42<01:53,  8.14s/it]understanding:  87%|████████▋ | 87/100 [09:48<01:38,  7.58s/it]understanding:  88%|████████▊ | 88/100 [09:58<01:39,  8.32s/it]understanding:  89%|████████▉ | 89/100 [10:04<01:24,  7.65s/it]understanding:  90%|█████████ | 90/100 [10:10<01:11,  7.18s/it]understanding:  91%|█████████ | 91/100 [10:16<01:00,  6.67s/it]understanding:  92%|█████████▏| 92/100 [10:22<00:51,  6.47s/it]understanding:  93%|█████████▎| 93/100 [10:28<00:44,  6.38s/it]understanding:  94%|█████████▍| 94/100 [10:33<00:35,  5.98s/it]understanding:  95%|█████████▌| 95/100 [10:44<00:37,  7.47s/it]understanding:  96%|█████████▌| 96/100 [10:57<00:36,  9.22s/it]understanding:  97%|█████████▋| 97/100 [11:07<00:27,  9.28s/it]understanding:  98%|█████████▊| 98/100 [11:13<00:16,  8.40s/it]understanding:  99%|█████████▉| 99/100 [11:25<00:09,  9.50s/it]understanding: 100%|██████████| 100/100 [11:30<00:00,  8.26s/it]understanding: 100%|██████████| 100/100 [11:30<00:00,  6.91s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444/official/understanding_summary.json
+Understanding SR=0.840
+per-variant: {'red': 0.86, 'blue': 0.82}
+confusion: {'red': {'red': 78, 'both': 15, 'none': 7}, 'blue': {'blue': 75, 'none': 12, 'both': 12, 'red': 1}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444/report.pdf
+EXIT 0 07:17:02
+
+== logs2/t3_p_n25.log (eval t3_p_n25)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_071129
+config=/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml
+policy=outputs/cfpo/models/t3_p
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/models/t3_p
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-wsp/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:13<21:38, 13.12s/it]understanding:   2%|▏         | 2/100 [00:26<21:59, 13.47s/it]understanding:   3%|▎         | 3/100 [00:31<15:19,  9.48s/it]understanding:   4%|▍         | 4/100 [00:38<13:27,  8.42s/it]understanding:   5%|▌         | 5/100 [00:47<13:54,  8.79s/it]understanding:   6%|▌         | 6/100 [00:54<12:47,  8.16s/it]understanding:   7%|▋         | 7/100 [01:03<12:59,  8.38s/it]understanding:   8%|▊         | 8/100 [01:16<15:14,  9.94s/it]understanding:   9%|▉         | 9/100 [01:22<12:49,  8.46s/it]understanding:  10%|█         | 10/100 [01:32<13:26,  8.96s/it]understanding:  11%|█         | 11/100 [01:43<14:31,  9.79s/it]understanding:  12%|█▏        | 12/100 [01:49<12:40,  8.64s/it]understanding:  13%|█▎        | 13/100 [01:55<11:04,  7.64s/it]understanding:  14%|█▍        | 14/100 [02:04<11:42,  8.16s/it]understanding:  15%|█▌        | 15/100 [02:10<10:28,  7.39s/it]understanding:  16%|█▌        | 16/100 [02:19<11:19,  8.09s/it]understanding:  17%|█▋        | 17/100 [02:33<13:27,  9.72s/it]understanding:  18%|█▊        | 18/100 [02:38<11:21,  8.32s/it]understanding:  19%|█▉        | 19/100 [02:43<10:05,  7.48s/it]understanding:  20%|██        | 20/100 [02:49<09:09,  6.87s/it]understanding:  21%|██        | 21/100 [02:54<08:18,  6.31s/it]understanding:  22%|██▏       | 22/100 [02:59<07:51,  6.05s/it]understanding:  23%|██▎       | 23/100 [03:05<07:42,  6.01s/it]understanding:  24%|██▍       | 24/100 [03:15<08:55,  7.04s/it]understanding:  25%|██▌       | 25/100 [03:20<08:09,  6.52s/it]understanding:  26%|██▌       | 26/100 [03:29<09:06,  7.39s/it]understanding:  27%|██▋       | 27/100 [03:35<08:13,  6.76s/it]understanding:  28%|██▊       | 28/100 [03:46<09:42,  8.10s/it]understanding:  29%|██▉       | 29/100 [03:51<08:38,  7.30s/it]understanding:  30%|███       | 30/100 [03:58<08:09,  6.99s/it]understanding:  31%|███       | 31/100 [04:11<10:14,  8.90s/it]understanding:  32%|███▏      | 32/100 [04:21<10:27,  9.22s/it]understanding:  33%|███▎      | 33/100 [04:28<09:41,  8.68s/it]understanding:  34%|███▍      | 34/100 [04:38<09:53,  8.99s/it]understanding:  35%|███▌      | 35/100 [04:47<09:49,  9.06s/it]understanding:  36%|███▌      | 36/100 [04:52<08:06,  7.60s/it]understanding:  37%|███▋      | 37/100 [04:57<07:13,  6.88s/it]understanding:  38%|███▊      | 38/100 [05:04<07:14,  7.01s/it]understanding:  39%|███▉      | 39/100 [05:08<06:19,  6.22s/it]understanding:  40%|████      | 40/100 [05:13<05:46,  5.77s/it]understanding:  41%|████      | 41/100 [05:24<07:05,  7.22s/it]understanding:  42%|████▏     | 42/100 [05:34<07:57,  8.23s/it]understanding:  43%|████▎     | 43/100 [05:39<06:45,  7.12s/it]understanding:  44%|████▍     | 44/100 [05:46<06:37,  7.09s/it]understanding:  45%|████▌     | 45/100 [05:52<06:21,  6.93s/it]understanding:  46%|████▌     | 46/100 [05:58<05:51,  6.51s/it]understanding:  47%|████▋     | 47/100 [06:05<05:53,  6.67s/it]understanding:  48%|████▊     | 48/100 [06:10<05:15,  6.07s/it]understanding:  49%|████▉     | 49/100 [06:17<05:32,  6.52s/it]understanding:  50%|█████     | 50/100 [06:21<04:40,  5.61s/it]understanding:  51%|█████     | 51/100 [06:26<04:37,  5.65s/it]understanding:  52%|█████▏    | 52/100 [06:34<05:03,  6.32s/it]understanding:  53%|█████▎    | 53/100 [06:40<04:43,  6.04s/it]understanding:  54%|█████▍    | 54/100 [06:45<04:31,  5.91s/it]understanding:  55%|█████▌    | 55/100 [06:51<04:26,  5.93s/it]understanding:  56%|█████▌    | 56/100 [06:59<04:46,  6.52s/it]understanding:  57%|█████▋    | 57/100 [07:06<04:39,  6.51s/it]understanding:  58%|█████▊    | 58/100 [07:16<05:25,  7.75s/it]understanding:  59%|█████▉    | 59/100 [07:21<04:35,  6.71s/it]understanding:  60%|██████    | 60/100 [07:26<04:15,  6.40s/it]understanding:  61%|██████    | 61/100 [07:31<03:49,  5.88s/it]understanding:  62%|██████▏   | 62/100 [07:35<03:23,  5.35s/it]understanding:  63%|██████▎   | 63/100 [07:42<03:39,  5.93s/it]understanding:  64%|██████▍   | 64/100 [07:47<03:18,  5.51s/it]understanding:  65%|██████▌   | 65/100 [07:50<02:51,  4.91s/it]understanding:  66%|██████▌   | 66/100 [07:55<02:45,  4.86s/it]understanding:  67%|██████▋   | 67/100 [07:59<02:34,  4.69s/it]understanding:  68%|██████▊   | 68/100 [08:04<02:24,  4.52s/it]understanding:  69%|██████▉   | 69/100 [08:09<02:25,  4.68s/it]understanding:  70%|███████   | 70/100 [08:16<02:42,  5.40s/it]understanding:  71%|███████   | 71/100 [08:24<02:57,  6.12s/it]understanding:  72%|███████▏  | 72/100 [08:29<02:43,  5.82s/it]understanding:  73%|███████▎  | 73/100 [08:37<02:57,  6.56s/it]understanding:  74%|███████▍  | 74/100 [08:41<02:29,  5.76s/it]understanding:  75%|███████▌  | 75/100 [08:45<02:11,  5.28s/it]understanding:  76%|███████▌  | 76/100 [08:50<02:04,  5.20s/it]understanding:  77%|███████▋  | 77/100 [08:54<01:51,  4.87s/it]understanding:  78%|███████▊  | 78/100 [08:59<01:44,  4.74s/it]understanding:  79%|███████▉  | 79/100 [09:05<01:53,  5.41s/it]understanding:  80%|████████  | 80/100 [09:16<02:19,  6.99s/it]understanding:  81%|████████  | 81/100 [09:24<02:17,  7.25s/it]understanding:  82%|████████▏ | 82/100 [09:35<02:28,  8.26s/it]understanding:  83%|████████▎ | 83/100 [09:42<02:16,  8.02s/it]understanding:  84%|████████▍ | 84/100 [09:51<02:12,  8.26s/it]understanding:  85%|████████▌ | 85/100 [09:58<01:59,  7.98s/it]understanding:  86%|████████▌ | 86/100 [10:06<01:48,  7.77s/it]understanding:  87%|████████▋ | 87/100 [10:11<01:30,  7.00s/it]understanding:  88%|████████▊ | 88/100 [10:21<01:36,  8.07s/it]understanding:  89%|████████▉ | 89/100 [10:30<01:31,  8.28s/it]understanding:  90%|█████████ | 90/100 [10:35<01:11,  7.19s/it]understanding:  91%|█████████ | 91/100 [10:40<00:58,  6.48s/it]understanding:  92%|█████████▏| 92/100 [10:50<01:01,  7.73s/it]understanding:  93%|█████████▎| 93/100 [10:56<00:50,  7.22s/it]understanding:  94%|█████████▍| 94/100 [11:01<00:39,  6.63s/it]understanding:  95%|█████████▌| 95/100 [11:12<00:39,  7.82s/it]understanding:  96%|█████████▌| 96/100 [11:23<00:34,  8.65s/it]understanding:  97%|█████████▋| 97/100 [11:30<00:24,  8.15s/it]understanding:  98%|█████████▊| 98/100 [11:35<00:14,  7.33s/it]understanding:  99%|█████████▉| 99/100 [11:43<00:07,  7.48s/it]understanding: 100%|██████████| 100/100 [11:47<00:00,  6.55s/it]understanding: 100%|██████████| 100/100 [11:47<00:00,  7.08s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_071129/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_071129/official/understanding_summary.json
+Understanding SR=0.725
+per-variant: {'red': 0.7, 'blue': 0.75}
+confusion: {'red': {'none': 12, 'red': 70, 'both': 15, 'blue': 3}, 'blue': {'blue': 64, 'none': 21, 'both': 15}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_071129/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_071129/report.pdf
+EXIT 0 07:24:04
+
+== GPU memory: max per-process sample of our evals (logs2/gpu_mem.txt)
+06:41:10 439719 8202
+
+== Step 4: outputs/wsp/logs2/replan50_runs.tsv
+b0_25	eval_runs/weight-space/2026-12-05_015318
+b0_50	eval_runs/official-replan-50/2026-12-05_063610
+p_25u	eval_runs/weight-space/2026-12-05_014433
+p_25	eval_runs/official-replan-50/2026-12-05_071129
+p_50	eval_runs/official-replan-50/2026-12-05_064311
+d_25	eval_runs/official-replan-50/2026-12-05_070444
+d_50	eval_runs/official-replan-50/2026-12-05_065859
+
+== python outputs/wsp/replan50.py outputs/wsp/logs2/replan50_runs.tsv
+Table R1
+
+| model | n | merged or unmerged | SR [95% CI] | right / wrong / both / none | accuracy [95% CI] | flags | reused or new |
+|---|---|---|---|---|---|---|---|
+| B0 (t3_b0) | 25 | merged | 0.520 [0.46, 0.58] | 67 / 53 / 57 / 23 | 0.558 [0.51, 0.61] | - | reused (2026-12-05_015318) |
+| B0 (t3_b0) | 50 | merged | 0.395 [0.33, 0.47] | 48 / 46 / 48 / 58 | 0.511 [0.44, 0.58] | - | new (2026-12-05_063610) |
+| P (t3_p) | 25 | unmerged | 0.685 [0.61, 0.75] | 128 / 4 / 28 / 40 | 0.970 [0.94, 0.99] | - | reused (2026-12-05_014433) |
+| P (t3_p) | 25 | merged | 0.725 [0.65, 0.79] | 134 / 3 / 30 / 33 | 0.978 [0.95, 1.00] | - | new (2026-12-05_071129) |
+| P (t3_p) | 50 | merged | 0.545 [0.47, 0.61] | 113 / 6 / 29 / 52 | 0.950 [0.91, 0.98] | - | new (2026-12-05_064311) |
+| D (t3_d) | 25 | merged | 0.840 [0.79, 0.89] | 153 / 1 / 27 / 19 | 0.994 [0.98, 1.00] | - | new (2026-12-05_070444) |
+| D (t3_d) | 50 | merged | 0.650 [0.57, 0.72] | 119 / 1 / 31 / 49 | 0.992 [0.97, 1.00] | - | new (2026-12-05_065859) |
+
+Table R2 (paired: same resampled scenes for both runs)
+
+| comparison | SR difference [95% CI] | accuracy difference [95% CI] | none count change |
+|---|---|---|---|
+| D - B0 at 25 | +0.320 [0.24, 0.39] | +0.435 [0.38, 0.48] | -4 |
+| D - B0 at 50 | +0.255 [0.16, 0.35] | +0.481 [0.41, 0.56] | -9 |
+| B0: 50 - 25 | -0.125 [-0.21, -0.05] | -0.048 [-0.14, 0.04] | +35 |
+| P: 50 - 25 (merged) | -0.180 [-0.27, -0.10] | -0.029 [-0.08, 0.02] | +19 |
+| D: 50 - 25 | -0.190 [-0.28, -0.10] | -0.002 [-0.02, 0.02] | +30 |
+
+Sanity: D at 25 SR 0.840 (>= 0.70), accuracy 0.994 (>= 0.90)
+Verdict: PASS. At 50: D - B0 SR +0.255 [0.16, 0.35], D accuracy 0.992
+
+== outputs/wsp/replan50.py (aggregation script, not in git)
+"""plans/official-replan-50.md Step 4 (not in git): Table R1, Table R2 and the verdict from cfpo/util.py:outcomes.
+Usage: python outputs/wsp/replan50.py RUNS   (RUNS: name <tab> run folder; names b0_25 b0_50 p_25u p_25 p_50 d_25 d_50)
+Intervals: 2000 resamples of the 100 scenes, rng seed 0, one resample matrix shared by every run (so pairs are paired)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, ".")
+from cfpo.util import outcomes
+
+runs = dict(l.split("\t")[:2] for l in Path(sys.argv[1]).read_text().splitlines() if l.strip())
+es = {m: outcomes("t3", d) for m, d in runs.items()}
+seeds = np.sort(es["b0_25"].seed.unique())
+for m, e in es.items():
+    assert len(e) == 200 and set(e.seed) == set(seeds), f"{m} ran other scenes than b0_25"
+per = {m: {k: (e[k] if k == "success" else e.outcome == k).groupby(e.seed).sum().reindex(seeds, fill_value=0)
+              .to_numpy().astype(float) for k in ("success", "right", "wrong", "both", "none")} for m, e in es.items()}
+idx = np.random.default_rng(0).integers(0, len(seeds), (2000, len(seeds)))
+with np.errstate(invalid="ignore", divide="ignore"):
+    sr = {m: (c["success"].sum() / 200, c["success"][idx].sum(1) / 200) for m, c in per.items()}
+    acc = {m: (c["right"].sum() / (c["right"].sum() + c["wrong"].sum()),
+               c["right"][idx].sum(1) / (c["right"][idx].sum(1) + c["wrong"][idx].sum(1))) for m, c in per.items()}
+ci = lambda x: "[{:.2f}, {:.2f}]".format(*np.nanpercentile(x, [2.5, 97.5]))
+lo_hi = lambda x: np.nanpercentile(x, [2.5, 97.5])
+
+name = {"b0": "B0 (t3_b0)", "p": "P (t3_p)", "d": "D (t3_d)"}
+print("Table R1\n\n| model | n | merged or unmerged | SR [95% CI] | right / wrong / both / none | accuracy [95% CI] | flags | reused or new |")
+print("|---|---|---|---|---|---|---|---|")
+for m in runs:
+    c = per[m]; k, n = m.split("_")
+    n_ = {o: int(c[o].sum()) for o in ("right", "wrong", "both", "none")}
+    flag = "LOW-SAMPLE" if n_["right"] + n_["wrong"] < 60 else "-"
+    print(f"| {name[k]} | {n.rstrip('u')} | {'unmerged' if n.endswith('u') else 'merged'} | {sr[m][0]:.3f} {ci(sr[m][1])} | "
+          f"{n_['right']} / {n_['wrong']} / {n_['both']} / {n_['none']} | {acc[m][0]:.3f} {ci(acc[m][1])} | {flag} | "
+          f"{'reused (' + Path(runs[m]).name + ')' if m in ('b0_25', 'p_25u') else 'new (' + Path(runs[m]).name + ')'} |")
+
+print("\nTable R2 (paired: same resampled scenes for both runs)\n\n| comparison | SR difference [95% CI] | accuracy difference [95% CI] | none count change |")
+print("|---|---|---|---|")
+pairs = [("D - B0 at 25", "d_25", "b0_25"), ("D - B0 at 50", "d_50", "b0_50"),
+         ("B0: 50 - 25", "b0_50", "b0_25"), ("P: 50 - 25 (merged)", "p_50", "p_25"), ("D: 50 - 25", "d_50", "d_25")]
+diff = {}
+for lab, a, b in pairs:
+    ds, da = sr[a][1] - sr[b][1], acc[a][1] - acc[b][1]
+    diff[lab] = (sr[a][0] - sr[b][0], lo_hi(ds))
+    print(f"| {lab} | {sr[a][0] - sr[b][0]:+.3f} {ci(ds)} | {acc[a][0] - acc[b][0]:+.3f} {ci(da)} | "
+          f"{int(per[a]['none'].sum()) - int(per[b]['none'].sum()):+d} |")
+
+d25_sr, d25_acc, d50_acc = sr["d_25"][0], acc["d_25"][0], acc["d_50"][0]
+dsr, (lo, hi) = diff["D - B0 at 50"]
+if not (d25_sr >= 0.70 and d25_acc >= 0.90):
+    v = f"INCONCLUSIVE (sanity: D at 25 SR {d25_sr:.3f}, accuracy {d25_acc:.3f}; needs >= 0.70 and >= 0.90)"
+elif dsr >= 0.15 and lo > 0 and d50_acc >= 0.90:
+    v = "PASS"
+elif dsr < 0.05 or lo <= 0 <= hi or d50_acc < 0.80:
+    v = "FAIL"
+else:
+    v = "PARTIAL"
+print(f"\nSanity: D at 25 SR {d25_sr:.3f} (>= 0.70), accuracy {d25_acc:.3f} (>= 0.90)")
+print(f"Verdict: {v}. At 50: D - B0 SR {dsr:+.3f} [{lo:.2f}, {hi:.2f}], D accuracy {d50_acc:.3f}")
+
+== outputs/wsp/evals_wsp2.sh
+#!/bin/bash
+# One scheduler for two locked plans (not in git):
+#   plans/official-replan-50.md Step 1: merge t3_p (on merged t3_b0), then t3_d (on merged t3_p), on CPU, before any eval.
+#   plans/weight-space-pairs-and-threshold.md Step 2: seven unmerged evals; then plans/official-replan-50.md Step 2: five evals.
+# Merge gate: wt-rtc confirm's second arm has started (or the pair is done), no python run_eval/train/merge process younger
+#   than 5 min, and >= 23 GB available RAM, on 3 checks in a row 20 s apart. Re-checked before the second merge.
+# Eval gate (the parent's v2 gate): for 2 min in a row free GPU >= 10250 MiB and available RAM >= 17 GB, and fewer of our
+#   evals running than min(logs2/max_jobs, 1 until wt-rtc/logs/confirm.DONE exists else 2). max_jobs is re-read every loop.
+# oom_score_adj 1000 for merges, 500 for evals. An OOM kill (exit 137) is retried, at most 3 tries; the partial output is
+#   removed (merge) or moved to outputs/wsp/killed2 (eval).
+cd /home/shu4/Workspace/MetaFine/wt-wsp
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+L=outputs/wsp/logs2; B=outputs/cfpo/models/t3_b0; TOK=/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224
+RTC=/home/shu4/Workspace/MetaFine/wt-rtc/logs
+[ -f $L/max_jobs ] || echo 2 > $L/max_jobs
+log() { echo "$(date +%T) $*" >> $L/driver.log; }
+mem_avail() { awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
+free_gpu() { nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | awk -F', ' '{print $1-$2}'; }
+young() { ps -eo etimes=,args= | awk '$2 ~ /python/ && /run_eval\.py|train|merge_lora\.py/ && $1 < 300' | grep -c .; }
+cap() {
+  local c=1 f; [ -f $RTC/confirm.DONE ] && c=2
+  f=$(cat $L/max_jobs 2>/dev/null); [[ "$f" =~ ^[0-9]+$ ]] || f=1
+  echo $(( f < c ? f : c ))
+}
+
+merge_gate() {
+  local ok=0
+  while [ $ok -lt 3 ]; do
+    if { [ -f $RTC/confirm_n10_rtc.log ] || [ -f $RTC/confirm.DONE ]; } && [ "$(young)" -eq 0 ] && [ "$(mem_avail)" -ge 23552 ]
+    then ok=$((ok + 1)); else ok=0; fi
+    sleep 20
+  done
+}
+merge() {  # name base
+  local out=outputs/cfpo/models/$1 try rc
+  for try in 1 2 3; do
+    merge_gate
+    log "merge $1 (try $try): ram=$(mem_avail) MiB, young=$(young)"
+    rm -rf $out
+    ( echo 1000 > /proc/self/oom_score_adj
+      exec env CUDA_VISIBLE_DEVICES= /usr/bin/time -v python tools/merge_lora.py outputs/cfpo/adapters/$1 $out --base $2 ) \
+      > $L/merge_$1.log 2>&1 < /dev/null
+    rc=$?; log "merge $1: EXIT $rc"
+    [ $rc -eq 0 ] && return 0
+    rm -rf $out
+    { [ $rc -eq 137 ] || grep -q "signal 9" $L/merge_$1.log; } || return $rc  # only an OOM kill is retried
+    mv $L/merge_$1.log $L/merge_$1.log.try$try
+  done
+  return 1
+}
+
+log "start; waiting for the merge gate"
+queue=(lang_expert no_lang lang_vision s060 s070 s080 s090)
+if merge t3_p $B && merge t3_d outputs/cfpo/models/t3_p && [ -f outputs/cfpo/models/t3_p/config.json ] \
+   && [ -f outputs/cfpo/models/t3_d/config.json ] && python dagger/lora.py outputs/cfpo/models/t3_p outputs/cfpo/models/t3_d >> $L/driver.log 2>&1
+then log "merges verified (config.json present, dagger/lora.py exit 0)"; queue+=(t3_b0_n50 t3_p_n50 t3_d_n50 t3_d_n25 t3_p_n25)
+else log "MERGE FAILED: plan B evals dropped"; touch $L/merge.FAILED; fi
+touch $L/merges.done
+
+peak=0
+sample() {  # per-process GPU MiB of our evals; keep the max
+  while IFS=', ' read -r p m; do
+    grep -qE "eval_runs/(weight-space|official-replan-50)" /proc/$p/cmdline 2>/dev/null || continue
+    echo "$(date +%T) $p $m" >> $L/gpu_mem.txt
+    [ "$m" -gt "$peak" ] && peak=$m
+  done < <(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits)
+  echo $peak > $L/peak_mib
+}
+run() {  # arm: t3_<model>_n<steps> = plan B (merged, no LORA_BASE); else plan A (outputs/wsp/<arm> on LORA_BASE=t3_b0)
+  ( echo 500 > /proc/self/oom_score_adj
+    case $1 in
+      t3_*) m=${1%_n*}; n=${1##*_n}
+        env -u LORA_BASE python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json \
+          --policy-path outputs/cfpo/models/$m --mode understanding --n-action-steps $n --torch-seed 0 --n-seeds 100 \
+          --tokenizer-path $TOK --runs-dir eval_runs/official-replan-50 --note "n$n $m" ;;
+      *) LORA_BASE=$B python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json \
+          --policy-path outputs/wsp/$1 --mode understanding --n-action-steps 25 --torch-seed 0 --n-seeds 100 \
+          --tokenizer-path $TOK --runs-dir eval_runs/weight-space --note "wsp $1" ;;
+    esac > $L/$1.log 2>&1 < /dev/null
+    echo "EXIT $? $(date +%T)" > $L/$1.done ) &
+}
+pause() { for _ in $(seq $(($1 / 15))); do sample; sleep 15; done; }
+declare -A tries; launched=(); ok=0
+while [ ${#queue[@]} -gt 0 ] || [ ${#launched[@]} -gt 0 ]; do
+  still=()
+  for a in "${launched[@]}"; do
+    if [ ! -f $L/$a.done ]; then still+=("$a")
+    elif grep -q "EXIT 137" $L/$a.done && [ "${tries[$a]}" -lt 3 ]; then
+      d=$(grep -m1 -o "run folder: .*" $L/$a.log | cut -d' ' -f3)
+      [ -n "$d" ] && mkdir -p outputs/wsp/killed2 && mv "$d" outputs/wsp/killed2/
+      log "$a killed (OOM), requeued; partial run ${d:-none} moved to outputs/wsp/killed2"
+      mv $L/$a.log $L/$a.log.killed${tries[$a]}; rm $L/$a.done; queue+=("$a")
+    else log "$a: $(cat $L/$a.done)"; fi
+  done
+  launched=("${still[@]}")
+  sample
+  if [ ${#queue[@]} -gt 0 ] && [ ${#launched[@]} -lt "$(cap)" ]; then
+    if [ "$(free_gpu)" -ge 10250 ] && [ "$(mem_avail)" -ge 17408 ]; then ok=$((ok + 1)); else ok=0; fi
+    if [ $ok -ge 8 ]; then
+      a=${queue[0]}; queue=("${queue[@]:1}"); tries[$a]=$(( ${tries[$a]:-0} + 1 ))
+      log "launch $a (try ${tries[$a]}): free_gpu=$(free_gpu) MiB, ram=$(mem_avail) MiB, running=${#launched[@]}, cap=$(cap), peak=$peak"
+      run "$a"; launched+=("$a"); ok=0
+      pause 240; continue
+    fi
+  else ok=0; fi
+  sleep 15
+done
+log "all done; peak of one eval $peak MiB"
+touch $L/all.done

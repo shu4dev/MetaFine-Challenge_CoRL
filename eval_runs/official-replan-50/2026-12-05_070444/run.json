@@ -1,0 +1,69 @@
+{
+  "status": "done",
+  "task_id": "toggle_switch_table",
+  "mode": "understanding",
+  "policy": {
+    "path": "outputs/cfpo/models/t3_d",
+    "url": null,
+    "lora_base": null
+  },
+  "config_file": "/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "seeds_file": "dagger/jobs/test3_seeds_200.json",
+  "eval_passthrough_args": [
+    "--torch-seed",
+    "0",
+    "--n-seeds",
+    "100",
+    "--tokenizer-path",
+    "/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224"
+  ],
+  "command": "/home/shu4/miniforge3/envs/cs593/bin/python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json --policy-path outputs/cfpo/models/t3_d --mode understanding --n-action-steps 25 --torch-seed 0 --n-seeds 100 --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 --runs-dir eval_runs/official-replan-50 --note n25 t3_d",
+  "git": {
+    "commit": "f40d6924b7300d44200cc242a8a6c64e1793a9f5",
+    "dirty": true
+  },
+  "note": "n25 t3_d",
+  "started_utc": "2026-12-05T12:04:44+00:00",
+  "n_episodes": 200,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.84,
+      "per_variant_success_rate": {
+        "red": 0.86,
+        "blue": 0.82
+      },
+      "confusion": {
+        "red": {
+          "red": 78,
+          "both": 15,
+          "none": 7
+        },
+        "blue": {
+          "blue": 75,
+          "none": 12,
+          "both": 12,
+          "red": 1
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.84,
+      "mean_stage_fraction": null,
+      "note": "single-stage task: Behavior = final success rate"
+    }
+  },
+  "finished_utc": "2026-12-05T12:16:59+00:00"
+}
