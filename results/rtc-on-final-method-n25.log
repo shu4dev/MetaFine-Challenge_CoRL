@@ -1,0 +1,238 @@
+rtc-on-final-method-n25: full log (plans/rtc-on-final-method-n25.md, issue #47)
+Machine: corallab4 (RTX 3090 24 GB, 31 GB RAM). The RTC evaluation ran from worktree /home/shu4/Workspace/MetaFine/wt-rtc, branch issue-47-rtc-chunk-boundary, HEAD 20b96dd4fb354d59e9846ffd4681f9dd9bad51ae (not pulled, nothing committed there).
+Code diff against 20b96dd: 0 lines (no code change). Model: wt-wsp/outputs/cfpo/models/t3_d (merged by plans/official-replan-50.md Step 1).
+
+== Step 2: control check (audit note N1). Control: /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444 (run from wt-wsp at f40d692, no RTC)
+-- git diff --stat f40d692 20b96dd -- tools/run_eval.py eval/ utils/eval_common.py dagger/lora.py dagger/jobs/test3_seeds_200.json
+ tools/run_eval.py | 46 ++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 44 insertions(+), 2 deletions(-)
+-- full diff (only tools/run_eval.py differs)
+diff --git a/tools/run_eval.py b/tools/run_eval.py
+index 5b7ee6e..e6d8763 100644
+--- a/tools/run_eval.py
++++ b/tools/run_eval.py
+@@ -24,6 +24,8 @@ Example::
+ ``--target-mask`` feeds the T3 target view (tools/target_mask.py) into pi0's third image slot;
+ ``--target-offset`` appends the target-minus-other slider pixel offset to the state instead/as well.
+ ``--t3-hint keypoint|crop`` adds the dagger/hints.py hint a dagger/train.py checkpoint was trained with.
++``--rtc`` turns on real-time chunking (lerobot.policies.rtc): each new chunk is guided toward the unexecuted
++rest of the previous one (``--rtc-max-guidance``, ``--rtc-delay``; executes ``--n-action-steps``, default 25).
+ ``--policy-path`` may be a LoRA checkpoint folder (adapter_config.json): it is then loaded on its base
+ model without merging (dagger/lora.py), i.e. exactly as trained; merged bf16 models lose part of the update.
+ Any argument not listed below is passed through to the official eval script
+@@ -127,6 +129,38 @@ class TrajectoryRecorder:
+         return ep
+ 
+ 
++def enable_rtc(policy, n: int, max_guidance: float, delay: int) -> None:
++    """Replace select_action with an explicit queue: execute n actions of each chunk, then predict the next chunk
++    with RTC guidance toward the previous chunk's actions n..49 (normalised action space). reset() clears both."""
++    from collections import deque
++
++    import torch
++    from lerobot.configs.types import RTCAttentionSchedule
++    from lerobot.policies.rtc.configuration_rtc import RTCConfig
++
++    policy.config.rtc_config = RTCConfig(enabled=True, execution_horizon=n, max_guidance_weight=max_guidance,
++                                         prefix_attention_schedule=RTCAttentionSchedule.LINEAR)
++    policy.init_rtc_processor()
++    queue, left = deque(), [None]
++    reset = policy.reset
++
++    def rtc_reset():
++        reset()
++        queue.clear()
++        left[0] = None
++
++    def rtc_select_action(batch):
++        if not queue:
++            # RTC guidance uses autograd; run_episode wraps this call in torch.inference_mode()
++            with torch.inference_mode(False):
++                chunk = policy.predict_action_chunk(batch, inference_delay=delay, prev_chunk_left_over=left[0])
++            queue.extend(chunk[:, i] for i in range(n))
++            left[0] = chunk[:, n:]
++        return queue.popleft()
++
++    policy.reset, policy.select_action = rtc_reset, rtc_select_action
++
++
+ def _official_episodes(official: Path, cfg: dict, mode: str) -> list[dict]:
+     """Per-episode rows from the official summaries, in the order the eval ran them."""
+     rows: list[dict] = []
+@@ -210,6 +244,10 @@ def main() -> None:
+                    help="diagnostic: swap red <-> blue in the instruction from this control step on (tools/swap_word.py)")
+     p.add_argument("--latch-gripper", action="store_true",
+                    help="diagnostic: keep the gripper closed once the policy closes it (dagger/latch.py)")
++    p.add_argument("--rtc", action="store_true",
++                   help="real-time chunking at inference (lerobot.policies.rtc); --policy-path only")
++    p.add_argument("--rtc-max-guidance", type=float, default=10.0, help="RTC max_guidance_weight")
++    p.add_argument("--rtc-delay", type=int, default=0, help="RTC inference_delay (actions)")
+     p.add_argument("--runs-dir", default="runs")
+     p.add_argument("--note", default="", help="free-text note stored in run.json")
+     args, passthrough = p.parse_known_args()
+@@ -256,6 +294,8 @@ def main() -> None:
+         "t3_hint": args.t3_hint, "t3_crop": args.t3_crop, "latch_gripper": args.latch_gripper, "swap_word_at": args.swap_word_at,
+         "guidance_window": args.guidance_window, "guidance_split": args.guidance_split if args.guidance_window else None,
+         "guidance_dims": args.guidance_dims,
++        "rtc": args.rtc, "rtc_max_guidance": args.rtc_max_guidance if args.rtc else None,
++        "rtc_delay": args.rtc_delay if args.rtc else None,
+         "seeds_file": str(args.seeds),
+         "eval_passthrough_args": passthrough,
+         "command": " ".join([sys.executable, *sys.argv]),
+@@ -273,10 +313,10 @@ def main() -> None:
+         from dagger.lora import load_lora_pi0
+         module.load_pi0_policy = load_lora_pi0
+     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
+-            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None):
++            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None or args.rtc):
+         if not args.policy_path:
+             raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
+-                             "--latch-gripper / --swap-word-at need --policy-path")
++                             "--latch-gripper / --swap-word-at / --rtc need --policy-path")
+         load = module.load_pi0_policy
+ 
+         def load_with_overrides(*a, **kw):
+@@ -284,6 +324,8 @@ def main() -> None:
+             if args.n_action_steps is not None:
+                 policy.config.n_action_steps = args.n_action_steps
+                 policy.reset()  # rebuild the action queue with the new length
++            if args.rtc:
++                enable_rtc(policy, args.n_action_steps or 25, args.rtc_max_guidance, args.rtc_delay)
+             if args.guidance is not None:
+                 from tools.guidance import enable_guidance
+                 if args.guidance_dims is not None:
+-- reading: every change is the docstring, the new enable_rtc() (called only under --rtc), three new arguments (defaults recorded in
+   run.json only), "or args.rtc" in a condition already true through --n-action-steps 25, and the --rtc branch. A run without --rtc
+   executes the same code at both commits, so the control is reused (no rerun).
+-- control config.yaml against wt-rtc eval/configs/toggle_switch_table.yaml:
+identical
+-- control seeds.json against wt-rtc dagger/jobs/test3_seeds_200.json:
+identical
+-- control run.json: n25 t3_d | n_action_steps 25 | {'path': 'outputs/cfpo/models/t3_d', 'url': None, 'lora_base': None} | dagger/jobs/test3_seeds_200.json | {'commit': 'f40d6924b7300d44200cc242a8a6c64e1793a9f5', 'dirty': True}
+
+== Queue: wt-wsp/outputs/wsp/evals_rtc_e.sh (not in git; copy below). Held other queues (max_jobs 0) from 08:10:15 so this eval launched
+   ahead of plans/weight-space-edit-as-fix.md's remaining evals; launched 08:12:00 beside D_P (fresh-scene P), hold released 08:14:00.
+08:10:15 [E] hold (max_jobs 0, restore 2) so this eval launches before plan D's remaining ones
+08:12:00 [E] launch E_rtc25 (try 1): free_gpu=15724 MiB, ram=25809 MiB, ours running=1, cap=2
+08:14:00 [E] hold released: max_jobs 2
+08:30:45 [E] E_rtc25: EXIT 0 08:30:33
+08:31:00 [E] plan E eval done
+
+== Out-of-memory check: journalctl -k Killed process lines since 04:30 Dec 5
+(none)
+
+== logs2/E_rtc25.log (eval)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-on-final-method/2026-12-05_081201
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=/home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:16<27:22, 16.59s/it]understanding:   2%|▏         | 2/100 [00:28<22:42, 13.90s/it]understanding:   3%|▎         | 3/100 [00:35<16:57, 10.49s/it]understanding:   4%|▍         | 4/100 [00:48<18:44, 11.72s/it]understanding:   5%|▌         | 5/100 [01:05<21:17, 13.45s/it]understanding:   6%|▌         | 6/100 [01:13<18:25, 11.76s/it]understanding:   7%|▋         | 7/100 [01:20<15:35, 10.06s/it]understanding:   8%|▊         | 8/100 [01:31<16:08, 10.53s/it]understanding:   9%|▉         | 9/100 [01:44<16:48, 11.09s/it]understanding:  10%|█         | 10/100 [01:55<16:45, 11.17s/it]understanding:  11%|█         | 11/100 [02:08<17:26, 11.76s/it]understanding:  12%|█▏        | 12/100 [02:15<14:59, 10.22s/it]understanding:  13%|█▎        | 13/100 [02:22<13:20,  9.21s/it]understanding:  14%|█▍        | 14/100 [02:28<12:04,  8.43s/it]understanding:  15%|█▌        | 15/100 [02:36<11:45,  8.29s/it]understanding:  16%|█▌        | 16/100 [02:48<12:58,  9.27s/it]understanding:  17%|█▋        | 17/100 [03:04<15:50, 11.46s/it]understanding:  18%|█▊        | 18/100 [03:12<13:57, 10.21s/it]understanding:  19%|█▉        | 19/100 [03:24<14:40, 10.87s/it]understanding:  20%|██        | 20/100 [03:31<12:56,  9.71s/it]understanding:  21%|██        | 21/100 [03:42<13:21, 10.15s/it]understanding:  22%|██▏       | 22/100 [03:58<15:36, 12.01s/it]understanding:  23%|██▎       | 23/100 [04:06<13:31, 10.54s/it]understanding:  24%|██▍       | 24/100 [04:17<13:43, 10.83s/it]understanding:  25%|██▌       | 25/100 [04:29<13:54, 11.13s/it]understanding:  26%|██▌       | 26/100 [04:41<13:57, 11.31s/it]understanding:  27%|██▋       | 27/100 [04:57<15:37, 12.85s/it]understanding:  28%|██▊       | 28/100 [05:09<15:11, 12.66s/it]understanding:  29%|██▉       | 29/100 [05:21<14:43, 12.45s/it]understanding:  30%|███       | 30/100 [05:30<13:07, 11.24s/it]understanding:  31%|███       | 31/100 [05:41<13:02, 11.34s/it]understanding:  32%|███▏      | 32/100 [05:48<11:14,  9.92s/it]understanding:  33%|███▎      | 33/100 [06:01<12:17, 11.01s/it]understanding:  34%|███▍      | 34/100 [06:18<13:54, 12.64s/it]understanding:  35%|███▌      | 35/100 [06:28<12:48, 11.83s/it]understanding:  36%|███▌      | 36/100 [06:34<10:57, 10.28s/it]understanding:  37%|███▋      | 37/100 [06:43<10:08,  9.66s/it]understanding:  38%|███▊      | 38/100 [06:53<10:07,  9.79s/it]understanding:  39%|███▉      | 39/100 [07:04<10:27, 10.29s/it]understanding:  40%|████      | 40/100 [07:16<10:52, 10.87s/it]understanding:  41%|████      | 41/100 [07:23<09:28,  9.63s/it]understanding:  42%|████▏     | 42/100 [07:35<10:02, 10.39s/it]understanding:  43%|████▎     | 43/100 [07:52<11:35, 12.21s/it]understanding:  44%|████▍     | 44/100 [08:08<12:38, 13.54s/it]understanding:  45%|████▌     | 45/100 [08:21<12:00, 13.11s/it]understanding:  46%|████▌     | 46/100 [08:35<12:09, 13.51s/it]understanding:  47%|████▋     | 47/100 [08:47<11:31, 13.04s/it]understanding:  48%|████▊     | 48/100 [09:03<12:11, 14.07s/it]understanding:  49%|████▉     | 49/100 [09:16<11:29, 13.52s/it]understanding:  50%|█████     | 50/100 [09:27<10:43, 12.87s/it]understanding:  51%|█████     | 51/100 [09:36<09:35, 11.75s/it]understanding:  52%|█████▏    | 52/100 [09:48<09:22, 11.72s/it]understanding:  53%|█████▎    | 53/100 [09:59<09:08, 11.68s/it]understanding:  54%|█████▍    | 54/100 [10:09<08:33, 11.16s/it]understanding:  55%|█████▌    | 55/100 [10:20<08:08, 10.86s/it]understanding:  56%|█████▌    | 56/100 [10:32<08:12, 11.20s/it]understanding:  57%|█████▋    | 57/100 [10:41<07:38, 10.66s/it]understanding:  58%|█████▊    | 58/100 [10:52<07:36, 10.87s/it]understanding:  59%|█████▉    | 59/100 [11:05<07:43, 11.31s/it]understanding:  60%|██████    | 60/100 [11:17<07:40, 11.51s/it]understanding:  61%|██████    | 61/100 [11:23<06:31, 10.04s/it]understanding:  62%|██████▏   | 62/100 [11:30<05:39,  8.94s/it]understanding:  63%|██████▎   | 63/100 [11:46<06:53, 11.18s/it]understanding:  64%|██████▍   | 64/100 [11:53<05:53,  9.81s/it]understanding:  65%|██████▌   | 65/100 [11:59<05:09,  8.84s/it]understanding:  66%|██████▌   | 66/100 [12:14<06:01, 10.63s/it]understanding:  67%|██████▋   | 67/100 [12:31<06:50, 12.43s/it]understanding:  68%|██████▊   | 68/100 [12:42<06:30, 12.19s/it]understanding:  69%|██████▉   | 69/100 [12:54<06:16, 12.14s/it]understanding:  70%|███████   | 70/100 [13:01<05:12, 10.43s/it]understanding:  71%|███████   | 71/100 [13:13<05:16, 10.91s/it]understanding:  72%|███████▏  | 72/100 [13:20<04:32,  9.75s/it]understanding:  73%|███████▎  | 73/100 [13:26<03:57,  8.80s/it]understanding:  74%|███████▍  | 74/100 [13:43<04:47, 11.06s/it]understanding:  75%|███████▌  | 75/100 [13:49<04:02,  9.72s/it]understanding:  76%|███████▌  | 76/100 [13:56<03:30,  8.76s/it]understanding:  77%|███████▋  | 77/100 [14:02<03:05,  8.07s/it]understanding:  78%|███████▊  | 78/100 [14:14<03:20,  9.13s/it]understanding:  79%|███████▉  | 79/100 [14:25<03:27,  9.88s/it]understanding:  80%|████████  | 80/100 [14:32<02:58,  8.91s/it]understanding:  81%|████████  | 81/100 [14:44<03:04,  9.70s/it]understanding:  82%|████████▏ | 82/100 [14:55<03:03, 10.20s/it]understanding:  83%|████████▎ | 83/100 [15:10<03:18, 11.66s/it]understanding:  84%|████████▍ | 84/100 [15:25<03:21, 12.57s/it]understanding:  85%|████████▌ | 85/100 [15:31<02:37, 10.53s/it]understanding:  86%|████████▌ | 86/100 [15:36<02:05,  8.99s/it]understanding:  87%|████████▋ | 87/100 [15:42<01:44,  8.03s/it]understanding:  88%|████████▊ | 88/100 [15:51<01:41,  8.42s/it]understanding:  89%|████████▉ | 89/100 [16:04<01:48,  9.90s/it]understanding:  90%|█████████ | 90/100 [16:14<01:39,  9.90s/it]understanding:  91%|█████████ | 91/100 [16:24<01:29,  9.96s/it]understanding:  92%|█████████▏| 92/100 [16:30<01:09,  8.67s/it]understanding:  93%|█████████▎| 93/100 [16:40<01:03,  9.01s/it]understanding:  94%|█████████▍| 94/100 [16:46<00:49,  8.21s/it]understanding:  95%|█████████▌| 95/100 [17:00<00:48,  9.77s/it]understanding:  96%|█████████▌| 96/100 [17:13<00:43, 10.86s/it]understanding:  97%|█████████▋| 97/100 [17:18<00:27,  9.20s/it]understanding:  98%|█████████▊| 98/100 [17:27<00:18,  9.17s/it]understanding:  99%|█████████▉| 99/100 [17:38<00:09,  9.46s/it]understanding: 100%|██████████| 100/100 [17:44<00:00,  8.42s/it]understanding: 100%|██████████| 100/100 [17:44<00:00, 10.64s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-on-final-method/2026-12-05_081201/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-on-final-method/2026-12-05_081201/official/understanding_summary.json
+Understanding SR=0.645
+per-variant: {'red': 0.69, 'blue': 0.6}
+confusion: {'red': {'none': 21, 'red': 67, 'both': 12}, 'blue': {'blue': 60, 'none': 22, 'both': 16, 'red': 2}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-on-final-method/2026-12-05_081201/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-on-final-method/2026-12-05_081201/report.pdf
+EXIT 0 08:30:33
+
+== Step 3: python tools/boundary_jerk.py <control> <RTC>
+/home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444 /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-on-final-method/2026-12-05_081201
+Table R1 (roughness, ratio and completion time: medians over each arm's solved episodes)
+
+| n | W | SR [95% CI] | right / wrong / both / none | boundary | interior | overall | boundary/interior | completion time s |
+|---|---|---|---|---|---|---|---|---|
+| 25 | 0 | 0.840 [0.783, 0.884] | 153 / 1 / 27 / 19 | 0.0378 | 0.0057 | 0.0086 | 5.63 | 6.10 |
+| 25 | 1 | 0.645 [0.577, 0.708] | 127 / 2 / 28 / 43 | 0.0220 | 0.0049 | 0.0062 | 3.51 | 6.20 |
+
+Table R2 (RTC vs the control with the same n and seeds file, on episodes both solve; boundary statistics leave out T <= n)
+
+| pair | boundary median ctrl -> RTC | change (paired medians) | change (means) | Wilcoxon p | paired episodes (boundary) | boundary/interior ctrl -> RTC | SR diff [95% CI] | boundary mean abs(a) ratio | completion time change | criteria met | PARTIAL screen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| n=25, W=1 vs n=25, control | 0.0364 -> 0.0209 | -42.5% | -42.0% | 3.5e-15 | 114 (114) | 5.56 -> 3.48 | -0.195 [-0.265, -0.120] | 0.90 | +1.6% | no: SR drop <= 0.07 | no |
+
+Candidate: none
+
+== Step 3: python wt-wsp/outputs/wsp/rtc_acc.py <control> <RTC> (run from wt-rtc)
+2026-12-05_070444: accuracy 0.994 [0.979, 1.000] (153 / 154 single presses)
+2026-12-05_081201: accuracy 0.984 [0.961, 1.000] (127 / 129 single presses)
+accuracy difference RTC - control: -0.009 [-0.034, +0.013]
+
+== Parent n=10 arms, reused (eval_runs/rtc-on-final-method/2026-12-05_072631 control, 2026-12-05_073216 W=1): accuracy as in results/rtc-on-final-method.log
+2026-12-05_072631: accuracy 1.000 [1.000, 1.000] (118 / 118 single presses)
+2026-12-05_073216: accuracy 0.992 [0.976, 1.000] (132 / 133 single presses)
+2026-12-05_070444: accuracy 0.994 [0.979, 1.000] (153 / 154 single presses)
+accuracy difference RTC - control: -0.008 [-0.024, +0.000]
+
+== wt-wsp/outputs/wsp/evals_rtc_e.sh
+#!/bin/bash
+# plans/rtc-on-final-method-n25.md Step 1 (not in git): one eval of the merged t3_d from wt-rtc, n=25 with RTC W=1, ahead of
+# plan D's remaining launches: other queues are held (logs2/max_jobs = 0) until this eval is launched; running evals go on.
+# Same gate as the other queues: for 2 min in a row free GPU >= 10250 MiB and available RAM >= 17 GB, and fewer of our evals
+# running (counted by process) than min(max_jobs before the hold, 2). oom_score_adj 500; exit 137 is retried (3 tries).
+W=/home/shu4/Workspace/MetaFine/wt-wsp; L=$W/outputs/wsp/logs2; D=$W/outputs/cfpo/models/t3_d
+TOK=/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224
+cd /home/shu4/Workspace/MetaFine/wt-rtc
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+log() { echo "$(date +%T) [E] $*" >> $L/driver.log; }
+mem_avail() { awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
+free_gpu() { nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | awk -F', ' '{print $1-$2}'; }
+ours() { pgrep -fc -- 'runs-dir eval_runs/(weight-space|official-replan-50|rtc-on-final-method)'; }
+RESTORE=$(cat $L/max_jobs); [[ "$RESTORE" =~ ^[1-9][0-9]*$ ]] || RESTORE=1
+cap() { local f; f=$(cat $L/max_jobs 2>/dev/null); [[ "$f" =~ ^[0-9]+$ ]] || f=1; [ "$f" = 0 ] && f=$RESTORE; echo $(( f < 2 ? f : 2 )); }
+release() { [ "$(cat $L/max_jobs)" = 0 ] && echo $RESTORE > $L/max_jobs; log "hold released: max_jobs $(cat $L/max_jobs)"; }
+
+echo 0 > $L/max_jobs; log "hold (max_jobs 0, restore $RESTORE) so this eval launches before plan D's remaining ones"
+python dagger/lora.py $D >> $L/driver.log 2>&1 || { release; log "dagger/lora.py $D failed: plan E not run"; exit 1; }
+run() {
+  ( echo 500 > /proc/self/oom_score_adj
+    env -u LORA_BASE python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json --n-seeds 100 \
+      --policy-path $D --mode understanding --torch-seed 0 --n-action-steps 25 --rtc --rtc-max-guidance 1.0 \
+      --runs-dir eval_runs/rtc-on-final-method --note "D n=25 rtc W=1" --tokenizer-path $TOK > $L/$1.log 2>&1 < /dev/null
+    echo "EXIT $? $(date +%T)" > $L/$1.done ) &
+}
+queue=(E_rtc25); declare -A tries; launched=(); ok=0
+while [ ${#queue[@]} -gt 0 ] || [ ${#launched[@]} -gt 0 ]; do
+  still=()
+  for a in "${launched[@]}"; do
+    if [ ! -f $L/$a.done ]; then still+=("$a")
+    elif grep -q "EXIT 137" $L/$a.done && [ "${tries[$a]}" -lt 3 ]; then
+      d=$(grep -m1 -o "run folder: .*" $L/$a.log | cut -d' ' -f3)
+      [ -n "$d" ] && mkdir -p $W/outputs/wsp/killed2 && mv "$d" $W/outputs/wsp/killed2/
+      log "$a killed (OOM), requeued; partial run ${d:-none} moved to outputs/wsp/killed2"
+      mv $L/$a.log $L/$a.log.killed${tries[$a]}; rm $L/$a.done; queue+=("$a")
+    else log "$a: $(cat $L/$a.done)"; fi
+  done
+  launched=("${still[@]}")
+  if [ ${#queue[@]} -gt 0 ] && [ "$(ours)" -lt "$(cap)" ]; then
+    if [ "$(free_gpu)" -ge 10250 ] && [ "$(mem_avail)" -ge 17408 ]; then ok=$((ok + 1)); else ok=0; fi
+    if [ $ok -ge 8 ]; then
+      a=${queue[0]}; queue=("${queue[@]:1}"); tries[$a]=$(( ${tries[$a]:-0} + 1 ))
+      log "launch $a (try ${tries[$a]}): free_gpu=$(free_gpu) MiB, ram=$(mem_avail) MiB, ours running=$(ours), cap=$(cap)"
+      run "$a"; launched+=("$a"); ok=0
+      sleep 120; release  # past the model-load peak before other queues may launch
+      continue
+    fi
+  else ok=0; fi
+  sleep 15
+done
+log "plan E eval done"
+touch $L/E.all.done
