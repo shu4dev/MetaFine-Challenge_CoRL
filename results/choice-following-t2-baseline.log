@@ -1,0 +1,1562 @@
+# choice-following-t2-baseline: full run output (tqdm progress-bar redraws removed; raw logs: outputs/t2_b0/logs/ on the Mac)
+
+######## Step 1: python3 tools/choice_report.py <the seven report files>  (Mac)
+
+### grasp_part (K=2, confusion) from eval_runs/grasp_part/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| grasp_part (K=2) | 40 | 18 | 0 | 22 | 0.450 | 0.778 [0.548, 0.910] | 0.222 [0.090, 0.452] (4/18) | eval_runs/grasp_part/metafine_report.json |
+|   cap | 20 | 11 | 0 | 9 | 0.550 | 0.636 [0.354, 0.848] | 0.364 [0.152, 0.646] (4/11) |  |
+|   body | 20 | 7 | 0 | 13 | 0.350 | 1.000 [0.646, 1.000] | 0.000 [0.000, 0.354] (0/7) |  |
+
+SR per instruction: cap 0.350, body 0.350; overall 0.350
+
+### grasp_move_mug (K=3, confusion) from eval_runs/grasp_move_mug/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| grasp_move_mug (K=3) | 60 | 58 | 0 | 2 | 0.967 | 0.931 [0.836, 0.973] | 0.069 [0.027, 0.164] (4/58) | eval_runs/grasp_move_mug/metafine_report.json |
+|   left | 20 | 19 | 0 | 1 | 0.950 | 1.000 [0.832, 1.000] | 0.000 [0.000, 0.168] (0/19) |  |
+|   right | 20 | 19 | 0 | 1 | 0.950 | 1.000 [0.832, 1.000] | 0.000 [0.000, 0.168] (0/19) |  |
+|   forward | 20 | 20 | 0 | 0 | 1.000 | 0.800 [0.584, 0.919] | 0.200 [0.081, 0.416] (4/20) |  |
+
+SR per instruction: left 0.950, right 0.950, forward 0.950; overall 0.950
+
+### toggle_switch_table (K=2, confusion) from eval_runs/toggle_switch_table/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| toggle_switch_table (K=2) | 40 | 20 | 14 | 6 | 0.500 | 0.550 [0.342, 0.742] | 0.450 [0.258, 0.658] (9/20) | eval_runs/toggle_switch_table/metafine_report.json |
+|   red | 20 | 9 | 7 | 4 | 0.450 | 0.444 [0.189, 0.733] | 0.556 [0.267, 0.811] (5/9) |  |
+|   blue | 20 | 11 | 7 | 2 | 0.550 | 0.636 [0.354, 0.848] | 0.364 [0.152, 0.646] (4/11) |  |
+
+SR per instruction: red 0.550, blue 0.650; overall 0.600
+
+### put_blocks_into_boxes (K=3, confusion) from eval_runs/put_blocks_into_boxes/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| put_blocks_into_boxes (K=3) | 60 | 42 | 0 | 18 | 0.700 | 0.857 [0.722, 0.933] | 0.143 [0.067, 0.278] (6/42) | eval_runs/put_blocks_into_boxes/metafine_report.json |
+|   red | 20 | 12 | 0 | 8 | 0.600 | 0.833 [0.552, 0.953] | 0.167 [0.047, 0.448] (2/12) |  |
+|   blue | 20 | 16 | 0 | 4 | 0.800 | 1.000 [0.806, 1.000] | 0.000 [0.000, 0.194] (0/16) |  |
+|   green | 20 | 14 | 0 | 6 | 0.700 | 0.714 [0.454, 0.883] | 0.286 [0.117, 0.546] (4/14) |  |
+
+SR per instruction: red 0.350, blue 0.350, green 0.350; overall 0.350
+
+### insert_letter (K=4, confusion) from eval_runs/insert_letter/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| insert_letter (K=4) | 80 | 4 | 0 | 76 | 0.050 | 1.000 [0.510, 1.000] | 0.000 [0.000, 0.490] (0/4) | eval_runs/insert_letter/metafine_report.json |
+|   C | 20 | 1 | 0 | 19 | 0.050 | 1.000 [0.207, 1.000] | 0.000 [0.000, 0.793] (0/1) |  |
+|   o | 20 | 1 | 0 | 19 | 0.050 | 1.000 [0.207, 1.000] | 0.000 [0.000, 0.793] (0/1) |  |
+|   R | 20 | 2 | 0 | 18 | 0.100 | 1.000 [0.342, 1.000] | 0.000 [0.000, 0.658] (0/2) |  |
+|   L | 20 | 0 | 0 | 20 | 0.000 | nan [nan, nan] | nan [nan, nan] (0/0) |  |
+
+SR per instruction: C 0.050, o 0.050, R 0.100, L 0.000; overall 0.050
+
+### toggle_switch_table (K=2, confusion) from eval_runs/pi0_toggle_switch_table_s1001/2026-11-03_165217/official/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| toggle_switch_table (K=2) | 200 | 116 | 63 | 21 | 0.580 | 0.457 [0.369, 0.547] | 0.543 [0.453, 0.631] (63/116) | eval_runs/pi0_toggle_switch_table_s1001/2026-11-03_165217/official/metafine_report.json |
+|   red | 100 | 58 | 32 | 10 | 0.580 | 0.552 [0.425, 0.673] | 0.448 [0.327, 0.575] (26/58) |  |
+|   blue | 100 | 58 | 31 | 11 | 0.580 | 0.362 [0.251, 0.491] | 0.638 [0.509, 0.749] (37/58) |  |
+
+SR per instruction: red 0.600, blue 0.470; overall 0.535
+
+### toggle_switch_table (K=2, confusion) from eval_runs/pi0_toggle_switch_table_s1002/2026-11-03_085912/official/metafine_report.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| toggle_switch_table (K=2) | 200 | 109 | 63 | 28 | 0.545 | 0.541 [0.448, 0.632] | 0.459 [0.368, 0.552] (50/109) | eval_runs/pi0_toggle_switch_table_s1002/2026-11-03_085912/official/metafine_report.json |
+|   red | 100 | 46 | 38 | 16 | 0.460 | 0.522 [0.381, 0.659] | 0.478 [0.341, 0.619] (22/46) |  |
+|   blue | 100 | 63 | 25 | 12 | 0.630 | 0.556 [0.433, 0.672] | 0.444 [0.328, 0.567] (28/63) |  |
+
+SR per instruction: red 0.560, blue 0.530; overall 0.545
+
+######## Box setup (Brev metafine-t2, RTX 6000 Ada 48 GB): setup.log
++ cd /home/shadeform
++ sudo DEBIAN_FRONTEND=noninteractive apt-get update -q
+Hit:1 https://apt.grafana.com stable InRelease
+Hit:2 https://download.docker.com/linux/ubuntu jammy InRelease
+Hit:3 https://nvidia.github.io/libnvidia-container/stable/deb/amd64  InRelease
+Hit:4 https://repos.influxdata.com/debian stable InRelease
+Hit:5 http://archive.ubuntu.com/ubuntu jammy InRelease
+Hit:6 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64  InRelease
+Hit:7 http://archive.ubuntu.com/ubuntu jammy-updates InRelease
+Hit:8 https://pkgs.netbird.io/debian stable InRelease
+Hit:9 http://archive.ubuntu.com/ubuntu jammy-backports InRelease
+Hit:10 http://security.ubuntu.com/ubuntu jammy-security InRelease
+Hit:11 https://packagecloud.io/ookla/speedtest-cli/ubuntu jammy InRelease
+Reading package lists...
++ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q libvulkan1
+Reading package lists...
+Building dependency tree...
+Reading state information...
+libvulkan1 is already the newest version (1.3.204.1-2).
+0 upgraded, 0 newly installed, 0 to remove and 91 not upgraded.
++ '[' -d /home/shadeform/miniforge3 ']'
++ source /home/shadeform/miniforge3/etc/profile.d/conda.sh
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
+++ '[' -z '' ']'
+++ export CONDA_SHLVL=0
+++ CONDA_SHLVL=0
+++ '[' -n '' ']'
+++++ dirname /home/shadeform/miniforge3/bin/conda
++++ dirname /home/shadeform/miniforge3/bin
+++ PATH=/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export PATH
+++ '[' -z '' ']'
+++ PS1=
++ '[' -d /home/shadeform/MetaFine-Challenge_CoRL ']'
++ cd /home/shadeform/MetaFine-Challenge_CoRL
++ git fetch -q origin
++ git switch issue-48-choice-following
+Already on 'issue-48-choice-following'
+Your branch is up to date with 'origin/issue-48-choice-following'.
++ mkdir -p /home/shadeform/.cache/huggingface/hub /home/shadeform/models
++ tar xzf /home/shadeform/hfcache_paligemma.tgz -C /home/shadeform/.cache/huggingface/hub
++ tar xzf /home/shadeform/models_paligemma.tgz -C /home/shadeform/models
++ conda activate base
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate base
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate base
+++ '[' -n '' ']'
+++ /home/shadeform/miniforge3/bin/conda shell.posix activate base
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(base) '\''
+export PATH='\''/home/shadeform/miniforge3/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\''
+. "/home/shadeform/miniforge3/etc/conda/activate.d/libxml2-split_activate.sh"'
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(base) '\''
+export PATH='\''/home/shadeform/miniforge3/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\''
+. "/home/shadeform/miniforge3/etc/conda/activate.d/libxml2-split_activate.sh"'
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(base) '
+++ export PATH=/home/shadeform/miniforge3/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ PATH=/home/shadeform/miniforge3/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export CONDA_PREFIX=/home/shadeform/miniforge3
+++ CONDA_PREFIX=/home/shadeform/miniforge3
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=base
+++ CONDA_DEFAULT_ENV=base
+++ export 'CONDA_PROMPT_MODIFIER=(base) '
+++ CONDA_PROMPT_MODIFIER='(base) '
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
+++ . /home/shadeform/miniforge3/etc/conda/activate.d/libxml2-split_activate.sh
++++ test -n ''
++++ xml_catalog_files_libxml2=
++++ XML_CATALOG_FILES=
++++ conda_catalog_files=
++++ ifs_libxml2=' 	
+'
++++ IFS=' '
++++ rem=/home/shadeform/miniforge3
++++ for pre in ${rem}
++++ test '' = /home/shadeform/miniforge3
++++ conda_catalog_files=/home/shadeform/miniforge3
++++ rem=
++++ IFS=' 	
+'
++++ conda_catalog_files='file:///home/shadeform/miniforge3/etc/xml/catalog file:///etc/xml/catalog'
++++ export 'XML_CATALOG_FILES=file:///home/shadeform/miniforge3/etc/xml/catalog file:///etc/xml/catalog'
++++ XML_CATALOG_FILES='file:///home/shadeform/miniforge3/etc/xml/catalog file:///etc/xml/catalog'
++++ unset conda_catalog_files ifs_libxml2 rem
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ python -m pip install -q huggingface_hub
++ DL=16550
++ bash tools/setup_env.sh
++ conda activate cs593
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate cs593
++ '[' -n '' ']'
++ local ask_conda
+++ PS1='(base) '
+++ __conda_exe shell.posix activate cs593
+++ '[' -n '' ']'
+++ /home/shadeform/miniforge3/bin/conda shell.posix activate cs593
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_PREFIX_1='\''/home/shadeform/miniforge3'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_PREFIX_1='\''/home/shadeform/miniforge3'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(cs593) '
+++ export PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ export CONDA_SHLVL=2
+++ CONDA_SHLVL=2
+++ export CONDA_DEFAULT_ENV=cs593
+++ CONDA_DEFAULT_ENV=cs593
+++ export 'CONDA_PROMPT_MODIFIER=(cs593) '
+++ CONDA_PROMPT_MODIFIER='(cs593) '
+++ export PYTHONNOUSERSITE=1
+++ PYTHONNOUSERSITE=1
+++ export CONDA_PREFIX_1=/home/shadeform/miniforge3
+++ CONDA_PREFIX_1=/home/shadeform/miniforge3
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ python -m pip install -q --no-deps peft==0.21.2
++ wait 16550
++ echo SETUP_DONE
+SETUP_DONE
+
+######## tools/setup_env.sh: setup_env.log
+==> Creating conda env 'cs593' (Python 3.10)
+Retrieving notices: ...working... done
+Channels:
+ - conda-forge
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... done
+Solving environment: ...working... done
+## Package Plan ##
+  environment location: /home/shadeform/miniforge3/envs/cs593
+  added / updated specs:
+    - python=3.10
+The following packages will be downloaded:
+    package                    |            build
+    ---------------------------|-----------------
+    ca-certificates-2026.11.20 |       hbd8a1cb_0         121 KB  conda-forge
+    libexpat-2.11.0            |       hd2095e1_0          82 KB  conda-forge
+    liblzma-5.8.5              |       h7cc23a3_0         113 KB  conda-forge
+    libnsl-2.0.1               |       hb9d3cd8_1          33 KB  conda-forge
+    libsqlite-3.54.1           |     h0737f62_101         958 KB  conda-forge
+    libxcrypt-4.4.38           |       h280c20c_0         100 KB  conda-forge
+    libzlib-1.3.2              |       hc0fcb76_4          63 KB  conda-forge
+    packaging-26.4             |     pyhc364b38_0         121 KB  conda-forge
+    pip-26.2.1                 |     pyh8b19718_0         1.1 MB  conda-forge
+    python-3.10.22             |h267e890_0_cpython        24.2 MB  conda-forge
+    setuptools-84.0.0          |     pyh332efcf_0         512 KB  conda-forge
+    wheel-0.48.0               |     pyhd8ed1ab_0          34 KB  conda-forge
+    ------------------------------------------------------------
+                                           Total:        27.4 MB
+The following NEW packages will be INSTALLED:
+  _openmp_mutex      conda-forge/linux-64::_openmp_mutex-4.5-20_gnu 
+  bzip2              conda-forge/linux-64::bzip2-1.0.8-hda65f42_10 
+  ca-certificates    conda-forge/noarch::ca-certificates-2026.11.20-hbd8a1cb_0 
+  ld_impl_linux-64   conda-forge/linux-64::ld_impl_linux-64-2.46.1-default_hbd61a6d_103 
+  libexpat           conda-forge/linux-64::libexpat-2.11.0-hd2095e1_0 
+  libffi             conda-forge/linux-64::libffi-3.7.0-h81df57d_1 
+  libgcc             conda-forge/linux-64::libgcc-16.2.0-ha9f2e26_7 
+  libgomp            conda-forge/linux-64::libgomp-16.2.0-he0feb66_7 
+  liblzma            conda-forge/linux-64::liblzma-5.8.5-h7cc23a3_0 
+  libnsl             conda-forge/linux-64::libnsl-2.0.1-hb9d3cd8_1 
+  libsqlite          conda-forge/linux-64::libsqlite-3.54.1-h0737f62_101 
+  libuuid            conda-forge/linux-64::libuuid-2.42.4-hcfc3c73_1 
+  libxcrypt          conda-forge/linux-64::libxcrypt-4.4.38-h280c20c_0 
+  libzlib            conda-forge/linux-64::libzlib-1.3.2-hc0fcb76_4 
+  ncurses            conda-forge/linux-64::ncurses-6.6-hdb14827_1 
+  openssl            conda-forge/linux-64::openssl-3.6.5-h781a0a9_0 
+  packaging          conda-forge/noarch::packaging-26.4-pyhc364b38_0 
+  pip                conda-forge/noarch::pip-26.2.1-pyh8b19718_0 
+  python             conda-forge/linux-64::python-3.10.22-h267e890_0_cpython 
+  readline           conda-forge/linux-64::readline-8.3-hd6e31c0_1 
+  setuptools         conda-forge/noarch::setuptools-84.0.0-pyh332efcf_0 
+  tk                 conda-forge/linux-64::tk-8.6.13-noxft_h1df4ec4_4 
+  tzdata             conda-forge/noarch::tzdata-2026e-h5d301ff_0 
+  wheel              conda-forge/noarch::wheel-0.48.0-pyhd8ed1ab_0 
+  zstd               conda-forge/linux-64::zstd-1.5.7-hb78ec9c_7 
+Preparing transaction: ...working... done
+Verifying transaction: ...working... done
+Executing transaction: ...working... WARNING conda.conda_pypi.main:notify_conda_pypi_tip(158): 
+  Did you know? You can install many PyPI packages with conda
+  using conda-pypi. Get started:
+    https://bit.ly/4xXYt0B
+done
+==> Installing the locked package set (no resolver)
+==> pip check (one rerun-sdk/numpy note is expected)
+==> Smoke tests
+............                                                             [100%]
+12 passed in 1.39s
+==> README verify snippet (needs Vulkan; tier B and up)
+Ready: GraspPartEnv
+Done. Next (docs/SETUP.md):
+  conda activate cs593
+  conda env config vars set -n cs593 DATA_ROOT=... PI0_BASE=... TOKENIZER_PATH=... CKPT_ROOT=... HF_STORE=cs593-metafine
+  hf auth login, download the demos, python tools/check_demos.py
+  add your row to docs/SETUP.md and pip freeze --exclude-editable > docs/freeze/<github-user>-<gpu>.txt
+
+######## Steps 2, 3, 5a: preflight, demos, 20-step smoke: prep_smoke.log
++ cd /home/shadeform/MetaFine-Challenge_CoRL
++ source /home/shadeform/miniforge3/etc/profile.d/conda.sh
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
+++ '[' -z '' ']'
+++ export CONDA_SHLVL=0
+++ CONDA_SHLVL=0
+++ '[' -n '' ']'
+++++ dirname /home/shadeform/miniforge3/bin/conda
++++ dirname /home/shadeform/miniforge3/bin
+++ PATH=/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export PATH
+++ '[' -z '' ']'
+++ PS1=
++ conda activate cs593
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate cs593
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate cs593
+++ '[' -n '' ']'
+++ /home/shadeform/miniforge3/bin/conda shell.posix activate cs593
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(cs593) '
+++ export PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=cs593
+++ CONDA_DEFAULT_ENV=cs593
+++ export 'CONDA_PROMPT_MODIFIER=(cs593) '
+++ CONDA_PROMPT_MODIFIER='(cs593) '
+++ export PYTHONNOUSERSITE=1
+++ PYTHONNOUSERSITE=1
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ export PYTHONPATH=/home/shadeform/MetaFine-Challenge_CoRL
++ PYTHONPATH=/home/shadeform/MetaFine-Challenge_CoRL
++ trap 'echo PREP_DONE rc=$?' EXIT
++ set -e
++ git pull -q --ff-only
++ echo '== step 2 preflight'
+== step 2 preflight
++ python -c 'import transformers, peft; print('\''transformers'\'', transformers.__version__, transformers.__file__); print('\''peft'\'', peft.__version__)'
+transformers 4.53.3 /home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/transformers/__init__.py
+peft 0.21.2
++ free -g
++ head -2
+               total        used        free      shared  buff/cache   available
+Mem:              70           2          34           0          33          67
++ python -
+render shapes: {'base_camera': (512, 512, 3), 'hand_camera': (512, 512, 3)}
++ echo '== step 3 demos'
+== step 3 demos
++ G=demos/CoRL/grasp_move_mug
++ '[' '!' -d demos/CoRL/grasp_move_mug/mixed/lerobot/videos ']'
++ python tools/check_demos.py --tasks grasp_move_mug
+[OK] eval/configs
+[OK] grasp_move_mug
+CHECK_DEMOS: PASS
++ python -c 'import json; i=json.load(open('\''demos/CoRL/grasp_move_mug/mixed/lerobot/meta/info.json'\'')); print('\''mixed episodes'\'', i['\''total_episodes'\''], '\''frames'\'', i['\''total_frames'\'']); assert i['\''total_episodes'\'']==300'
+mixed episodes 300 frames 39395
++ echo '== step 5 smoke (20 steps)'
+== step 5 smoke (20 steps)
+++ python -c 'from huggingface_hub import snapshot_download as d; print(d('\''lerobot/pi0_base'\'', revision='\''26b99b9439acb1e352439e34ee9c67af0d76efa3'\''))'
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 3370.72it/s]
++ PI0_BASE=/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
++ echo PI0_BASE=/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+PI0_BASE=/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+++ sed -n 30,34p cfpo/run.sh
++ eval 'COMMON=(--dataset.video_backend=pyav --batch_size=4 --num_workers=8 --log_freq=100 --policy.push_to_hub=false
+  --policy.device=cuda --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false
+  --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5
+  --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear
+  '\''--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}'\'')'
+++ COMMON=(--dataset.video_backend=pyav --batch_size=4 --num_workers=8 --log_freq=100 --policy.push_to_hub=false --policy.device=cuda --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5 --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear '--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}')
++ HF_HUB_OFFLINE=1
++ lerobot-train --policy.path=/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3 --dataset.repo_id=grasp_move_mug_mixed --dataset.root=demos/CoRL/grasp_move_mug/mixed/lerobot --dataset.video_backend=pyav --batch_size=4 --num_workers=8 --log_freq=100 --policy.push_to_hub=false --policy.device=cuda --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5 --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear '--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}' --output_dir=outputs/t2_smoke --job_name=t2_b0 --steps=20 --seed=1000 --save_freq=5000
+INFO 2026-12-05 04:22:15 ot_train.py:197 {'batch_size': 4,
+ 'checkpoint_path': None,
+ 'dataset': {'episodes': None,
+             'image_transforms': {'enable': False,
+                                  'max_num_transforms': 3,
+                                  'random_order': False,
+                                  'tfs': {'affine': {'kwargs': {'degrees': [-5.0,
+                                                                            5.0],
+                                                                'translate': [0.05,
+                                                                              0.05]},
+                                                     'type': 'RandomAffine',
+                                                     'weight': 1.0},
+                                          'brightness': {'kwargs': {'brightness': [0.8,
+                                                                                   1.2]},
+                                                         'type': 'ColorJitter',
+                                                         'weight': 1.0},
+                                          'contrast': {'kwargs': {'contrast': [0.8,
+                                                                               1.2]},
+                                                       'type': 'ColorJitter',
+                                                       'weight': 1.0},
+                                          'hue': {'kwargs': {'hue': [-0.05,
+                                                                     0.05]},
+                                                  'type': 'ColorJitter',
+                                                  'weight': 1.0},
+                                          'saturation': {'kwargs': {'saturation': [0.5,
+                                                                                   1.5]},
+                                                         'type': 'ColorJitter',
+                                                         'weight': 1.0},
+                                          'sharpness': {'kwargs': {'sharpness': [0.5,
+                                                                                 1.5]},
+                                                        'type': 'SharpnessJitter',
+                                                        'weight': 1.0}}},
+             'repo_id': 'grasp_move_mug_mixed',
+             'revision': None,
+             'root': 'demos/CoRL/grasp_move_mug/mixed/lerobot',
+             'streaming': False,
+             'use_imagenet_stats': True,
+             'video_backend': 'pyav'},
+ 'env': None,
+ 'eval': {'batch_size': 50, 'n_episodes': 50, 'use_async_envs': False},
+ 'eval_freq': 20000,
+ 'job_name': 't2_b0',
+ 'log_freq': 100,
+ 'num_workers': 8,
+ 'optimizer': {'betas': [0.9, 0.95],
+               'eps': 1e-08,
+               'grad_clip_norm': 1.0,
+               'lr': 0.0001,
+               'type': 'adamw',
+               'weight_decay': 0.01},
+ 'output_dir': 'outputs/t2_smoke',
+ 'peft': {'full_training_modules': None,
+          'init_type': None,
+          'method_type': 'LORA',
+          'r': 16,
+          'target_modules': 'all-linear'},
+ 'policy': {'action_expert_variant': 'gemma_300m',
+            'chunk_size': 50,
+            'compile_mode': 'max-autotune',
+            'compile_model': False,
+            'device': 'cuda',
+            'dtype': 'bfloat16',
+            'empty_cameras': 0,
+            'freeze_vision_encoder': False,
+            'gradient_checkpointing': True,
+            'image_resolution': [224, 224],
+            'input_features': {'observation.images.base_0_rgb': {'shape': [3,
+                                                                           224,
+                                                                           224],
+                                                                 'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.images.left_wrist_0_rgb': {'shape': [3,
+                                                                                 224,
+                                                                                 224],
+                                                                       'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.images.right_wrist_0_rgb': {'shape': [3,
+                                                                                  224,
+                                                                                  224],
+                                                                        'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.state': {'shape': [32],
+                                                     'type': <FeatureType.STATE: 'STATE'>}},
+            'license': None,
+            'max_action_dim': 32,
+            'max_period': 4.0,
+            'max_state_dim': 32,
+            'min_period': 0.004,
+            'n_action_steps': 50,
+            'n_obs_steps': 1,
+            'normalization_mapping': {'ACTION': <NormalizationMode.MEAN_STD: 'MEAN_STD'>,
+                                      'STATE': <NormalizationMode.MEAN_STD: 'MEAN_STD'>,
+                                      'VISUAL': <NormalizationMode.IDENTITY: 'IDENTITY'>},
+            'num_inference_steps': 10,
+            'optimizer_betas': [0.9, 0.95],
+            'optimizer_eps': 1e-08,
+            'optimizer_grad_clip_norm': 1.0,
+            'optimizer_lr': 0.0001,
+            'optimizer_weight_decay': 0.01,
+            'output_features': {'action': {'shape': [32],
+                                           'type': <FeatureType.ACTION: 'ACTION'>}},
+            'paligemma_variant': 'gemma_2b',
+            'pretrained_path': '/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3',
+            'private': None,
+            'push_to_hub': False,
+            'repo_id': None,
+            'rtc_config': None,
+            'scheduler_decay_lr': 1e-05,
+            'scheduler_decay_steps': 30000,
+            'scheduler_warmup_steps': 1000,
+            'tags': None,
+            'time_sampling_beta_alpha': 1.5,
+            'time_sampling_beta_beta': 1.0,
+            'time_sampling_offset': 0.001,
+            'time_sampling_scale': 0.999,
+            'tokenizer_max_length': 48,
+            'train_expert_only': False,
+            'type': 'pi0',
+            'use_amp': False,
+            'use_peft': False},
+ 'rabc_epsilon': 1e-06,
+ 'rabc_head_mode': 'sparse',
+ 'rabc_kappa': 0.01,
+ 'rabc_progress_path': None,
+ 'rename_map': {'observation.images.base_camera': 'observation.images.base_0_rgb',
+                'observation.images.hand_camera': 'observation.images.left_wrist_0_rgb'},
+ 'resume': False,
+ 'save_checkpoint': True,
+ 'save_freq': 5000,
+ 'scheduler': {'decay_lr': 1e-05,
+               'num_decay_steps': 30000,
+               'num_warmup_steps': 1000,
+               'peak_lr': 0.0001,
+               'type': 'cosine_decay_with_warmup'},
+ 'seed': 1000,
+ 'steps': 20,
+ 'tolerance_s': 0.0001,
+ 'use_policy_training_preset': True,
+ 'use_rabc': False,
+ 'wandb': {'disable_artifact': False,
+           'enable': False,
+           'entity': None,
+           'mode': None,
+           'notes': None,
+           'project': 'lerobot',
+           'run_id': None}}
+INFO 2026-12-05 04:22:15 ot_train.py:205 Logs will be saved locally.
+INFO 2026-12-05 04:22:15 ot_train.py:217 Creating dataset
+INFO 2026-12-05 04:22:15 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 04:22:15 ot_train.py:235 Creating policy
+INFO 2026-12-05 04:23:14 ling_pi0.py:595 Enabled gradient checkpointing for PI0Pytorch model
+WARNING 2026-12-05 04:23:16 ing_pi0.py:1121 Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING 2026-12-05 04:23:16 ing_pi0.py:1121 Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+INFO 2026-12-05 04:23:18 ot_train.py:243 Using PEFT! Wrapping model.
+INFO 2026-12-05 04:23:19 etrained.py:316 Wrapped pi0 with PEFT (LoraConfig)
+INFO 2026-12-05 04:23:20 ot_train.py:290 Creating optimizer and scheduler
+INFO 2026-12-05 04:23:20 hedulers.py:105 Auto-scaling LR scheduler: num_training_steps (20) < num_decay_steps (30000). Scaling warmup: 1000 → 0, decay: 30000 → 20 (scale factor: 0.001)
+INFO 2026-12-05 04:23:20 ot_train.py:325 Output dir: outputs/t2_smoke
+INFO 2026-12-05 04:23:20 ot_train.py:332 cfg.steps=20 (20)
+INFO 2026-12-05 04:23:20 ot_train.py:333 dataset.num_frames=39395 (39K)
+INFO 2026-12-05 04:23:20 ot_train.py:334 dataset.num_episodes=300
+INFO 2026-12-05 04:23:20 ot_train.py:337 Effective batch size: 4 x 1 = 4
+INFO 2026-12-05 04:23:20 ot_train.py:338 num_learnable_params=43699200 (44M)
+INFO 2026-12-05 04:23:20 ot_train.py:339 num_total_params=3545071376 (4B)
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+✓ Loaded state dict from model.safetensors
+Remapped 777 state dict keys
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+INFO 2026-12-05 04:23:20 ot_train.py:403 Start offline training on a fixed dataset, with effective batch size: 4
+Training: 100%|██████████| 20/20 [00:34<00:00,  1.52s/step]
+INFO 2026-12-05 04:23:55 ot_train.py:455 Checkpoint policy after step 20
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:296: UserWarning: Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.
+  warnings.warn("Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.")
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:344: UserWarning: Could not identify embedding layer(s) because the model is not a 🤗 transformers model.
+  warnings.warn("Could not identify embedding layer(s) because the model is not a 🤗 transformers model.")
+Training: 100%|██████████| 20/20 [00:35<00:00,  1.77s/step]
+INFO 2026-12-05 04:23:56 ot_train.py:529 End of training
++ ls outputs/t2_smoke/checkpoints/000020/pretrained_model outputs/t2_smoke/checkpoints/last/pretrained_model
+outputs/t2_smoke/checkpoints/000020/pretrained_model:
+README.md
+adapter_config.json
+adapter_model.safetensors
+config.json
+policy_postprocessor.json
+policy_postprocessor_step_0_unnormalizer_processor.safetensors
+policy_preprocessor.json
+policy_preprocessor_step_5_normalizer_processor.safetensors
+train_config.json
+outputs/t2_smoke/checkpoints/last/pretrained_model:
+README.md
+adapter_config.json
+adapter_model.safetensors
+config.json
+policy_postprocessor.json
+policy_postprocessor_step_0_unnormalizer_processor.safetensors
+policy_preprocessor.json
+policy_preprocessor_step_5_normalizer_processor.safetensors
+train_config.json
++ echo PREP_DONE rc=0
+PREP_DONE rc=0
+
+######## Steps 5 and 6: training + merges driver: train.log
++ cd /home/shadeform/MetaFine-Challenge_CoRL
++ source /home/shadeform/miniforge3/etc/profile.d/conda.sh
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
+++ '[' -z '' ']'
+++ export CONDA_SHLVL=0
+++ CONDA_SHLVL=0
+++ '[' -n '' ']'
+++++ dirname /home/shadeform/miniforge3/bin/conda
++++ dirname /home/shadeform/miniforge3/bin
+++ PATH=/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export PATH
+++ '[' -z '' ']'
+++ PS1=
++ conda activate cs593
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate cs593
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate cs593
+++ '[' -n '' ']'
+++ /home/shadeform/miniforge3/bin/conda shell.posix activate cs593
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(cs593) '
+++ export PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=cs593
+++ CONDA_DEFAULT_ENV=cs593
+++ export 'CONDA_PROMPT_MODIFIER=(cs593) '
+++ CONDA_PROMPT_MODIFIER='(cs593) '
+++ export PYTHONNOUSERSITE=1
+++ PYTHONNOUSERSITE=1
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ export PYTHONPATH=/home/shadeform/MetaFine-Challenge_CoRL
++ PYTHONPATH=/home/shadeform/MetaFine-Challenge_CoRL
++ trap 'echo "TRAIN_DONE rc=$? $(date)" | tee ~/train.done' EXIT
++ set -e
++ mkdir -p logs
++ python -m eval.select_eval_seeds --config eval/configs/grasp_move_mug.yaml --n-seeds 100 --rng-seed 593 --out eval/seeds/grasp_move_mug_100.json
+++ python -c 'from huggingface_hub import snapshot_download as d; print(d('\''lerobot/pi0_base'\'', revision='\''26b99b9439acb1e352439e34ee9c67af0d76efa3'\''))'
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 3498.17it/s]
++ PI0_BASE=/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+++ sed -n 30,34p cfpo/run.sh
++ eval 'COMMON=(--dataset.video_backend=pyav --batch_size=4 --num_workers=8 --log_freq=100 --policy.push_to_hub=false
+  --policy.device=cuda --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false
+  --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5
+  --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear
+  '\''--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}'\'')'
+++ COMMON=(--dataset.video_backend=pyav --batch_size=4 --num_workers=8 --log_freq=100 --policy.push_to_hub=false --policy.device=cuda --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5 --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear '--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}')
++ date
+Sat Dec  5 04:24:12 UTC 2026
++ HF_HUB_OFFLINE=1
++ lerobot-train --policy.path=/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3 --dataset.repo_id=grasp_move_mug_mixed --dataset.root=demos/CoRL/grasp_move_mug/mixed/lerobot --dataset.video_backend=pyav --batch_size=4 --num_workers=8 --log_freq=100 --policy.push_to_hub=false --policy.device=cuda --policy.gradient_checkpointing=true --policy.dtype=bfloat16 --policy.train_expert_only=false --policy.optimizer_lr=1e-4 --policy.scheduler_decay_lr=1e-5 --peft.method_type=LORA --peft.r=16 --peft.target_modules=all-linear '--rename_map={"observation.images.base_camera":"observation.images.base_0_rgb","observation.images.hand_camera":"observation.images.left_wrist_0_rgb"}' --output_dir=outputs/t2_b0 --job_name=t2_b0 --steps=20000 --seed=1000 --save_freq=5000
++ echo 'SEEDS_DONE rc=0'
++ date
+Sat Dec  5 13:27:58 UTC 2026
++ for s in 010000 020000
++ CUDA_VISIBLE_DEVICES=
++ python tools/merge_lora.py outputs/t2_b0/checkpoints/010000/pretrained_model outputs/t2_b0/checkpoints/010000/merged_model
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+✓ Loaded state dict from model.safetensors
+Remapped 777 state dict keys
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote outputs/t2_b0/checkpoints/010000/merged_model
++ for s in 010000 020000
++ CUDA_VISIBLE_DEVICES=
++ python tools/merge_lora.py outputs/t2_b0/checkpoints/020000/pretrained_model outputs/t2_b0/checkpoints/020000/merged_model
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+✓ Loaded state dict from model.safetensors
+Remapped 777 state dict keys
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote outputs/t2_b0/checkpoints/020000/merged_model
++ date
+Sat Dec  5 13:30:38 UTC 2026
++ wait
++ tail -3 logs/seeds.log
+wrote 100 seeds → /home/shadeform/MetaFine-Challenge_CoRL/eval/seeds/grasp_move_mug_100.json
+seeds: [967942, 330732, 384821, 361244, 688902, 823202, 88520, 704485, 511743, 841954, 793890, 733348, 404743, 753298, 696144, 437655, 651861, 992012, 5319, 185955, 162679, 394305, 961549, 944297, 287851, 37857, 223499, 869706, 220771, 86967, 441383, 603356, 797935, 688803, 104487, 880787, 72191, 954885, 13169, 942730, 974817, 279247, 528429, 778809, 181694, 367244, 450297, 45770, 52254, 43182, 774463, 691856, 958805, 79757, 770583, 843563, 512546, 73141, 23536, 429991, 225128, 42348, 245077, 491724, 859380, 37879, 405904, 374381, 853641, 496526, 347357, 170015, 47014, 905505, 318893, 63057, 724451, 981581, 185880, 27415, 158224, 798358, 933128, 377550, 781495, 451360, 712733, 912940, 747126, 424494, 504738, 623688, 805716, 790078, 356806, 841885, 184647, 899147, 447752, 209310]
+SEEDS_DONE rc=0
++ tee /home/shadeform/train.done
+++ date
++ echo 'TRAIN_DONE rc=0 Sat Dec  5 13:30:38 UTC 2026'
+TRAIN_DONE rc=0 Sat Dec  5 13:30:38 UTC 2026
+
+######## Step 5: lerobot-train 20k: logs/t2_b0_train.log
+INFO 2026-12-05 04:24:19 ot_train.py:197 {'batch_size': 4,
+ 'checkpoint_path': None,
+ 'dataset': {'episodes': None,
+             'image_transforms': {'enable': False,
+                                  'max_num_transforms': 3,
+                                  'random_order': False,
+                                  'tfs': {'affine': {'kwargs': {'degrees': [-5.0,
+                                                                            5.0],
+                                                                'translate': [0.05,
+                                                                              0.05]},
+                                                     'type': 'RandomAffine',
+                                                     'weight': 1.0},
+                                          'brightness': {'kwargs': {'brightness': [0.8,
+                                                                                   1.2]},
+                                                         'type': 'ColorJitter',
+                                                         'weight': 1.0},
+                                          'contrast': {'kwargs': {'contrast': [0.8,
+                                                                               1.2]},
+                                                       'type': 'ColorJitter',
+                                                       'weight': 1.0},
+                                          'hue': {'kwargs': {'hue': [-0.05,
+                                                                     0.05]},
+                                                  'type': 'ColorJitter',
+                                                  'weight': 1.0},
+                                          'saturation': {'kwargs': {'saturation': [0.5,
+                                                                                   1.5]},
+                                                         'type': 'ColorJitter',
+                                                         'weight': 1.0},
+                                          'sharpness': {'kwargs': {'sharpness': [0.5,
+                                                                                 1.5]},
+                                                        'type': 'SharpnessJitter',
+                                                        'weight': 1.0}}},
+             'repo_id': 'grasp_move_mug_mixed',
+             'revision': None,
+             'root': 'demos/CoRL/grasp_move_mug/mixed/lerobot',
+             'streaming': False,
+             'use_imagenet_stats': True,
+             'video_backend': 'pyav'},
+ 'env': None,
+ 'eval': {'batch_size': 50, 'n_episodes': 50, 'use_async_envs': False},
+ 'eval_freq': 20000,
+ 'job_name': 't2_b0',
+ 'log_freq': 100,
+ 'num_workers': 8,
+ 'optimizer': {'betas': [0.9, 0.95],
+               'eps': 1e-08,
+               'grad_clip_norm': 1.0,
+               'lr': 0.0001,
+               'type': 'adamw',
+               'weight_decay': 0.01},
+ 'output_dir': 'outputs/t2_b0',
+ 'peft': {'full_training_modules': None,
+          'init_type': None,
+          'method_type': 'LORA',
+          'r': 16,
+          'target_modules': 'all-linear'},
+ 'policy': {'action_expert_variant': 'gemma_300m',
+            'chunk_size': 50,
+            'compile_mode': 'max-autotune',
+            'compile_model': False,
+            'device': 'cuda',
+            'dtype': 'bfloat16',
+            'empty_cameras': 0,
+            'freeze_vision_encoder': False,
+            'gradient_checkpointing': True,
+            'image_resolution': [224, 224],
+            'input_features': {'observation.images.base_0_rgb': {'shape': [3,
+                                                                           224,
+                                                                           224],
+                                                                 'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.images.left_wrist_0_rgb': {'shape': [3,
+                                                                                 224,
+                                                                                 224],
+                                                                       'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.images.right_wrist_0_rgb': {'shape': [3,
+                                                                                  224,
+                                                                                  224],
+                                                                        'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.state': {'shape': [32],
+                                                     'type': <FeatureType.STATE: 'STATE'>}},
+            'license': None,
+            'max_action_dim': 32,
+            'max_period': 4.0,
+            'max_state_dim': 32,
+            'min_period': 0.004,
+            'n_action_steps': 50,
+            'n_obs_steps': 1,
+            'normalization_mapping': {'ACTION': <NormalizationMode.MEAN_STD: 'MEAN_STD'>,
+                                      'STATE': <NormalizationMode.MEAN_STD: 'MEAN_STD'>,
+                                      'VISUAL': <NormalizationMode.IDENTITY: 'IDENTITY'>},
+            'num_inference_steps': 10,
+            'optimizer_betas': [0.9, 0.95],
+            'optimizer_eps': 1e-08,
+            'optimizer_grad_clip_norm': 1.0,
+            'optimizer_lr': 0.0001,
+            'optimizer_weight_decay': 0.01,
+            'output_features': {'action': {'shape': [32],
+                                           'type': <FeatureType.ACTION: 'ACTION'>}},
+            'paligemma_variant': 'gemma_2b',
+            'pretrained_path': '/home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3',
+            'private': None,
+            'push_to_hub': False,
+            'repo_id': None,
+            'rtc_config': None,
+            'scheduler_decay_lr': 1e-05,
+            'scheduler_decay_steps': 30000,
+            'scheduler_warmup_steps': 1000,
+            'tags': None,
+            'time_sampling_beta_alpha': 1.5,
+            'time_sampling_beta_beta': 1.0,
+            'time_sampling_offset': 0.001,
+            'time_sampling_scale': 0.999,
+            'tokenizer_max_length': 48,
+            'train_expert_only': False,
+            'type': 'pi0',
+            'use_amp': False,
+            'use_peft': False},
+ 'rabc_epsilon': 1e-06,
+ 'rabc_head_mode': 'sparse',
+ 'rabc_kappa': 0.01,
+ 'rabc_progress_path': None,
+ 'rename_map': {'observation.images.base_camera': 'observation.images.base_0_rgb',
+                'observation.images.hand_camera': 'observation.images.left_wrist_0_rgb'},
+ 'resume': False,
+ 'save_checkpoint': True,
+ 'save_freq': 5000,
+ 'scheduler': {'decay_lr': 1e-05,
+               'num_decay_steps': 30000,
+               'num_warmup_steps': 1000,
+               'peak_lr': 0.0001,
+               'type': 'cosine_decay_with_warmup'},
+ 'seed': 1000,
+ 'steps': 20000,
+ 'tolerance_s': 0.0001,
+ 'use_policy_training_preset': True,
+ 'use_rabc': False,
+ 'wandb': {'disable_artifact': False,
+           'enable': False,
+           'entity': None,
+           'mode': None,
+           'notes': None,
+           'project': 'lerobot',
+           'run_id': None}}
+INFO 2026-12-05 04:24:19 ot_train.py:205 Logs will be saved locally.
+INFO 2026-12-05 04:24:19 ot_train.py:217 Creating dataset
+INFO 2026-12-05 04:24:19 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 04:24:20 ot_train.py:235 Creating policy
+INFO 2026-12-05 04:25:26 ling_pi0.py:595 Enabled gradient checkpointing for PI0Pytorch model
+WARNING 2026-12-05 04:25:28 ing_pi0.py:1121 Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING 2026-12-05 04:25:28 ing_pi0.py:1121 Vision embedding key might need handling: paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+INFO 2026-12-05 04:25:32 ot_train.py:243 Using PEFT! Wrapping model.
+INFO 2026-12-05 04:25:34 etrained.py:316 Wrapped pi0 with PEFT (LoraConfig)
+INFO 2026-12-05 04:25:35 ot_train.py:290 Creating optimizer and scheduler
+INFO 2026-12-05 04:25:35 hedulers.py:105 Auto-scaling LR scheduler: num_training_steps (20000) < num_decay_steps (30000). Scaling warmup: 1000 → 666, decay: 30000 → 20000 (scale factor: 0.667)
+INFO 2026-12-05 04:25:35 ot_train.py:325 Output dir: outputs/t2_b0
+INFO 2026-12-05 04:25:35 ot_train.py:332 cfg.steps=20000 (20K)
+INFO 2026-12-05 04:25:35 ot_train.py:333 dataset.num_frames=39395 (39K)
+INFO 2026-12-05 04:25:35 ot_train.py:334 dataset.num_episodes=300
+INFO 2026-12-05 04:25:35 ot_train.py:337 Effective batch size: 4 x 1 = 4
+INFO 2026-12-05 04:25:35 ot_train.py:338 num_learnable_params=43699200 (44M)
+INFO 2026-12-05 04:25:35 ot_train.py:339 num_total_params=3545071376 (4B)
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shadeform/.cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+✓ Loaded state dict from model.safetensors
+Remapped 777 state dict keys
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+INFO 2026-12-05 04:25:35 ot_train.py:403 Start offline training on a fixed dataset, with effective batch size: 4
+INFO 2026-12-05 04:28:19 ot_train.py:435 step:100 smpl:400 ep:3 epch:0.01 loss:1.001 grdn:0.839 lr:7.7e-06 updt_s:1.606 data_s:0.031
+INFO 2026-12-05 04:31:06 ot_train.py:435 step:200 smpl:800 ep:6 epch:0.02 loss:0.576 grdn:0.770 lr:2.3e-05 updt_s:1.652 data_s:0.003
+INFO 2026-12-05 04:33:43 ot_train.py:435 step:300 smpl:1K ep:9 epch:0.03 loss:0.433 grdn:0.838 lr:3.8e-05 updt_s:1.566 data_s:0.003
+INFO 2026-12-05 04:36:22 ot_train.py:435 step:400 smpl:2K ep:12 epch:0.04 loss:0.311 grdn:0.863 lr:5.3e-05 updt_s:1.577 data_s:0.003
+INFO 2026-12-05 04:38:59 ot_train.py:435 step:500 smpl:2K ep:15 epch:0.05 loss:0.280 grdn:1.029 lr:6.8e-05 updt_s:1.554 data_s:0.003
+INFO 2026-12-05 04:41:39 ot_train.py:435 step:600 smpl:2K ep:18 epch:0.06 loss:0.225 grdn:0.963 lr:8.3e-05 updt_s:1.592 data_s:0.003
+INFO 2026-12-05 04:44:18 ot_train.py:435 step:700 smpl:3K ep:21 epch:0.07 loss:0.207 grdn:0.872 lr:9.7e-05 updt_s:1.580 data_s:0.003
+INFO 2026-12-05 04:46:58 ot_train.py:435 step:800 smpl:3K ep:24 epch:0.08 loss:0.196 grdn:0.815 lr:1.0e-04 updt_s:1.591 data_s:0.003
+INFO 2026-12-05 04:49:37 ot_train.py:435 step:900 smpl:4K ep:27 epch:0.09 loss:0.180 grdn:0.724 lr:1.0e-04 updt_s:1.574 data_s:0.003
+INFO 2026-12-05 04:52:14 ot_train.py:435 step:1K smpl:4K ep:30 epch:0.10 loss:0.171 grdn:0.655 lr:9.9e-05 updt_s:1.559 data_s:0.003
+INFO 2026-12-05 04:54:55 ot_train.py:435 step:1K smpl:4K ep:34 epch:0.11 loss:0.156 grdn:0.633 lr:9.9e-05 updt_s:1.597 data_s:0.003
+INFO 2026-12-05 04:57:29 ot_train.py:435 step:1K smpl:5K ep:37 epch:0.12 loss:0.155 grdn:0.621 lr:9.9e-05 updt_s:1.536 data_s:0.003
+INFO 2026-12-05 05:00:02 ot_train.py:435 step:1K smpl:5K ep:40 epch:0.13 loss:0.150 grdn:0.559 lr:9.9e-05 updt_s:1.516 data_s:0.003
+INFO 2026-12-05 05:02:38 ot_train.py:435 step:1K smpl:6K ep:43 epch:0.14 loss:0.133 grdn:0.536 lr:9.9e-05 updt_s:1.552 data_s:0.003
+INFO 2026-12-05 05:05:10 ot_train.py:435 step:2K smpl:6K ep:46 epch:0.15 loss:0.134 grdn:0.493 lr:9.9e-05 updt_s:1.514 data_s:0.003
+INFO 2026-12-05 05:07:48 ot_train.py:435 step:2K smpl:6K ep:49 epch:0.16 loss:0.123 grdn:0.490 lr:9.9e-05 updt_s:1.571 data_s:0.003
+INFO 2026-12-05 05:10:30 ot_train.py:435 step:2K smpl:7K ep:52 epch:0.17 loss:0.124 grdn:0.475 lr:9.8e-05 updt_s:1.600 data_s:0.003
+INFO 2026-12-05 05:13:13 ot_train.py:435 step:2K smpl:7K ep:55 epch:0.18 loss:0.127 grdn:0.445 lr:9.8e-05 updt_s:1.620 data_s:0.003
+INFO 2026-12-05 05:15:57 ot_train.py:435 step:2K smpl:8K ep:58 epch:0.19 loss:0.134 grdn:0.500 lr:9.8e-05 updt_s:1.626 data_s:0.003
+INFO 2026-12-05 05:18:30 ot_train.py:435 step:2K smpl:8K ep:61 epch:0.20 loss:0.122 grdn:0.450 lr:9.8e-05 updt_s:1.522 data_s:0.003
+INFO 2026-12-05 05:21:12 ot_train.py:435 step:2K smpl:8K ep:64 epch:0.21 loss:0.107 grdn:0.430 lr:9.8e-05 updt_s:1.617 data_s:0.003
+INFO 2026-12-05 05:23:49 ot_train.py:435 step:2K smpl:9K ep:67 epch:0.22 loss:0.111 grdn:0.442 lr:9.7e-05 updt_s:1.558 data_s:0.003
+INFO 2026-12-05 05:26:23 ot_train.py:435 step:2K smpl:9K ep:70 epch:0.23 loss:0.113 grdn:0.453 lr:9.7e-05 updt_s:1.529 data_s:0.003
+INFO 2026-12-05 05:29:00 ot_train.py:435 step:2K smpl:10K ep:73 epch:0.24 loss:0.110 grdn:0.406 lr:9.7e-05 updt_s:1.555 data_s:0.003
+INFO 2026-12-05 05:31:39 ot_train.py:435 step:2K smpl:10K ep:76 epch:0.25 loss:0.117 grdn:0.473 lr:9.7e-05 updt_s:1.579 data_s:0.003
+INFO 2026-12-05 05:34:16 ot_train.py:435 step:3K smpl:10K ep:79 epch:0.26 loss:0.102 grdn:0.397 lr:9.6e-05 updt_s:1.563 data_s:0.003
+INFO 2026-12-05 05:36:56 ot_train.py:435 step:3K smpl:11K ep:82 epch:0.27 loss:0.106 grdn:0.426 lr:9.6e-05 updt_s:1.586 data_s:0.003
+INFO 2026-12-05 05:39:33 ot_train.py:435 step:3K smpl:11K ep:85 epch:0.28 loss:0.099 grdn:0.410 lr:9.6e-05 updt_s:1.564 data_s:0.003
+INFO 2026-12-05 05:42:10 ot_train.py:435 step:3K smpl:12K ep:88 epch:0.29 loss:0.095 grdn:0.395 lr:9.6e-05 updt_s:1.553 data_s:0.003
+INFO 2026-12-05 05:44:49 ot_train.py:435 step:3K smpl:12K ep:91 epch:0.30 loss:0.103 grdn:0.430 lr:9.5e-05 updt_s:1.584 data_s:0.003
+INFO 2026-12-05 05:47:27 ot_train.py:435 step:3K smpl:12K ep:94 epch:0.31 loss:0.097 grdn:0.417 lr:9.5e-05 updt_s:1.563 data_s:0.003
+INFO 2026-12-05 05:50:09 ot_train.py:435 step:3K smpl:13K ep:97 epch:0.32 loss:0.093 grdn:0.397 lr:9.5e-05 updt_s:1.609 data_s:0.003
+INFO 2026-12-05 05:52:45 ot_train.py:435 step:3K smpl:13K ep:101 epch:0.34 loss:0.104 grdn:0.390 lr:9.4e-05 updt_s:1.556 data_s:0.003
+INFO 2026-12-05 05:55:21 ot_train.py:435 step:3K smpl:14K ep:104 epch:0.35 loss:0.090 grdn:0.381 lr:9.4e-05 updt_s:1.545 data_s:0.003
+INFO 2026-12-05 05:58:00 ot_train.py:435 step:4K smpl:14K ep:107 epch:0.36 loss:0.103 grdn:0.408 lr:9.4e-05 updt_s:1.578 data_s:0.003
+INFO 2026-12-05 06:00:35 ot_train.py:435 step:4K smpl:14K ep:110 epch:0.37 loss:0.103 grdn:0.431 lr:9.3e-05 updt_s:1.540 data_s:0.003
+INFO 2026-12-05 06:03:13 ot_train.py:435 step:4K smpl:15K ep:113 epch:0.38 loss:0.089 grdn:0.373 lr:9.3e-05 updt_s:1.570 data_s:0.003
+INFO 2026-12-05 06:05:50 ot_train.py:435 step:4K smpl:15K ep:116 epch:0.39 loss:0.089 grdn:0.355 lr:9.2e-05 updt_s:1.560 data_s:0.003
+INFO 2026-12-05 06:08:32 ot_train.py:435 step:4K smpl:16K ep:119 epch:0.40 loss:0.105 grdn:0.381 lr:9.2e-05 updt_s:1.611 data_s:0.003
+INFO 2026-12-05 06:11:18 ot_train.py:435 step:4K smpl:16K ep:122 epch:0.41 loss:0.084 grdn:0.361 lr:9.2e-05 updt_s:1.651 data_s:0.003
+INFO 2026-12-05 06:14:09 ot_train.py:435 step:4K smpl:16K ep:125 epch:0.42 loss:0.097 grdn:0.368 lr:9.1e-05 updt_s:1.693 data_s:0.003
+INFO 2026-12-05 06:16:56 ot_train.py:435 step:4K smpl:17K ep:128 epch:0.43 loss:0.088 grdn:0.351 lr:9.1e-05 updt_s:1.660 data_s:0.003
+INFO 2026-12-05 06:19:43 ot_train.py:435 step:4K smpl:17K ep:131 epch:0.44 loss:0.104 grdn:0.404 lr:9.0e-05 updt_s:1.656 data_s:0.003
+INFO 2026-12-05 06:22:29 ot_train.py:435 step:4K smpl:18K ep:134 epch:0.45 loss:0.077 grdn:0.338 lr:9.0e-05 updt_s:1.644 data_s:0.003
+INFO 2026-12-05 06:25:15 ot_train.py:435 step:4K smpl:18K ep:137 epch:0.46 loss:0.087 grdn:0.361 lr:8.9e-05 updt_s:1.650 data_s:0.003
+INFO 2026-12-05 06:28:02 ot_train.py:435 step:5K smpl:18K ep:140 epch:0.47 loss:0.078 grdn:0.331 lr:8.9e-05 updt_s:1.657 data_s:0.003
+INFO 2026-12-05 06:30:49 ot_train.py:435 step:5K smpl:19K ep:143 epch:0.48 loss:0.084 grdn:0.358 lr:8.9e-05 updt_s:1.659 data_s:0.003
+INFO 2026-12-05 06:33:35 ot_train.py:435 step:5K smpl:19K ep:146 epch:0.49 loss:0.085 grdn:0.349 lr:8.8e-05 updt_s:1.645 data_s:0.003
+INFO 2026-12-05 06:36:18 ot_train.py:435 step:5K smpl:20K ep:149 epch:0.50 loss:0.078 grdn:0.342 lr:8.8e-05 updt_s:1.622 data_s:0.003
+INFO 2026-12-05 06:39:06 ot_train.py:435 step:5K smpl:20K ep:152 epch:0.51 loss:0.077 grdn:0.337 lr:8.7e-05 updt_s:1.669 data_s:0.003
+INFO 2026-12-05 06:39:06 ot_train.py:455 Checkpoint policy after step 5000
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:296: UserWarning: Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.
+  warnings.warn("Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.")
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:344: UserWarning: Could not identify embedding layer(s) because the model is not a 🤗 transformers model.
+  warnings.warn("Could not identify embedding layer(s) because the model is not a 🤗 transformers model.")
+INFO 2026-12-05 06:41:51 ot_train.py:435 step:5K smpl:20K ep:155 epch:0.52 loss:0.084 grdn:0.351 lr:8.7e-05 updt_s:1.625 data_s:0.003
+INFO 2026-12-05 06:44:38 ot_train.py:435 step:5K smpl:21K ep:158 epch:0.53 loss:0.080 grdn:0.322 lr:8.6e-05 updt_s:1.652 data_s:0.003
+INFO 2026-12-05 06:47:20 ot_train.py:435 step:5K smpl:21K ep:161 epch:0.54 loss:0.077 grdn:0.304 lr:8.6e-05 updt_s:1.616 data_s:0.003
+INFO 2026-12-05 06:49:59 ot_train.py:435 step:5K smpl:22K ep:164 epch:0.55 loss:0.074 grdn:0.307 lr:8.5e-05 updt_s:1.571 data_s:0.003
+INFO 2026-12-05 06:52:40 ot_train.py:435 step:6K smpl:22K ep:168 epch:0.56 loss:0.080 grdn:0.334 lr:8.4e-05 updt_s:1.598 data_s:0.003
+INFO 2026-12-05 06:55:19 ot_train.py:435 step:6K smpl:22K ep:171 epch:0.57 loss:0.064 grdn:0.283 lr:8.4e-05 updt_s:1.587 data_s:0.003
+INFO 2026-12-05 06:58:02 ot_train.py:435 step:6K smpl:23K ep:174 epch:0.58 loss:0.073 grdn:0.333 lr:8.3e-05 updt_s:1.617 data_s:0.003
+INFO 2026-12-05 07:00:45 ot_train.py:435 step:6K smpl:23K ep:177 epch:0.59 loss:0.072 grdn:0.312 lr:8.3e-05 updt_s:1.609 data_s:0.003
+INFO 2026-12-05 07:03:25 ot_train.py:435 step:6K smpl:24K ep:180 epch:0.60 loss:0.070 grdn:0.307 lr:8.2e-05 updt_s:1.593 data_s:0.003
+INFO 2026-12-05 07:06:07 ot_train.py:435 step:6K smpl:24K ep:183 epch:0.61 loss:0.075 grdn:0.312 lr:8.2e-05 updt_s:1.605 data_s:0.003
+INFO 2026-12-05 07:08:44 ot_train.py:435 step:6K smpl:24K ep:186 epch:0.62 loss:0.072 grdn:0.307 lr:8.1e-05 updt_s:1.562 data_s:0.003
+INFO 2026-12-05 07:11:26 ot_train.py:435 step:6K smpl:25K ep:189 epch:0.63 loss:0.067 grdn:0.301 lr:8.1e-05 updt_s:1.614 data_s:0.003
+INFO 2026-12-05 07:14:08 ot_train.py:435 step:6K smpl:25K ep:192 epch:0.64 loss:0.079 grdn:0.344 lr:8.0e-05 updt_s:1.605 data_s:0.003
+INFO 2026-12-05 07:16:43 ot_train.py:435 step:6K smpl:26K ep:195 epch:0.65 loss:0.071 grdn:0.282 lr:7.9e-05 updt_s:1.540 data_s:0.003
+INFO 2026-12-05 07:19:27 ot_train.py:435 step:6K smpl:26K ep:198 epch:0.66 loss:0.074 grdn:0.317 lr:7.9e-05 updt_s:1.630 data_s:0.003
+INFO 2026-12-05 07:22:13 ot_train.py:435 step:7K smpl:26K ep:201 epch:0.67 loss:0.071 grdn:0.307 lr:7.8e-05 updt_s:1.649 data_s:0.003
+INFO 2026-12-05 07:25:02 ot_train.py:435 step:7K smpl:27K ep:204 epch:0.68 loss:0.072 grdn:0.301 lr:7.8e-05 updt_s:1.668 data_s:0.003
+INFO 2026-12-05 07:27:49 ot_train.py:435 step:7K smpl:27K ep:207 epch:0.69 loss:0.067 grdn:0.287 lr:7.7e-05 updt_s:1.665 data_s:0.003
+INFO 2026-12-05 07:30:36 ot_train.py:435 step:7K smpl:28K ep:210 epch:0.70 loss:0.067 grdn:0.318 lr:7.6e-05 updt_s:1.656 data_s:0.003
+INFO 2026-12-05 07:33:22 ot_train.py:435 step:7K smpl:28K ep:213 epch:0.71 loss:0.064 grdn:0.315 lr:7.6e-05 updt_s:1.646 data_s:0.003
+INFO 2026-12-05 07:36:11 ot_train.py:435 step:7K smpl:28K ep:216 epch:0.72 loss:0.072 grdn:0.322 lr:7.5e-05 updt_s:1.673 data_s:0.003
+INFO 2026-12-05 07:38:58 ot_train.py:435 step:7K smpl:29K ep:219 epch:0.73 loss:0.065 grdn:0.321 lr:7.4e-05 updt_s:1.664 data_s:0.003
+INFO 2026-12-05 07:41:45 ot_train.py:435 step:7K smpl:29K ep:222 epch:0.74 loss:0.067 grdn:0.296 lr:7.4e-05 updt_s:1.659 data_s:0.003
+INFO 2026-12-05 07:44:32 ot_train.py:435 step:7K smpl:30K ep:225 epch:0.75 loss:0.075 grdn:0.345 lr:7.3e-05 updt_s:1.649 data_s:0.003
+INFO 2026-12-05 07:47:18 ot_train.py:435 step:8K smpl:30K ep:228 epch:0.76 loss:0.067 grdn:0.341 lr:7.3e-05 updt_s:1.657 data_s:0.003
+INFO 2026-12-05 07:50:02 ot_train.py:435 step:8K smpl:30K ep:232 epch:0.77 loss:0.070 grdn:0.301 lr:7.2e-05 updt_s:1.627 data_s:0.003
+INFO 2026-12-05 07:52:37 ot_train.py:435 step:8K smpl:31K ep:235 epch:0.78 loss:0.057 grdn:0.263 lr:7.1e-05 updt_s:1.535 data_s:0.003
+INFO 2026-12-05 07:55:09 ot_train.py:435 step:8K smpl:31K ep:238 epch:0.79 loss:0.055 grdn:0.263 lr:7.1e-05 updt_s:1.512 data_s:0.003
+INFO 2026-12-05 07:57:51 ot_train.py:435 step:8K smpl:32K ep:241 epch:0.80 loss:0.067 grdn:0.319 lr:7.0e-05 updt_s:1.605 data_s:0.003
+INFO 2026-12-05 08:00:34 ot_train.py:435 step:8K smpl:32K ep:244 epch:0.81 loss:0.064 grdn:0.328 lr:6.9e-05 updt_s:1.626 data_s:0.003
+INFO 2026-12-05 08:03:13 ot_train.py:435 step:8K smpl:32K ep:247 epch:0.82 loss:0.066 grdn:0.298 lr:6.9e-05 updt_s:1.579 data_s:0.003
+INFO 2026-12-05 08:05:55 ot_train.py:435 step:8K smpl:33K ep:250 epch:0.83 loss:0.064 grdn:0.309 lr:6.8e-05 updt_s:1.605 data_s:0.003
+INFO 2026-12-05 08:08:37 ot_train.py:435 step:8K smpl:33K ep:253 epch:0.84 loss:0.063 grdn:0.286 lr:6.7e-05 updt_s:1.612 data_s:0.003
+INFO 2026-12-05 08:11:11 ot_train.py:435 step:8K smpl:34K ep:256 epch:0.85 loss:0.060 grdn:0.275 lr:6.7e-05 updt_s:1.525 data_s:0.003
+INFO 2026-12-05 08:13:53 ot_train.py:435 step:8K smpl:34K ep:259 epch:0.86 loss:0.061 grdn:0.308 lr:6.6e-05 updt_s:1.606 data_s:0.003
+INFO 2026-12-05 08:16:27 ot_train.py:435 step:9K smpl:34K ep:262 epch:0.87 loss:0.062 grdn:0.281 lr:6.5e-05 updt_s:1.532 data_s:0.003
+INFO 2026-12-05 08:19:04 ot_train.py:435 step:9K smpl:35K ep:265 epch:0.88 loss:0.063 grdn:0.294 lr:6.4e-05 updt_s:1.559 data_s:0.003
+INFO 2026-12-05 08:21:41 ot_train.py:435 step:9K smpl:35K ep:268 epch:0.89 loss:0.068 grdn:0.302 lr:6.4e-05 updt_s:1.556 data_s:0.003
+INFO 2026-12-05 08:24:24 ot_train.py:435 step:9K smpl:36K ep:271 epch:0.90 loss:0.065 grdn:0.308 lr:6.3e-05 updt_s:1.623 data_s:0.003
+INFO 2026-12-05 08:27:09 ot_train.py:435 step:9K smpl:36K ep:274 epch:0.91 loss:0.059 grdn:0.284 lr:6.2e-05 updt_s:1.638 data_s:0.003
+INFO 2026-12-05 08:29:55 ot_train.py:435 step:9K smpl:36K ep:277 epch:0.92 loss:0.059 grdn:0.263 lr:6.2e-05 updt_s:1.644 data_s:0.003
+INFO 2026-12-05 08:32:37 ot_train.py:435 step:9K smpl:37K ep:280 epch:0.93 loss:0.059 grdn:0.289 lr:6.1e-05 updt_s:1.608 data_s:0.003
+INFO 2026-12-05 08:35:24 ot_train.py:435 step:9K smpl:37K ep:283 epch:0.94 loss:0.059 grdn:0.284 lr:6.0e-05 updt_s:1.660 data_s:0.003
+INFO 2026-12-05 08:38:11 ot_train.py:435 step:9K smpl:38K ep:286 epch:0.95 loss:0.060 grdn:0.285 lr:6.0e-05 updt_s:1.654 data_s:0.003
+INFO 2026-12-05 08:40:59 ot_train.py:435 step:10K smpl:38K ep:289 epch:0.96 loss:0.055 grdn:0.273 lr:5.9e-05 updt_s:1.667 data_s:0.003
+INFO 2026-12-05 08:43:47 ot_train.py:435 step:10K smpl:38K ep:292 epch:0.97 loss:0.056 grdn:0.280 lr:5.8e-05 updt_s:1.670 data_s:0.003
+INFO 2026-12-05 08:46:35 ot_train.py:435 step:10K smpl:39K ep:295 epch:0.98 loss:0.071 grdn:0.361 lr:5.7e-05 updt_s:1.664 data_s:0.003
+INFO 2026-12-05 08:49:23 ot_train.py:435 step:10K smpl:39K ep:299 epch:1.00 loss:0.053 grdn:0.278 lr:5.7e-05 updt_s:1.668 data_s:0.003
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+INFO 2026-12-05 08:52:13 ot_train.py:435 step:10K smpl:40K ep:302 epch:1.01 loss:0.053 grdn:0.273 lr:5.6e-05 updt_s:1.661 data_s:0.031
+INFO 2026-12-05 08:55:01 ot_train.py:435 step:10K smpl:40K ep:305 epch:1.02 loss:0.057 grdn:0.289 lr:5.5e-05 updt_s:1.670 data_s:0.003
+INFO 2026-12-05 08:55:01 ot_train.py:455 Checkpoint policy after step 10000
+INFO 2026-12-05 08:57:49 ot_train.py:435 step:10K smpl:40K ep:308 epch:1.03 loss:0.057 grdn:0.294 lr:5.5e-05 updt_s:1.657 data_s:0.003
+INFO 2026-12-05 09:00:36 ot_train.py:435 step:10K smpl:41K ep:311 epch:1.04 loss:0.057 grdn:0.279 lr:5.4e-05 updt_s:1.653 data_s:0.003
+INFO 2026-12-05 09:03:21 ot_train.py:435 step:10K smpl:41K ep:314 epch:1.05 loss:0.056 grdn:0.270 lr:5.3e-05 updt_s:1.639 data_s:0.003
+INFO 2026-12-05 09:05:59 ot_train.py:435 step:10K smpl:42K ep:317 epch:1.06 loss:0.056 grdn:0.268 lr:5.3e-05 updt_s:1.568 data_s:0.003
+INFO 2026-12-05 09:08:43 ot_train.py:435 step:10K smpl:42K ep:320 epch:1.07 loss:0.051 grdn:0.275 lr:5.2e-05 updt_s:1.632 data_s:0.003
+INFO 2026-12-05 09:11:25 ot_train.py:435 step:11K smpl:42K ep:323 epch:1.08 loss:0.049 grdn:0.275 lr:5.1e-05 updt_s:1.606 data_s:0.003
+INFO 2026-12-05 09:14:06 ot_train.py:435 step:11K smpl:43K ep:326 epch:1.09 loss:0.061 grdn:0.309 lr:5.0e-05 updt_s:1.596 data_s:0.003
+INFO 2026-12-05 09:16:41 ot_train.py:435 step:11K smpl:43K ep:329 epch:1.10 loss:0.071 grdn:0.353 lr:5.0e-05 updt_s:1.543 data_s:0.003
+INFO 2026-12-05 09:19:21 ot_train.py:435 step:11K smpl:44K ep:332 epch:1.11 loss:0.056 grdn:0.297 lr:4.9e-05 updt_s:1.586 data_s:0.003
+INFO 2026-12-05 09:21:55 ot_train.py:435 step:11K smpl:44K ep:335 epch:1.12 loss:0.046 grdn:0.276 lr:4.8e-05 updt_s:1.534 data_s:0.003
+INFO 2026-12-05 09:24:34 ot_train.py:435 step:11K smpl:44K ep:338 epch:1.13 loss:0.050 grdn:0.259 lr:4.8e-05 updt_s:1.583 data_s:0.003
+INFO 2026-12-05 09:27:11 ot_train.py:435 step:11K smpl:45K ep:341 epch:1.14 loss:0.047 grdn:0.267 lr:4.7e-05 updt_s:1.553 data_s:0.003
+INFO 2026-12-05 09:29:54 ot_train.py:435 step:11K smpl:45K ep:344 epch:1.15 loss:0.068 grdn:0.327 lr:4.6e-05 updt_s:1.621 data_s:0.003
+INFO 2026-12-05 09:32:38 ot_train.py:435 step:11K smpl:46K ep:347 epch:1.16 loss:0.054 grdn:0.279 lr:4.6e-05 updt_s:1.624 data_s:0.003
+INFO 2026-12-05 09:35:20 ot_train.py:435 step:12K smpl:46K ep:350 epch:1.17 loss:0.051 grdn:0.268 lr:4.5e-05 updt_s:1.612 data_s:0.003
+INFO 2026-12-05 09:38:04 ot_train.py:435 step:12K smpl:46K ep:353 epch:1.18 loss:0.060 grdn:0.310 lr:4.4e-05 updt_s:1.625 data_s:0.003
+INFO 2026-12-05 09:40:47 ot_train.py:435 step:12K smpl:47K ep:356 epch:1.19 loss:0.055 grdn:0.324 lr:4.3e-05 updt_s:1.623 data_s:0.003
+INFO 2026-12-05 09:43:35 ot_train.py:435 step:12K smpl:47K ep:359 epch:1.20 loss:0.058 grdn:0.326 lr:4.3e-05 updt_s:1.664 data_s:0.003
+INFO 2026-12-05 09:46:19 ot_train.py:435 step:12K smpl:48K ep:362 epch:1.21 loss:0.057 grdn:0.309 lr:4.2e-05 updt_s:1.630 data_s:0.003
+INFO 2026-12-05 09:49:05 ot_train.py:435 step:12K smpl:48K ep:366 epch:1.22 loss:0.055 grdn:0.313 lr:4.1e-05 updt_s:1.649 data_s:0.003
+INFO 2026-12-05 09:51:52 ot_train.py:435 step:12K smpl:48K ep:369 epch:1.23 loss:0.052 grdn:0.289 lr:4.1e-05 updt_s:1.658 data_s:0.003
+INFO 2026-12-05 09:54:39 ot_train.py:435 step:12K smpl:49K ep:372 epch:1.24 loss:0.052 grdn:0.296 lr:4.0e-05 updt_s:1.654 data_s:0.003
+INFO 2026-12-05 09:57:24 ot_train.py:435 step:12K smpl:49K ep:375 epch:1.25 loss:0.046 grdn:0.277 lr:3.9e-05 updt_s:1.635 data_s:0.003
+INFO 2026-12-05 10:00:11 ot_train.py:435 step:12K smpl:50K ep:378 epch:1.26 loss:0.048 grdn:0.277 lr:3.9e-05 updt_s:1.663 data_s:0.003
+INFO 2026-12-05 10:02:59 ot_train.py:435 step:12K smpl:50K ep:381 epch:1.27 loss:0.047 grdn:0.269 lr:3.8e-05 updt_s:1.663 data_s:0.003
+INFO 2026-12-05 10:05:46 ot_train.py:435 step:13K smpl:50K ep:384 epch:1.28 loss:0.048 grdn:0.279 lr:3.7e-05 updt_s:1.653 data_s:0.003
+INFO 2026-12-05 10:08:33 ot_train.py:435 step:13K smpl:51K ep:387 epch:1.29 loss:0.046 grdn:0.271 lr:3.7e-05 updt_s:1.665 data_s:0.003
+INFO 2026-12-05 10:11:23 ot_train.py:435 step:13K smpl:51K ep:390 epch:1.30 loss:0.050 grdn:0.274 lr:3.6e-05 updt_s:1.683 data_s:0.003
+INFO 2026-12-05 10:14:11 ot_train.py:435 step:13K smpl:52K ep:393 epch:1.31 loss:0.041 grdn:0.246 lr:3.6e-05 updt_s:1.666 data_s:0.003
+INFO 2026-12-05 10:16:53 ot_train.py:435 step:13K smpl:52K ep:396 epch:1.32 loss:0.047 grdn:0.268 lr:3.5e-05 updt_s:1.612 data_s:0.003
+INFO 2026-12-05 10:19:35 ot_train.py:435 step:13K smpl:52K ep:399 epch:1.33 loss:0.051 grdn:0.289 lr:3.4e-05 updt_s:1.610 data_s:0.003
+INFO 2026-12-05 10:22:12 ot_train.py:435 step:13K smpl:53K ep:402 epch:1.34 loss:0.049 grdn:0.288 lr:3.4e-05 updt_s:1.555 data_s:0.003
+INFO 2026-12-05 10:24:49 ot_train.py:435 step:13K smpl:53K ep:405 epch:1.35 loss:0.051 grdn:0.294 lr:3.3e-05 updt_s:1.563 data_s:0.003
+INFO 2026-12-05 10:27:29 ot_train.py:435 step:13K smpl:54K ep:408 epch:1.36 loss:0.054 grdn:0.314 lr:3.2e-05 updt_s:1.587 data_s:0.003
+INFO 2026-12-05 10:30:08 ot_train.py:435 step:14K smpl:54K ep:411 epch:1.37 loss:0.044 grdn:0.276 lr:3.2e-05 updt_s:1.574 data_s:0.003
+INFO 2026-12-05 10:32:46 ot_train.py:435 step:14K smpl:54K ep:414 epch:1.38 loss:0.051 grdn:0.299 lr:3.1e-05 updt_s:1.576 data_s:0.003
+INFO 2026-12-05 10:35:30 ot_train.py:435 step:14K smpl:55K ep:417 epch:1.39 loss:0.044 grdn:0.276 lr:3.1e-05 updt_s:1.628 data_s:0.003
+INFO 2026-12-05 10:38:06 ot_train.py:435 step:14K smpl:55K ep:420 epch:1.40 loss:0.053 grdn:0.300 lr:3.0e-05 updt_s:1.544 data_s:0.003
+INFO 2026-12-05 10:40:48 ot_train.py:435 step:14K smpl:56K ep:423 epch:1.41 loss:0.043 grdn:0.282 lr:2.9e-05 updt_s:1.612 data_s:0.003
+INFO 2026-12-05 10:43:31 ot_train.py:435 step:14K smpl:56K ep:426 epch:1.42 loss:0.042 grdn:0.262 lr:2.9e-05 updt_s:1.610 data_s:0.003
+INFO 2026-12-05 10:46:10 ot_train.py:435 step:14K smpl:56K ep:429 epch:1.43 loss:0.043 grdn:0.266 lr:2.8e-05 updt_s:1.587 data_s:0.003
+INFO 2026-12-05 10:48:50 ot_train.py:435 step:14K smpl:57K ep:433 epch:1.44 loss:0.047 grdn:0.280 lr:2.8e-05 updt_s:1.590 data_s:0.003
+INFO 2026-12-05 10:51:32 ot_train.py:435 step:14K smpl:57K ep:436 epch:1.45 loss:0.046 grdn:0.295 lr:2.7e-05 updt_s:1.601 data_s:0.003
+INFO 2026-12-05 10:54:16 ot_train.py:435 step:14K smpl:58K ep:439 epch:1.46 loss:0.047 grdn:0.272 lr:2.7e-05 updt_s:1.634 data_s:0.003
+INFO 2026-12-05 10:57:01 ot_train.py:435 step:14K smpl:58K ep:442 epch:1.47 loss:0.052 grdn:0.296 lr:2.6e-05 updt_s:1.637 data_s:0.003
+INFO 2026-12-05 10:59:50 ot_train.py:435 step:15K smpl:58K ep:445 epch:1.48 loss:0.045 grdn:0.285 lr:2.6e-05 updt_s:1.673 data_s:0.003
+INFO 2026-12-05 11:02:36 ot_train.py:435 step:15K smpl:59K ep:448 epch:1.49 loss:0.052 grdn:0.313 lr:2.5e-05 updt_s:1.653 data_s:0.003
+INFO 2026-12-05 11:05:22 ot_train.py:435 step:15K smpl:59K ep:451 epch:1.50 loss:0.046 grdn:0.288 lr:2.4e-05 updt_s:1.648 data_s:0.003
+INFO 2026-12-05 11:08:09 ot_train.py:435 step:15K smpl:60K ep:454 epch:1.51 loss:0.050 grdn:0.301 lr:2.4e-05 updt_s:1.649 data_s:0.003
+INFO 2026-12-05 11:10:55 ot_train.py:435 step:15K smpl:60K ep:457 epch:1.52 loss:0.048 grdn:0.300 lr:2.3e-05 updt_s:1.654 data_s:0.003
+INFO 2026-12-05 11:10:55 ot_train.py:455 Checkpoint policy after step 15000
+INFO 2026-12-05 11:13:43 ot_train.py:435 step:15K smpl:60K ep:460 epch:1.53 loss:0.040 grdn:0.266 lr:2.3e-05 updt_s:1.653 data_s:0.003
+INFO 2026-12-05 11:16:29 ot_train.py:435 step:15K smpl:61K ep:463 epch:1.54 loss:0.047 grdn:0.295 lr:2.2e-05 updt_s:1.648 data_s:0.003
+INFO 2026-12-05 11:19:16 ot_train.py:435 step:15K smpl:61K ep:466 epch:1.55 loss:0.039 grdn:0.278 lr:2.2e-05 updt_s:1.660 data_s:0.003
+INFO 2026-12-05 11:22:04 ot_train.py:435 step:15K smpl:62K ep:469 epch:1.56 loss:0.044 grdn:0.317 lr:2.1e-05 updt_s:1.669 data_s:0.003
+INFO 2026-12-05 11:24:45 ot_train.py:435 step:16K smpl:62K ep:472 epch:1.57 loss:0.047 grdn:0.310 lr:2.1e-05 updt_s:1.599 data_s:0.003
+INFO 2026-12-05 11:27:25 ot_train.py:435 step:16K smpl:62K ep:475 epch:1.58 loss:0.045 grdn:0.283 lr:2.1e-05 updt_s:1.587 data_s:0.003
+INFO 2026-12-05 11:30:11 ot_train.py:435 step:16K smpl:63K ep:478 epch:1.59 loss:0.039 grdn:0.284 lr:2.0e-05 updt_s:1.648 data_s:0.003
+INFO 2026-12-05 11:32:53 ot_train.py:435 step:16K smpl:63K ep:481 epch:1.60 loss:0.042 grdn:0.280 lr:2.0e-05 updt_s:1.608 data_s:0.003
+INFO 2026-12-05 11:35:31 ot_train.py:435 step:16K smpl:64K ep:484 epch:1.61 loss:0.041 grdn:0.281 lr:1.9e-05 updt_s:1.568 data_s:0.003
+INFO 2026-12-05 11:38:12 ot_train.py:435 step:16K smpl:64K ep:487 epch:1.62 loss:0.046 grdn:0.288 lr:1.9e-05 updt_s:1.600 data_s:0.003
+INFO 2026-12-05 11:40:52 ot_train.py:435 step:16K smpl:64K ep:490 epch:1.63 loss:0.042 grdn:0.301 lr:1.8e-05 updt_s:1.582 data_s:0.003
+INFO 2026-12-05 11:43:36 ot_train.py:435 step:16K smpl:65K ep:493 epch:1.64 loss:0.047 grdn:0.286 lr:1.8e-05 updt_s:1.636 data_s:0.003
+INFO 2026-12-05 11:46:21 ot_train.py:435 step:16K smpl:65K ep:497 epch:1.66 loss:0.043 grdn:0.301 lr:1.8e-05 updt_s:1.638 data_s:0.003
+INFO 2026-12-05 11:49:07 ot_train.py:435 step:16K smpl:66K ep:500 epch:1.67 loss:0.041 grdn:0.318 lr:1.7e-05 updt_s:1.640 data_s:0.003
+INFO 2026-12-05 11:51:47 ot_train.py:435 step:16K smpl:66K ep:503 epch:1.68 loss:0.045 grdn:0.298 lr:1.7e-05 updt_s:1.587 data_s:0.003
+INFO 2026-12-05 11:54:22 ot_train.py:435 step:17K smpl:66K ep:506 epch:1.69 loss:0.047 grdn:0.295 lr:1.6e-05 updt_s:1.542 data_s:0.003
+INFO 2026-12-05 11:57:04 ot_train.py:435 step:17K smpl:67K ep:509 epch:1.70 loss:0.045 grdn:0.326 lr:1.6e-05 updt_s:1.605 data_s:0.003
+INFO 2026-12-05 11:59:40 ot_train.py:435 step:17K smpl:67K ep:512 epch:1.71 loss:0.038 grdn:0.279 lr:1.6e-05 updt_s:1.556 data_s:0.003
+INFO 2026-12-05 12:02:20 ot_train.py:435 step:17K smpl:68K ep:515 epch:1.72 loss:0.042 grdn:0.265 lr:1.5e-05 updt_s:1.583 data_s:0.003
+INFO 2026-12-05 12:05:02 ot_train.py:435 step:17K smpl:68K ep:518 epch:1.73 loss:0.038 grdn:0.277 lr:1.5e-05 updt_s:1.616 data_s:0.003
+INFO 2026-12-05 12:07:47 ot_train.py:435 step:17K smpl:68K ep:521 epch:1.74 loss:0.040 grdn:0.266 lr:1.5e-05 updt_s:1.636 data_s:0.003
+INFO 2026-12-05 12:10:33 ot_train.py:435 step:17K smpl:69K ep:524 epch:1.75 loss:0.048 grdn:0.344 lr:1.4e-05 updt_s:1.649 data_s:0.003
+INFO 2026-12-05 12:13:24 ot_train.py:435 step:17K smpl:69K ep:527 epch:1.76 loss:0.042 grdn:0.296 lr:1.4e-05 updt_s:1.690 data_s:0.003
+INFO 2026-12-05 12:16:11 ot_train.py:435 step:17K smpl:70K ep:530 epch:1.77 loss:0.039 grdn:0.316 lr:1.4e-05 updt_s:1.664 data_s:0.003
+INFO 2026-12-05 12:18:58 ot_train.py:435 step:18K smpl:70K ep:533 epch:1.78 loss:0.035 grdn:0.256 lr:1.4e-05 updt_s:1.653 data_s:0.003
+INFO 2026-12-05 12:21:46 ot_train.py:435 step:18K smpl:70K ep:536 epch:1.79 loss:0.050 grdn:0.326 lr:1.3e-05 updt_s:1.665 data_s:0.003
+INFO 2026-12-05 12:24:35 ot_train.py:435 step:18K smpl:71K ep:539 epch:1.80 loss:0.038 grdn:0.286 lr:1.3e-05 updt_s:1.684 data_s:0.003
+INFO 2026-12-05 12:27:23 ot_train.py:435 step:18K smpl:71K ep:542 epch:1.81 loss:0.048 grdn:0.338 lr:1.3e-05 updt_s:1.664 data_s:0.003
+INFO 2026-12-05 12:33:01 ot_train.py:435 step:18K smpl:72K ep:548 epch:1.83 loss:0.041 grdn:0.301 lr:1.2e-05 updt_s:1.676 data_s:0.003
+INFO 2026-12-05 12:35:48 ot_train.py:435 step:18K smpl:72K ep:551 epch:1.84 loss:0.042 grdn:0.308 lr:1.2e-05 updt_s:1.657 data_s:0.003
+INFO 2026-12-05 12:38:34 ot_train.py:435 step:18K smpl:73K ep:554 epch:1.85 loss:0.042 grdn:0.308 lr:1.2e-05 updt_s:1.647 data_s:0.003
+INFO 2026-12-05 12:41:19 ot_train.py:435 step:18K smpl:73K ep:557 epch:1.86 loss:0.040 grdn:0.300 lr:1.2e-05 updt_s:1.641 data_s:0.003
+INFO 2026-12-05 12:44:05 ot_train.py:435 step:18K smpl:74K ep:560 epch:1.87 loss:0.040 grdn:0.286 lr:1.2e-05 updt_s:1.650 data_s:0.003
+INFO 2026-12-05 12:46:50 ot_train.py:435 step:18K smpl:74K ep:564 epch:1.88 loss:0.045 grdn:0.333 lr:1.1e-05 updt_s:1.633 data_s:0.003
+INFO 2026-12-05 12:49:33 ot_train.py:435 step:19K smpl:74K ep:567 epch:1.89 loss:0.037 grdn:0.270 lr:1.1e-05 updt_s:1.621 data_s:0.003
+INFO 2026-12-05 12:52:16 ot_train.py:435 step:19K smpl:75K ep:570 epch:1.90 loss:0.038 grdn:0.273 lr:1.1e-05 updt_s:1.614 data_s:0.003
+INFO 2026-12-05 12:55:00 ot_train.py:435 step:19K smpl:75K ep:573 epch:1.91 loss:0.035 grdn:0.252 lr:1.1e-05 updt_s:1.631 data_s:0.003
+INFO 2026-12-05 12:57:47 ot_train.py:435 step:19K smpl:76K ep:576 epch:1.92 loss:0.035 grdn:0.265 lr:1.1e-05 updt_s:1.654 data_s:0.003
+INFO 2026-12-05 13:00:30 ot_train.py:435 step:19K smpl:76K ep:579 epch:1.93 loss:0.040 grdn:0.327 lr:1.1e-05 updt_s:1.616 data_s:0.003
+INFO 2026-12-05 13:03:11 ot_train.py:435 step:19K smpl:76K ep:582 epch:1.94 loss:0.037 grdn:0.302 lr:1.1e-05 updt_s:1.599 data_s:0.003
+INFO 2026-12-05 13:05:55 ot_train.py:435 step:19K smpl:77K ep:585 epch:1.95 loss:0.039 grdn:0.310 lr:1.0e-05 updt_s:1.632 data_s:0.003
+INFO 2026-12-05 13:08:39 ot_train.py:435 step:19K smpl:77K ep:588 epch:1.96 loss:0.039 grdn:0.299 lr:1.0e-05 updt_s:1.626 data_s:0.003
+INFO 2026-12-05 13:11:22 ot_train.py:435 step:19K smpl:78K ep:591 epch:1.97 loss:0.037 grdn:0.284 lr:1.0e-05 updt_s:1.622 data_s:0.003
+INFO 2026-12-05 13:14:04 ot_train.py:435 step:20K smpl:78K ep:594 epch:1.98 loss:0.047 grdn:0.315 lr:1.0e-05 updt_s:1.609 data_s:0.003
+INFO 2026-12-05 13:16:43 ot_train.py:435 step:20K smpl:78K ep:597 epch:1.99 loss:0.046 grdn:0.311 lr:1.0e-05 updt_s:1.576 data_s:0.003
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+INFO 2026-12-05 13:19:33 ot_train.py:435 step:20K smpl:79K ep:600 epch:2.00 loss:0.038 grdn:0.297 lr:1.0e-05 updt_s:1.652 data_s:0.035
+INFO 2026-12-05 13:22:19 ot_train.py:435 step:20K smpl:79K ep:603 epch:2.01 loss:0.039 grdn:0.302 lr:1.0e-05 updt_s:1.648 data_s:0.003
+Training: 100%|█████████▉| 19900/20000 [8:59:32<02:45,  1.65s/step]
+INFO 2026-12-05 13:25:07 ot_train.py:435 step:20K smpl:80K ep:606 epch:2.02 loss:0.034 grdn:0.264 lr:1.0e-05 updt_s:1.671 data_s:0.003
+Training: 100%|█████████▉| 19901/20000 [8:59:34<02:50,  1.72s/step]
+Training: 100%|█████████▉| 19902/20000 [8:59:35<02:46,  1.70s/step]
+Training: 100%|█████████▉| 19903/20000 [8:59:37<02:42,  1.68s/step]
+Training: 100%|█████████▉| 19904/20000 [8:59:39<02:46,  1.73s/step]
+Training: 100%|█████████▉| 19905/20000 [8:59:41<02:40,  1.69s/step]
+Training: 100%|█████████▉| 19906/20000 [8:59:42<02:37,  1.68s/step]
+Training: 100%|█████████▉| 19907/20000 [8:59:44<02:35,  1.67s/step]
+Training: 100%|█████████▉| 19908/20000 [8:59:46<02:39,  1.74s/step]
+Training: 100%|█████████▉| 19909/20000 [8:59:47<02:36,  1.72s/step]
+Training: 100%|█████████▉| 19910/20000 [8:59:49<02:32,  1.69s/step]
+Training: 100%|█████████▉| 19911/20000 [8:59:51<02:36,  1.76s/step]
+Training: 100%|█████████▉| 19912/20000 [8:59:53<02:32,  1.73s/step]
+Training: 100%|█████████▉| 19913/20000 [8:59:54<02:28,  1.71s/step]
+Training: 100%|█████████▉| 19914/20000 [8:59:56<02:30,  1.75s/step]
+Training: 100%|█████████▉| 19915/20000 [8:59:58<02:26,  1.72s/step]
+Training: 100%|█████████▉| 19916/20000 [8:59:59<02:22,  1.69s/step]
+Training: 100%|█████████▉| 19917/20000 [9:00:01<02:19,  1.68s/step]
+Training: 100%|█████████▉| 19918/20000 [9:00:03<02:22,  1.74s/step]
+Training: 100%|█████████▉| 19919/20000 [9:00:05<02:18,  1.71s/step]
+Training: 100%|█████████▉| 19920/20000 [9:00:06<02:15,  1.69s/step]
+Training: 100%|█████████▉| 19921/20000 [9:00:08<02:16,  1.73s/step]
+Training: 100%|█████████▉| 19922/20000 [9:00:10<02:12,  1.69s/step]
+Training: 100%|█████████▉| 19923/20000 [9:00:11<02:09,  1.68s/step]
+Training: 100%|█████████▉| 19924/20000 [9:00:13<02:06,  1.66s/step]
+Training: 100%|█████████▉| 19925/20000 [9:00:15<02:09,  1.73s/step]
+Training: 100%|█████████▉| 19926/20000 [9:00:16<02:05,  1.69s/step]
+Training: 100%|█████████▉| 19927/20000 [9:00:18<02:01,  1.66s/step]
+Training: 100%|█████████▉| 19928/20000 [9:00:20<02:03,  1.72s/step]
+Training: 100%|█████████▉| 19929/20000 [9:00:21<01:59,  1.68s/step]
+Training: 100%|█████████▉| 19930/20000 [9:00:23<01:56,  1.66s/step]
+Training: 100%|█████████▉| 19931/20000 [9:00:25<01:53,  1.64s/step]
+Training: 100%|█████████▉| 19932/20000 [9:00:27<01:55,  1.69s/step]
+Training: 100%|█████████▉| 19933/20000 [9:00:28<01:51,  1.67s/step]
+Training: 100%|█████████▉| 19934/20000 [9:00:30<01:48,  1.65s/step]
+Training: 100%|█████████▉| 19935/20000 [9:00:32<01:50,  1.70s/step]
+Training: 100%|█████████▉| 19936/20000 [9:00:33<01:47,  1.68s/step]
+Training: 100%|█████████▉| 19937/20000 [9:00:35<01:45,  1.67s/step]
+Training: 100%|█████████▉| 19938/20000 [9:00:37<01:47,  1.73s/step]
+Training: 100%|█████████▉| 19939/20000 [9:00:38<01:43,  1.70s/step]
+Training: 100%|█████████▉| 19940/20000 [9:00:40<01:40,  1.67s/step]
+Training: 100%|█████████▉| 19941/20000 [9:00:42<01:37,  1.65s/step]
+Training: 100%|█████████▉| 19942/20000 [9:00:43<01:40,  1.73s/step]
+Training: 100%|█████████▉| 19943/20000 [9:00:45<01:36,  1.69s/step]
+Training: 100%|█████████▉| 19944/20000 [9:00:47<01:33,  1.67s/step]
+Training: 100%|█████████▉| 19945/20000 [9:00:48<01:33,  1.70s/step]
+Training: 100%|█████████▉| 19946/20000 [9:00:50<01:29,  1.66s/step]
+Training: 100%|█████████▉| 19947/20000 [9:00:52<01:26,  1.64s/step]
+Training: 100%|█████████▉| 19948/20000 [9:00:53<01:24,  1.62s/step]
+Training: 100%|█████████▉| 19949/20000 [9:00:55<01:25,  1.68s/step]
+Training: 100%|█████████▉| 19950/20000 [9:00:57<01:22,  1.65s/step]
+Training: 100%|█████████▉| 19951/20000 [9:00:58<01:19,  1.62s/step]
+Training: 100%|█████████▉| 19952/20000 [9:01:00<01:20,  1.67s/step]
+Training: 100%|█████████▉| 19953/20000 [9:01:02<01:17,  1.65s/step]
+Training: 100%|█████████▉| 19954/20000 [9:01:03<01:15,  1.63s/step]
+Training: 100%|█████████▉| 19955/20000 [9:01:05<01:13,  1.62s/step]
+Training: 100%|█████████▉| 19956/20000 [9:01:07<01:14,  1.69s/step]
+Training: 100%|█████████▉| 19957/20000 [9:01:08<01:11,  1.66s/step]
+Training: 100%|█████████▉| 19958/20000 [9:01:10<01:09,  1.65s/step]
+Training: 100%|█████████▉| 19959/20000 [9:01:12<01:09,  1.69s/step]
+Training: 100%|█████████▉| 19960/20000 [9:01:13<01:06,  1.67s/step]
+Training: 100%|█████████▉| 19961/20000 [9:01:15<01:04,  1.64s/step]
+Training: 100%|█████████▉| 19962/20000 [9:01:17<01:04,  1.69s/step]
+Training: 100%|█████████▉| 19963/20000 [9:01:18<01:01,  1.66s/step]
+Training: 100%|█████████▉| 19964/20000 [9:01:20<00:58,  1.64s/step]
+Training: 100%|█████████▉| 19965/20000 [9:01:21<00:56,  1.62s/step]
+Training: 100%|█████████▉| 19966/20000 [9:01:23<00:57,  1.68s/step]
+Training: 100%|█████████▉| 19967/20000 [9:01:25<00:54,  1.66s/step]
+Training: 100%|█████████▉| 19968/20000 [9:01:26<00:52,  1.65s/step]
+Training: 100%|█████████▉| 19969/20000 [9:01:28<00:50,  1.63s/step]
+Training: 100%|█████████▉| 19970/20000 [9:01:30<00:50,  1.70s/step]
+Training: 100%|█████████▉| 19971/20000 [9:01:31<00:48,  1.68s/step]
+Training: 100%|█████████▉| 19972/20000 [9:01:33<00:46,  1.67s/step]
+Training: 100%|█████████▉| 19973/20000 [9:01:35<00:46,  1.73s/step]
+Training: 100%|█████████▉| 19974/20000 [9:01:37<00:44,  1.70s/step]
+Training: 100%|█████████▉| 19975/20000 [9:01:38<00:41,  1.67s/step]
+Training: 100%|█████████▉| 19976/20000 [9:01:40<00:40,  1.71s/step]
+Training: 100%|█████████▉| 19977/20000 [9:01:42<00:38,  1.67s/step]
+Training: 100%|█████████▉| 19978/20000 [9:01:43<00:36,  1.65s/step]
+Training: 100%|█████████▉| 19979/20000 [9:01:45<00:34,  1.64s/step]
+Training: 100%|█████████▉| 19980/20000 [9:01:47<00:34,  1.71s/step]
+Training: 100%|█████████▉| 19981/20000 [9:01:48<00:31,  1.68s/step]
+Training: 100%|█████████▉| 19982/20000 [9:01:50<00:29,  1.65s/step]
+Training: 100%|█████████▉| 19983/20000 [9:01:52<00:29,  1.72s/step]
+Training: 100%|█████████▉| 19984/20000 [9:01:53<00:26,  1.68s/step]
+Training: 100%|█████████▉| 19985/20000 [9:01:55<00:24,  1.65s/step]
+Training: 100%|█████████▉| 19986/20000 [9:01:56<00:22,  1.63s/step]
+Training: 100%|█████████▉| 19987/20000 [9:01:58<00:21,  1.69s/step]
+Training: 100%|█████████▉| 19988/20000 [9:02:00<00:19,  1.65s/step]
+Training: 100%|█████████▉| 19989/20000 [9:02:01<00:17,  1.63s/step]
+Training: 100%|█████████▉| 19990/20000 [9:02:03<00:17,  1.70s/step]
+Training: 100%|█████████▉| 19991/20000 [9:02:05<00:15,  1.68s/step]
+Training: 100%|█████████▉| 19992/20000 [9:02:07<00:13,  1.66s/step]
+Training: 100%|█████████▉| 19993/20000 [9:02:08<00:11,  1.69s/step]
+Training: 100%|█████████▉| 19994/20000 [9:02:10<00:09,  1.66s/step]
+Training: 100%|█████████▉| 19995/20000 [9:02:11<00:08,  1.64s/step]
+Training: 100%|█████████▉| 19996/20000 [9:02:13<00:06,  1.63s/step]
+Training: 100%|█████████▉| 19997/20000 [9:02:15<00:05,  1.69s/step]
+Training: 100%|█████████▉| 19998/20000 [9:02:17<00:03,  1.66s/step]
+Training: 100%|█████████▉| 19999/20000 [9:02:18<00:01,  1.64s/step]
+Training: 100%|██████████| 20000/20000 [9:02:20<00:00,  1.69s/step]
+INFO 2026-12-05 13:27:55 ot_train.py:435 step:20K smpl:80K ep:609 epch:2.03 loss:0.037 grdn:0.269 lr:1.0e-05 updt_s:1.666 data_s:0.003
+INFO 2026-12-05 13:27:55 ot_train.py:455 Checkpoint policy after step 20000
+Training: 100%|██████████| 20000/20000 [9:02:21<00:00,  1.63s/step]
+INFO 2026-12-05 13:27:56 ot_train.py:529 End of training
+
+######## Step 6: seed selection: logs/seeds.log
+task=grasp_move_mug env=multi_skill
+training seed pool size: 300
+variants to validate: ['left', 'right', 'forward']
+select seeds [grasp_move_mug]: 100%|██████████| 100/100 [04:27<00:00,  2.72s/it, plan_fail=0, train_hit=0, trials=99]
+select seeds [grasp_move_mug]: 100%|██████████| 100/100 [04:27<00:00,  2.72s/it, plan_fail=0, train_hit=0, trials=100]
+select seeds [grasp_move_mug]: 100%|██████████| 100/100 [04:27<00:00,  2.67s/it, plan_fail=0, train_hit=0, trials=100]
+wrote 100 seeds → /home/shadeform/MetaFine-Challenge_CoRL/eval/seeds/grasp_move_mug_100.json
+seeds: [967942, 330732, 384821, 361244, 688902, 823202, 88520, 704485, 511743, 841954, 793890, 733348, 404743, 753298, 696144, 437655, 651861, 992012, 5319, 185955, 162679, 394305, 961549, 944297, 287851, 37857, 223499, 869706, 220771, 86967, 441383, 603356, 797935, 688803, 104487, 880787, 72191, 954885, 13169, 942730, 974817, 279247, 528429, 778809, 181694, 367244, 450297, 45770, 52254, 43182, 774463, 691856, 958805, 79757, 770583, 843563, 512546, 73141, 23536, 429991, 225128, 42348, 245077, 491724, 859380, 37879, 405904, 374381, 853641, 496526, 347357, 170015, 47014, 905505, 318893, 63057, 724451, 981581, 185880, 27415, 158224, 798358, 933128, 377550, 781495, 451360, 712733, 912940, 747126, 424494, 504738, 623688, 805716, 790078, 356806, 841885, 184647, 899147, 447752, 209310]
+SEEDS_DONE rc=0
+
+######## Step 7: evaluation + choice report: eval.log
++ cd /home/shadeform/MetaFine-Challenge_CoRL
++ source /home/shadeform/miniforge3/etc/profile.d/conda.sh
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
+++ '[' -z '' ']'
+++ export CONDA_SHLVL=0
+++ CONDA_SHLVL=0
+++ '[' -n '' ']'
+++++ dirname /home/shadeform/miniforge3/bin/conda
++++ dirname /home/shadeform/miniforge3/bin
+++ PATH=/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export PATH
+++ '[' -z '' ']'
+++ PS1=
++ conda activate cs593
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate cs593
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate cs593
+++ '[' -n '' ']'
+++ /home/shadeform/miniforge3/bin/conda shell.posix activate cs593
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(cs593) '\''
+export PATH='\''/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games'\''
+export CONDA_PREFIX='\''/home/shadeform/miniforge3/envs/cs593'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''cs593'\''
+export CONDA_PROMPT_MODIFIER='\''(cs593) '\''
+export PYTHONNOUSERSITE='\''1'\''
+export CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/home/shadeform/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/home/shadeform/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/home/shadeform/miniforge3'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(cs593) '
+++ export PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ PATH=/home/shadeform/miniforge3/envs/cs593/bin:/home/shadeform/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+++ export CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ CONDA_PREFIX=/home/shadeform/miniforge3/envs/cs593
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=cs593
+++ CONDA_DEFAULT_ENV=cs593
+++ export 'CONDA_PROMPT_MODIFIER=(cs593) '
+++ CONDA_PROMPT_MODIFIER='(cs593) '
+++ export PYTHONNOUSERSITE=1
+++ PYTHONNOUSERSITE=1
+++ export CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ _CONDA_EXE=/home/shadeform/miniforge3/bin/conda
+++ export CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/home/shadeform/miniforge3/bin/python
+++ export _CONDA_ROOT=/home/shadeform/miniforge3
+++ _CONDA_ROOT=/home/shadeform/miniforge3
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ export PYTHONPATH=/home/shadeform/MetaFine-Challenge_CoRL
++ PYTHONPATH=/home/shadeform/MetaFine-Challenge_CoRL
++ trap 'echo "EVAL_DONE rc=$? $(date)" | tee ~/eval.done' EXIT
++ set -e
++ date
+Sat Dec  5 13:31:22 UTC 2026
++ python tools/run_eval.py --task grasp_move_mug --seeds eval/seeds/grasp_move_mug_100.json --policy-path outputs/t2_b0/checkpoints/020000/merged_model --tokenizer-path /home/shadeform/models/paligemma-3b-pt-224 --mode understanding --n-action-steps 25 --torch-seed 0 --note 't2 b0' --runs-dir eval_runs/pi0_grasp_move_mug_t2_b0
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shadeform/MetaFine-Challenge_CoRL/eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124
+config=/home/shadeform/MetaFine-Challenge_CoRL/eval/configs/grasp_move_mug.yaml
+policy=outputs/t2_b0/checkpoints/020000/merged_model
+seeds=100 from eval/seeds/grasp_move_mug_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/t2_b0/checkpoints/020000/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+understanding: 100%|██████████| 100/100 [36:03<00:00, 23.21s/it]
+understanding: 100%|██████████| 100/100 [36:03<00:00, 21.63s/it]
+[warn] missing: /home/shadeform/MetaFine-Challenge_CoRL/eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/official/perception_summary.json
+saved /home/shadeform/MetaFine-Challenge_CoRL/eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/official/understanding_summary.json
+Understanding SR=0.870
+per-variant: {'left': 0.83, 'right': 0.86, 'forward': 0.92}
+confusion: {'left': {'left': 84, 'none': 12, 'right': 3, 'forward': 1}, 'right': {'right': 87, 'none': 10, 'left': 3}, 'forward': {'forward': 91, 'none': 7, 'left': 2}}
+stage_hist: {'0': 37, '1': 2, '2': 261}
+[run_eval] 300 episodes -> /home/shadeform/MetaFine-Challenge_CoRL/eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/episodes.csv
+[run_eval] report -> /home/shadeform/MetaFine-Challenge_CoRL/eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/report.pdf
++ date
+Sat Dec  5 14:08:43 UTC 2026
+++ ls -d eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/
+++ tail -1
++ R=eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/
++ echo RUN_DIR=eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/
+RUN_DIR=eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/
++ python tools/choice_report.py eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/official/understanding_summary.json
+### grasp_move_mug (K=3, episodes) from eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/official/understanding_summary.json
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| grasp_move_mug (K=3) | 300 | 268 | 0 | 32 | 0.893 | 0.974 [0.947, 0.987] | 0.026 [0.013, 0.053] (7/268) | eval_runs/pi0_grasp_move_mug_t2_b0/2026-12-05_133124/official/understanding_summary.json |
+|   left | 100 | 86 | 0 | 14 | 0.860 | 0.965 [0.902, 0.988] | 0.035 [0.012, 0.098] (3/86) |  |
+|   right | 100 | 89 | 0 | 11 | 0.890 | 0.966 [0.906, 0.988] | 0.034 [0.012, 0.094] (3/89) |  |
+|   forward | 100 | 93 | 0 | 7 | 0.930 | 0.989 [0.942, 0.998] | 0.011 [0.002, 0.058] (1/93) |  |
+SR per instruction: left 0.830, right 0.860, forward 0.920; overall 0.870
+raw classifier confusion: {"left": {"left": 84, "none": 12, "right": 3, "forward": 1}, "right": {"right": 87, "none": 10, "left": 3}, "forward": {"forward": 91, "none": 7, "left": 2}}
+all: right 261 (off_axis_success 1) / true_wrong 7 / none 32 (ungrasped_bump 1, short_right 2)
+left: right 83 (off_axis_success 0) / true_wrong 3 / none 14 (ungrasped_bump 1, short_right 1)
+right: right 86 (off_axis_success 0) / true_wrong 3 / none 11 (ungrasped_bump 0, short_right 1)
+forward: right 92 (off_axis_success 1) / true_wrong 1 / none 7 (ungrasped_bump 0, short_right 0)
++ tee /home/shadeform/eval.done
+++ date
++ echo 'EVAL_DONE rc=0 Sat Dec  5 14:08:43 UTC 2026'
+EVAL_DONE rc=0 Sat Dec  5 14:08:43 UTC 2026

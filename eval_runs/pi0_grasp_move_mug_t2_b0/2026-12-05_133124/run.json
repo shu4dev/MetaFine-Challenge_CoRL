@@ -1,0 +1,73 @@
+{
+  "status": "done",
+  "task_id": "grasp_move_mug",
+  "mode": "understanding",
+  "policy": {
+    "path": "outputs/t2_b0/checkpoints/020000/merged_model",
+    "url": null,
+    "lora_base": null
+  },
+  "config_file": "/home/shadeform/MetaFine-Challenge_CoRL/eval/configs/grasp_move_mug.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "seeds_file": "eval/seeds/grasp_move_mug_100.json",
+  "eval_passthrough_args": [
+    "--tokenizer-path",
+    "/home/shadeform/models/paligemma-3b-pt-224",
+    "--torch-seed",
+    "0"
+  ],
+  "command": "/home/shadeform/miniforge3/envs/cs593/bin/python tools/run_eval.py --task grasp_move_mug --seeds eval/seeds/grasp_move_mug_100.json --policy-path outputs/t2_b0/checkpoints/020000/merged_model --tokenizer-path /home/shadeform/models/paligemma-3b-pt-224 --mode understanding --n-action-steps 25 --torch-seed 0 --note t2 b0 --runs-dir eval_runs/pi0_grasp_move_mug_t2_b0",
+  "git": {
+    "commit": "14157b38f30cc5cc38b265265968fafa0b7e0f36",
+    "dirty": true
+  },
+  "note": "t2 b0",
+  "started_utc": "2026-12-05T13:31:24+00:00",
+  "n_episodes": 300,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.87,
+      "per_variant_success_rate": {
+        "left": 0.83,
+        "right": 0.86,
+        "forward": 0.92
+      },
+      "confusion": {
+        "left": {
+          "left": 84,
+          "none": 12,
+          "right": 3,
+          "forward": 1
+        },
+        "right": {
+          "right": 87,
+          "none": 10,
+          "left": 3
+        },
+        "forward": {
+          "forward": 91,
+          "none": 7,
+          "left": 2
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.87,
+      "mean_stage_fraction": 0.8733333333333333,
+      "note": "two-stage: Behavior reports final SR + mean(stage_id/2)"
+    }
+  },
+  "finished_utc": "2026-12-05T14:08:39+00:00"
+}
