@@ -1,0 +1,71 @@
+{
+  "status": "done",
+  "task_id": "toggle_switch_table",
+  "mode": "understanding",
+  "policy": {
+    "path": "outputs/s1001/merged_model",
+    "url": null,
+    "lora_base": null
+  },
+  "config_file": "/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "rtc": true,
+  "rtc_max_guidance": 10.0,
+  "rtc_delay": 0,
+  "seeds_file": "eval/seeds/dev/toggle_switch_table_100.json",
+  "eval_passthrough_args": [
+    "--torch-seed",
+    "0",
+    "--tokenizer-path",
+    "/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224"
+  ],
+  "command": "/home/shu4/miniforge3/envs/cs593/bin/python tools/run_eval.py --task toggle_switch_table --seeds eval/seeds/dev/toggle_switch_table_100.json --policy-path outputs/s1001/merged_model --mode understanding --torch-seed 0 --n-action-steps 25 --rtc --runs-dir eval_runs/rtc-chunk-boundary --note rtc n=25 rtc --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224",
+  "git": {
+    "commit": "22fc725d6da8739a2ae616156d575c10cf034ab8",
+    "dirty": true
+  },
+  "note": "rtc n=25 rtc",
+  "started_utc": "2026-12-05T03:23:41+00:00",
+  "n_episodes": 200,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.29,
+      "per_variant_success_rate": {
+        "red": 0.37,
+        "blue": 0.21
+      },
+      "confusion": {
+        "red": {
+          "none": 36,
+          "blue": 24,
+          "red": 21,
+          "both": 19
+        },
+        "blue": {
+          "none": 63,
+          "both": 13,
+          "blue": 10,
+          "red": 14
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.29,
+      "mean_stage_fraction": null,
+      "note": "single-stage task: Behavior = final success rate"
+    }
+  },
+  "finished_utc": "2026-12-05T03:39:05+00:00"
+}
