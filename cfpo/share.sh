@@ -7,7 +7,7 @@
 #   bash cfpo/share.sh export-models              # maintainer: stage the LoRA adapters, print the upload command
 #   bash cfpo/share.sh export-data  <t3|t1>       # maintainer: build the data tarball (run.sh pack), print the upload
 #
-# Models travel as LoRA adapters (about 1 GB for all six) and are merged locally, in order, on top of the public
+# Models travel as LoRA adapters (about 1.4 GB for all eight) and are merged locally, in order, on top of the public
 # lerobot/pi0_base (CPU, about 2 minutes and 16 GB of RAM per merge). bf16 rounding in the merge differs slightly
 # between machines, so a locally merged model can differ from the evaluated one by about 1e-4 in a few weights.
 # Store: HF_MODELS (default cs593-metafine/checkpoints, model repo) and HF_DATA (cs593-metafine/artifacts, dataset
@@ -23,10 +23,12 @@ PI0_REV=26b99b9439acb1e352439e34ee9c67af0d76efa3
 MODELS=(
   "t3_b0:pi0_base:outputs/lora_pi0_toggle_switch_table_s1000/checkpoints/020000"   # T3 BC baseline
   "t3_p:t3_b0:outputs/t3_c27@ts2000/checkpoints/010000"                            # T3 P, training seed 2000
-  "t3_d:t3_p:outputs/t3_aimpilot_D/checkpoints/002000"                             # T3 D (final), training seed 2000
+  "t3_d:t3_p:outputs/t3_aimpilot_D/checkpoints/002000"                             # T3 D, training seed 2000
+  "t3_c38:t3_p:outputs/t3_c38/checkpoints/002000"                                  # T3 C38 (final): D with 983 aim chunks
   "t1_b0_10k:pi0_base:outputs/t1_b0/checkpoints/010000"                            # T1 BC at 10k (P's base)
   "t1_b0:pi0_base:outputs/t1_b0/checkpoints/020000"                                # T1 BC baseline
-  "t1_p:t1_b0_10k:outputs/t1_p/checkpoints/010000"                                 # T1 P (final)
+  "t1_p:t1_b0_10k:outputs/t1_p/checkpoints/010000"                                 # T1 P
+  "t1_aimd:t1_p:outputs/t1_aimD/checkpoints/002000"                                # T1 aimD (final): P + cap aim-correction BC
 )
 FILES=(adapter_model.safetensors config.json policy_preprocessor.json policy_postprocessor.json
   policy_preprocessor_step_5_normalizer_processor.safetensors policy_postprocessor_step_0_unnormalizer_processor.safetensors)
