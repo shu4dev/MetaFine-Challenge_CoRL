@@ -3,6 +3,7 @@
     python cfpo/util.py lora PT CKPT       # put the LoRA saved by look/pref_loss.py (PREF_SAVE_AT) into CKPT/pretrained_model
     python cfpo/util.py check PAIRS ROOT   # the pair list's indices point at episode starts of ROOT's datasets
     python cfpo/util.py summary TASK RUNS  # per-model table from RUNS (name <tab> run folder, one line per evaluation)
+    python cfpo/util.py gain TASK RUNS     # accuracy and gain vs B0 / P with scene-bootstrap intervals (RUNS as above)
 
 Why `lora`: look/pref_loss.py saves the LoRA at the START of step N (the model after N - 1 updates), and that is the
 reported model. lerobot's own checkpoint at step N has one update more. The checkpoint folder is kept for its
@@ -85,5 +86,35 @@ def summary(task, runs):
           "sliders moved and counted as success (T3 only). acc = right / (right + wrong) among single choices.")
 
 
+def gain(task, runs, n_boot=2000):
+    """Markdown table per model: SR, outcome counts, acc = right / (right + wrong), gain = (acc - B0) / (P - B0), with
+    95% intervals from n_boot resamples of the scenes (seeds; the same resample for every model), and the flags of
+    plans/weight-space-word-direction.md. RUNS: name <tab> run folder, one line per model; B0 and P are required."""
+    runs = dict(line.split("\t")[:2] for line in Path(runs).read_text().splitlines() if line.strip())
+    es = {m: outcomes(task, d) for m, d in runs.items()}
+    seeds = np.sort(es["B0"].seed.unique())
+    for m, e in es.items():
+        assert len(e) == len(es["B0"]) and set(e.seed) == set(seeds), f"{m} ran other scenes than B0"
+    count = {m: {o: e[e.outcome == o].groupby("seed").size().reindex(seeds, fill_value=0).to_numpy()
+                 for o in ("right", "wrong")} for m, e in es.items()}
+    idx = np.random.default_rng(0).integers(0, len(seeds), (int(n_boot), len(seeds)))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        boot = {m: c["right"][idx].sum(1) / (c["right"][idx].sum(1) + c["wrong"][idx].sum(1)) for m, c in count.items()}
+        acc = {m: c["right"].sum() / max(c["right"].sum() + c["wrong"].sum(), 1) for m, c in count.items()}
+        bgain = {m: (b - boot["B0"]) / (boot["P"] - boot["B0"]) for m, b in boot.items()}
+    ci = lambda x: "[{:.2f}, {:.2f}]".format(*np.nanpercentile(x, [2.5, 97.5]))
+    b0 = es["B0"]
+    sr0, none0 = b0.success.mean(), (b0.outcome == "none").mean()
+    print("| arm | SR | right / wrong / both / none | accuracy [95% CI] | gain [95% CI] | flags |\n|---|---|---|---|---|---|")
+    for m, e in es.items():
+        n = {o: int((e.outcome == o).sum()) for o in ("right", "wrong", "both", "none")}
+        g = (acc[m] - acc["B0"]) / (acc["P"] - acc["B0"])
+        flags = (["LOW-SAMPLE"] if n["right"] + n["wrong"] < 60 else []) + \
+                (["COLLAPSED"] if e.success.mean() < sr0 - 0.15 or n["none"] / len(e) > none0 + 0.15 else [])
+        gtxt = f"{g:.2f}" + ("" if m in ("B0", "P") else f" {ci(bgain[m])}")
+        print(f"| {m} | {e.success.mean():.3f} | {n['right']} / {n['wrong']} / {n['both']} / {n['none']} | "
+              f"{acc[m]:.3f} {ci(boot[m])} | {gtxt} | {', '.join(flags) or '-'} |")
+
+
 if __name__ == "__main__":
-    {"lora": lora, "check": check, "summary": summary}[sys.argv[1]](*sys.argv[2:])
+    {"lora": lora, "check": check, "summary": summary, "gain": gain}[sys.argv[1]](*sys.argv[2:])
