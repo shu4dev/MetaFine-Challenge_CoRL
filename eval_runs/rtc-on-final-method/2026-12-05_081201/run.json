@@ -1,0 +1,72 @@
+{
+  "status": "done",
+  "task_id": "toggle_switch_table",
+  "mode": "understanding",
+  "policy": {
+    "path": "/home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d",
+    "url": null,
+    "lora_base": null
+  },
+  "config_file": "/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "rtc": true,
+  "rtc_max_guidance": 1.0,
+  "rtc_delay": 0,
+  "seeds_file": "dagger/jobs/test3_seeds_200.json",
+  "eval_passthrough_args": [
+    "--n-seeds",
+    "100",
+    "--torch-seed",
+    "0",
+    "--tokenizer-path",
+    "/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224"
+  ],
+  "command": "/home/shu4/miniforge3/envs/cs593/bin/python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json --n-seeds 100 --policy-path /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d --mode understanding --torch-seed 0 --n-action-steps 25 --rtc --rtc-max-guidance 1.0 --runs-dir eval_runs/rtc-on-final-method --note D n=25 rtc W=1 --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224",
+  "git": {
+    "commit": "20b96dd4fb354d59e9846ffd4681f9dd9bad51ae",
+    "dirty": true
+  },
+  "note": "D n=25 rtc W=1",
+  "started_utc": "2026-12-05T13:12:01+00:00",
+  "n_episodes": 200,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.645,
+      "per_variant_success_rate": {
+        "red": 0.69,
+        "blue": 0.6
+      },
+      "confusion": {
+        "red": {
+          "none": 21,
+          "red": 67,
+          "both": 12
+        },
+        "blue": {
+          "blue": 60,
+          "none": 22,
+          "both": 16,
+          "red": 2
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.645,
+      "mean_stage_fraction": null,
+      "note": "single-stage task: Behavior = final success rate"
+    }
+  },
+  "finished_utc": "2026-12-05T13:30:30+00:00"
+}

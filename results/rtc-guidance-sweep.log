@@ -1,0 +1,1482 @@
+# rtc-guidance-sweep run log (plans/rtc-guidance-sweep.md), corallab4 RTX 3090, worktree /home/shu4/Workspace/MetaFine/wt-rtc
+# Dec 4-5, 2026
+
+== Step 1: code
+corallab4 worktree was at 22fc725 with untracked copies of the 20 small run files committed in cae1c8c (run.json, config.yaml, seeds.json, episodes.csv, official/metafine_report.json of the parent's four folders).
+Moved (not deleted) to /home/shu4/Workspace/MetaFine/wt-rtc-moved-aside/<same paths>; git pull --ff-only -> cae1c8c; cmp of every moved copy against the pulled file: 20 same, 0 different.
+tools/boundary_jerk.py edited on the Mac, commit 20b96dd (pushed), git pull on corallab4 at 23:48. The first sweep run (n=10 W=0.5) started 23:46 under cae1c8c, the other seven under 20b96dd; tools/run_eval.py is identical in both (git diff cae1c8c 20b96dd touches only tools/boundary_jerk.py).
+Check: the new script on the parent's four folders reproduces results/rtc-chunk-boundary.md Tables R1 (medians) and R2 exactly:
+python tools/boundary_jerk.py eval_runs/rtc-chunk-boundary/{2026-12-04_221153,2026-12-04_222341,2026-12-04_223907,2026-12-04_225909}
+Table R1 (roughness, ratio and completion time: medians over each arm's solved episodes)
+
+| n | W | SR [95% CI] | right / wrong / both / none | boundary | interior | overall | boundary/interior | completion time s |
+|---|---|---|---|---|---|---|---|---|
+| 25 | 0 | 0.600 [0.531, 0.665] | 54 / 59 / 72 / 15 | 0.0491 | 0.0094 | 0.0119 | 5.63 | 4.50 |
+| 25 | 10 | 0.290 [0.232, 0.356] | 31 / 38 / 32 / 99 | 0.0046 | 0.0092 | 0.0090 | 0.58 | 4.25 |
+| 10 | 0 | 0.545 [0.476, 0.613] | 60 / 58 / 54 / 28 | 0.0396 | 0.0092 | 0.0165 | 4.51 | 4.55 |
+| 10 | 10 | 0.450 [0.383, 0.519] | 49 / 34 / 57 / 60 | 0.0062 | 0.0072 | 0.0089 | 0.99 | 4.45 |
+
+Table R2 (RTC vs the control with the same n and seeds file, on episodes both solve; boundary statistics leave out T <= n)
+
+| pair | boundary median ctrl -> RTC | change (paired medians) | change (means) | Wilcoxon p | paired episodes (boundary) | boundary/interior ctrl -> RTC | SR diff [95% CI] | boundary mean abs(a) ratio | completion time change | criteria met | PARTIAL screen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| n=25, W=10 vs n=25, control | 0.0417 -> 0.0042 | -89.9% | -87.2% | 5.7e-14 | 45 (45) | 5.70 -> 0.50 | -0.310 [-0.390, -0.230] | 1.06 | -3.4% | no: SR drop <= 0.07 | no |
+| n=10, W=10 vs n=10, control | 0.0396 -> 0.0061 | -84.6% | -72.9% | 2.5e-10 | 55 (55) | 4.68 -> 0.91 | -0.095 [-0.185, +0.000] | 1.03 | -4.3% | no: SR drop <= 0.07 | yes |
+
+Candidate: none
+n=10, W=10 vs n=25 control: SR 0.450 vs 0.600; overall roughness (paired medians, 69 both solved) 0.0092 vs 0.0111; beats on both: no
+
+== Step 2: eight dev evaluations (2 at a time)
+GPU before launch (23:44): 831 MiB used (Xorg, gnome-shell, sunshine 264 MiB, desktop apps), 0% util, no compute job.
+Queue logs/sweep.queue (n W, longest first): 10 0.5 / 10 1.0 / 10 2.5 / 10 5.0 / 25 0.5 / 25 1.0 / 25 2.5 / 25 5.0. Worker script logs/sweep_worker.sh (each worker pops the next line under flock):
+#!/bin/bash
+# one worker of the rtc-guidance-sweep dev queue; several workers share logs/sweep.queue
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+cd /home/shu4/Workspace/MetaFine/wt-rtc
+while :; do
+  job=$(flock logs/sweep.lock bash -c "l=\$(head -1 logs/sweep.queue); sed -i 1d logs/sweep.queue; echo \"\$l\"")
+  [ -z "$job" ] && break
+  set -- $job; n=$1; w=$2; L=logs/sweep_n${n}_W${w}.log
+  t0=$(date +%s)
+  python tools/run_eval.py --task toggle_switch_table --seeds eval/seeds/dev/toggle_switch_table_100.json --policy-path outputs/s1001/merged_model --mode understanding --torch-seed 0 --n-action-steps $n --rtc --rtc-max-guidance $w --runs-dir eval_runs/rtc-guidance-sweep --note "rtc sweep n=$n W=$w" --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 > $L 2>&1
+  rc=$?
+  echo "$(date -Is) worker $WORKER arm n=$n W=$w rc=$rc wall_s=$(($(date +%s)-t0)) $(grep -m1 "run folder:" $L) $(grep "Understanding SR" $L)" >> logs/sweep.status
+done
+echo "$(date -Is) worker $WORKER DONE" >> logs/sweep.status
+Launch: WORKER=1 nohup bash logs/sweep_worker.sh > logs/sweep_worker1.out 2>&1 &  (23:46:15); GPU monitor: nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv,noheader -l 2 > logs/sweep_gpu.csv
+Peak GPU memory of one evaluation while its episodes ran (n=10 W=0.5, scenes 1-3, 2 s samples): total 8756 MiB = 831 baseline + 7925 MiB; nvidia-smi --query-compute-apps: run_eval process 7900 MiB.
+Limit 24576 - 2048 = 22528 MiB: two evals need 831 + 2 x 7925 = 16681 MiB, three need 24606 MiB -> concurrency 2. Worker 2 started 23:47:51; total then 16681 MiB as predicted.
+GPU memory, max total per 10 min (logs/sweep_gpu.csv, 3545 samples): 23:40 16681; 23:50 16681; 00:00 23474; 00:10 23367; 00:20 23285; 00:30 22824; 00:40 21977; 00:50 16483; 01:00 16474; 01:10-01:40 16471.
+00:03-00:44: another process, not ours and not identified (the desktop session was active; Slack's font cache was written at that time), held an extra 5-7 GB. Peak total 23474 of 24576 MiB; no OOM; all eight runs rc=0. Per-scene time with two evals: ~17.5 s at n=10 vs ~14 s alone.
+--- logs/sweep.status
+2026-12-05T00:21:48-05:00 worker 1 arm n=10 W=0.5 rc=0 wall_s=2134 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234615 Understanding SR=0.570
+2026-12-05T00:24:13-05:00 worker 2 arm n=10 W=1.0 rc=0 wall_s=2183 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234751 Understanding SR=0.580
+2026-12-05T01:04:56-05:00 worker 1 arm n=10 W=2.5 rc=0 wall_s=2588 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002150 Understanding SR=0.405
+2026-12-05T01:05:23-05:00 worker 2 arm n=10 W=5.0 rc=0 wall_s=2470 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002414 Understanding SR=0.415
+2026-12-05T01:23:57-05:00 worker 1 arm n=25 W=0.5 rc=0 wall_s=1141 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010457 Understanding SR=0.555
+2026-12-05T01:24:02-05:00 worker 2 arm n=25 W=1.0 rc=0 wall_s=1119 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010524 Understanding SR=0.555
+2026-12-05T01:42:44-05:00 worker 2 arm n=25 W=5.0 rc=0 wall_s=1122 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012403 Understanding SR=0.340
+2026-12-05T01:42:44-05:00 worker 2 DONE
+2026-12-05T01:42:55-05:00 worker 1 arm n=25 W=2.5 rc=0 wall_s=1138 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012359 Understanding SR=0.340
+2026-12-05T01:42:55-05:00 worker 1 DONE
+
+== Step 3-4: analysis (corallab4)
+python tools/boundary_jerk.py eval_runs/rtc-chunk-boundary/2026-12-04_221153 eval_runs/rtc-guidance-sweep/{2026-12-05_010457,2026-12-05_010524,2026-12-05_012359,2026-12-05_012403} eval_runs/rtc-chunk-boundary/{2026-12-04_222341,2026-12-04_223907} eval_runs/rtc-guidance-sweep/{2026-12-04_234615,2026-12-04_234751,2026-12-05_002150,2026-12-05_002414} eval_runs/rtc-chunk-boundary/2026-12-04_225909
+Table R1 (roughness, ratio and completion time: medians over each arm's solved episodes)
+
+| n | W | SR [95% CI] | right / wrong / both / none | boundary | interior | overall | boundary/interior | completion time s |
+|---|---|---|---|---|---|---|---|---|
+| 25 | 0 | 0.600 [0.531, 0.665] | 54 / 59 / 72 / 15 | 0.0491 | 0.0094 | 0.0119 | 5.63 | 4.50 |
+| 25 | 0.5 | 0.555 [0.486, 0.622] | 56 / 51 / 72 / 21 | 0.0387 | 0.0080 | 0.0109 | 4.77 | 4.65 |
+| 25 | 1 | 0.555 [0.486, 0.622] | 55 / 50 / 69 / 26 | 0.0293 | 0.0064 | 0.0088 | 3.68 | 4.55 |
+| 25 | 2.5 | 0.340 [0.278, 0.408] | 35 / 36 / 40 / 89 | 0.0079 | 0.0094 | 0.0090 | 0.97 | 4.30 |
+| 25 | 5 | 0.340 [0.278, 0.408] | 33 / 21 / 41 / 105 | 0.0060 | 0.0101 | 0.0095 | 0.77 | 4.20 |
+| 25 | 10 | 0.290 [0.232, 0.356] | 31 / 38 / 32 / 99 | 0.0046 | 0.0092 | 0.0090 | 0.58 | 4.25 |
+| 10 | 0 | 0.545 [0.476, 0.613] | 60 / 58 / 54 / 28 | 0.0396 | 0.0092 | 0.0165 | 4.51 | 4.55 |
+| 10 | 0.5 | 0.570 [0.501, 0.637] | 65 / 51 / 63 / 21 | 0.0317 | 0.0075 | 0.0126 | 3.98 | 4.78 |
+| 10 | 1 | 0.580 [0.511, 0.646] | 62 / 54 / 65 / 19 | 0.0269 | 0.0084 | 0.0127 | 3.08 | 4.60 |
+| 10 | 2.5 | 0.405 [0.339, 0.474] | 38 / 40 / 53 / 69 | 0.0113 | 0.0056 | 0.0069 | 1.87 | 4.50 |
+| 10 | 5 | 0.415 [0.349, 0.484] | 35 / 32 / 58 / 75 | 0.0077 | 0.0065 | 0.0075 | 1.16 | 4.35 |
+| 10 | 10 | 0.450 [0.383, 0.519] | 49 / 34 / 57 / 60 | 0.0062 | 0.0072 | 0.0089 | 0.99 | 4.45 |
+
+Table R2 (RTC vs the control with the same n and seeds file, on episodes both solve; boundary statistics leave out T <= n)
+
+| pair | boundary median ctrl -> RTC | change (paired medians) | change (means) | Wilcoxon p | paired episodes (boundary) | boundary/interior ctrl -> RTC | SR diff [95% CI] | boundary mean abs(a) ratio | completion time change | criteria met | PARTIAL screen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| n=25, W=0.5 vs n=25, control | 0.0483 -> 0.0392 | -18.8% | -21.4% | 1.5e-05 | 88 (88) | 5.48 -> 4.76 | -0.045 [-0.120, +0.020] | 0.93 | +3.3% | no: roughness >= 30% lower | no |
+| n=25, W=1 vs n=25, control | 0.0473 -> 0.0286 | -39.5% | -41.3% | 2.9e-11 | 86 (86) | 5.49 -> 3.71 | -0.045 [-0.120, +0.030] | 0.84 | +1.7% | yes | yes |
+| n=25, W=2.5 vs n=25, control | 0.0417 -> 0.0077 | -81.5% | -74.0% | 1.4e-14 | 47 (47) | 5.70 -> 1.03 | -0.260 [-0.340, -0.180] | 0.93 | +0.0% | no: SR drop <= 0.07 | no |
+| n=25, W=5 vs n=25, control | 0.0420 -> 0.0062 | -85.3% | -75.1% | 1.2e-09 | 52 (52) | 5.71 -> 0.87 | -0.260 [-0.345, -0.180] | 0.92 | -3.4% | no: SR drop <= 0.07 | no |
+| n=25, W=10 vs n=25, control | 0.0417 -> 0.0042 | -89.9% | -87.2% | 5.7e-14 | 45 (45) | 5.70 -> 0.50 | -0.310 [-0.390, -0.230] | 1.06 | -3.4% | no: SR drop <= 0.07 | no |
+| n=10, W=0.5 vs n=10, control | 0.0398 -> 0.0320 | -19.6% | -20.4% | 1.5e-06 | 87 (87) | 4.46 -> 4.02 | +0.025 [-0.045, +0.095] | 0.96 | +4.3% | no: roughness >= 30% lower | no |
+| n=10, W=1 vs n=10, control | 0.0375 -> 0.0259 | -31.0% | -32.5% | 9.9e-11 | 92 (92) | 4.49 -> 3.01 | +0.035 [-0.025, +0.100] | 0.97 | +1.1% | yes | yes |
+| n=10, W=2.5 vs n=10, control | 0.0359 -> 0.0112 | -68.7% | -62.4% | 1.1e-10 | 61 (61) | 4.68 -> 1.85 | -0.140 [-0.220, -0.065] | 0.99 | -1.1% | no: SR drop <= 0.07 | no |
+| n=10, W=5 vs n=10, control | 0.0360 -> 0.0074 | -79.4% | -71.2% | 7.1e-11 | 57 (57) | 5.36 -> 1.22 | -0.130 [-0.220, -0.040] | 1.07 | -5.5% | no: SR drop <= 0.07 | no |
+| n=10, W=10 vs n=10, control | 0.0396 -> 0.0061 | -84.6% | -72.9% | 2.5e-10 | 55 (55) | 4.68 -> 0.91 | -0.095 [-0.185, +0.000] | 1.03 | -4.3% | no: SR drop <= 0.07 | yes |
+
+Candidate: n=10, W=1 (SR diff +0.035)
+n=10, W=0.5 vs n=25 control: SR 0.570 vs 0.600; overall roughness (paired medians, 89 both solved) 0.0127 vs 0.0114; beats on both: no
+n=10, W=1 vs n=25 control: SR 0.580 vs 0.600; overall roughness (paired medians, 86 both solved) 0.0127 vs 0.0121; beats on both: no
+n=10, W=2.5 vs n=25 control: SR 0.405 vs 0.600; overall roughness (paired medians, 64 both solved) 0.0068 vs 0.0103; beats on both: no
+n=10, W=5 vs n=25 control: SR 0.415 vs 0.600; overall roughness (paired medians, 61 both solved) 0.0063 vs 0.0088; beats on both: no
+n=10, W=10 vs n=25 control: SR 0.450 vs 0.600; overall roughness (paired medians, 69 both solved) 0.0092 vs 0.0111; beats on both: no
+
+--- sweep_n10_W0.5.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234615
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:14<23:08, 14.03s/it]
+understanding:   2%|▏         | 2/100 [00:27<22:48, 13.97s/it]
+understanding:   3%|▎         | 3/100 [00:41<22:16, 13.78s/it]
+understanding:   4%|▍         | 4/100 [00:54<21:28, 13.42s/it]
+understanding:   5%|▌         | 5/100 [01:07<21:17, 13.45s/it]
+understanding:   6%|▌         | 6/100 [01:21<21:10, 13.52s/it]
+understanding:   7%|▋         | 7/100 [01:28<17:43, 11.43s/it]
+understanding:   8%|▊         | 8/100 [01:34<14:59,  9.78s/it]
+understanding:   9%|▉         | 9/100 [02:00<22:14, 14.67s/it]
+understanding:  10%|█         | 10/100 [02:19<23:58, 15.99s/it]
+understanding:  11%|█         | 11/100 [02:28<20:28, 13.80s/it]
+understanding:  12%|█▏        | 12/100 [02:35<17:24, 11.87s/it]
+understanding:  13%|█▎        | 13/100 [02:52<19:30, 13.45s/it]
+understanding:  14%|█▍        | 14/100 [03:10<21:06, 14.73s/it]
+understanding:  15%|█▌        | 15/100 [03:20<18:51, 13.31s/it]
+understanding:  16%|█▌        | 16/100 [03:33<18:45, 13.40s/it]
+understanding:  17%|█▋        | 17/100 [03:43<16:55, 12.23s/it]
+understanding:  18%|█▊        | 18/100 [04:00<18:43, 13.71s/it]
+understanding:  19%|█▉        | 19/100 [04:19<20:36, 15.27s/it]
+understanding:  20%|██        | 20/100 [04:29<18:16, 13.71s/it]
+understanding:  21%|██        | 21/100 [04:47<19:34, 14.87s/it]
+understanding:  22%|██▏       | 22/100 [05:04<20:05, 15.46s/it]
+understanding:  23%|██▎       | 23/100 [05:21<20:34, 16.03s/it]
+understanding:  24%|██▍       | 24/100 [05:38<20:48, 16.43s/it]
+understanding:  25%|██▌       | 25/100 [05:51<19:02, 15.24s/it]
+understanding:  26%|██▌       | 26/100 [06:17<23:00, 18.65s/it]
+understanding:  27%|██▋       | 27/100 [06:35<22:24, 18.41s/it]
+understanding:  28%|██▊       | 28/100 [06:52<21:34, 17.98s/it]
+understanding:  29%|██▉       | 29/100 [07:11<21:41, 18.32s/it]
+understanding:  30%|███       | 30/100 [07:38<24:16, 20.81s/it]
+understanding:  31%|███       | 31/100 [07:57<23:19, 20.29s/it]
+understanding:  32%|███▏      | 32/100 [08:24<25:10, 22.22s/it]
+understanding:  33%|███▎      | 33/100 [08:40<22:43, 20.35s/it]
+understanding:  34%|███▍      | 34/100 [08:57<21:31, 19.57s/it]
+understanding:  35%|███▌      | 35/100 [09:25<23:45, 21.93s/it]
+understanding:  36%|███▌      | 36/100 [09:48<23:41, 22.21s/it]
+understanding:  37%|███▋      | 37/100 [10:08<22:48, 21.72s/it]
+understanding:  38%|███▊      | 38/100 [10:36<24:16, 23.50s/it]
+understanding:  39%|███▉      | 39/100 [10:54<22:13, 21.86s/it]
+understanding:  40%|████      | 40/100 [11:21<23:33, 23.55s/it]
+understanding:  41%|████      | 41/100 [11:43<22:35, 22.97s/it]
+understanding:  42%|████▏     | 42/100 [12:00<20:32, 21.26s/it]
+understanding:  43%|████▎     | 43/100 [12:21<20:07, 21.19s/it]
+understanding:  44%|████▍     | 44/100 [12:40<19:06, 20.47s/it]
+understanding:  45%|████▌     | 45/100 [12:48<15:20, 16.73s/it]
+understanding:  46%|████▌     | 46/100 [13:06<15:14, 16.93s/it]
+understanding:  47%|████▋     | 47/100 [13:14<12:42, 14.38s/it]
+understanding:  48%|████▊     | 48/100 [13:28<12:18, 14.20s/it]
+understanding:  49%|████▉     | 49/100 [13:46<13:05, 15.41s/it]
+understanding:  50%|█████     | 50/100 [13:58<11:52, 14.24s/it]
+understanding:  51%|█████     | 51/100 [14:08<10:38, 13.03s/it]
+understanding:  52%|█████▏    | 52/100 [14:34<13:39, 17.07s/it]
+understanding:  53%|█████▎    | 53/100 [14:43<11:23, 14.55s/it]
+understanding:  54%|█████▍    | 54/100 [15:05<12:57, 16.89s/it]
+understanding:  55%|█████▌    | 55/100 [15:35<15:37, 20.83s/it]
+understanding:  56%|█████▌    | 56/100 [16:02<16:33, 22.58s/it]
+understanding:  57%|█████▋    | 57/100 [16:19<15:01, 20.97s/it]
+understanding:  58%|█████▊    | 58/100 [16:29<12:22, 17.67s/it]
+understanding:  59%|█████▉    | 59/100 [17:10<16:45, 24.51s/it]
+understanding:  60%|██████    | 60/100 [17:36<16:44, 25.11s/it]
+understanding:  61%|██████    | 61/100 [18:04<16:54, 26.01s/it]
+understanding:  62%|██████▏   | 62/100 [18:46<19:24, 30.63s/it]
+understanding:  63%|██████▎   | 63/100 [19:14<18:27, 29.92s/it]
+understanding:  64%|██████▍   | 64/100 [19:43<17:43, 29.54s/it]
+understanding:  65%|██████▌   | 65/100 [20:35<21:09, 36.27s/it]
+understanding:  66%|██████▌   | 66/100 [20:48<16:44, 29.55s/it]
+understanding:  67%|██████▋   | 67/100 [21:01<13:27, 24.46s/it]
+understanding:  68%|██████▊   | 68/100 [21:30<13:44, 25.77s/it]
+understanding:  69%|██████▉   | 69/100 [22:04<14:40, 28.39s/it]
+understanding:  70%|███████   | 70/100 [22:49<16:36, 33.23s/it]
+understanding:  71%|███████   | 71/100 [23:13<14:42, 30.42s/it]
+understanding:  72%|███████▏  | 72/100 [23:40<13:42, 29.36s/it]
+understanding:  73%|███████▎  | 73/100 [23:50<10:40, 23.74s/it]
+understanding:  74%|███████▍  | 74/100 [24:02<08:46, 20.23s/it]
+understanding:  75%|███████▌  | 75/100 [24:32<09:38, 23.14s/it]
+understanding:  76%|███████▌  | 76/100 [25:13<11:19, 28.32s/it]
+understanding:  77%|███████▋  | 77/100 [25:56<12:35, 32.84s/it]
+understanding:  78%|███████▊  | 78/100 [26:22<11:20, 30.92s/it]
+understanding:  79%|███████▉  | 79/100 [26:48<10:15, 29.31s/it]
+understanding:  80%|████████  | 80/100 [26:59<07:57, 23.90s/it]
+understanding:  81%|████████  | 81/100 [27:10<06:18, 19.95s/it]
+understanding:  82%|████████▏ | 82/100 [27:27<05:41, 18.95s/it]
+understanding:  83%|████████▎ | 83/100 [27:40<04:56, 17.44s/it]
+understanding:  84%|████████▍ | 84/100 [27:51<04:05, 15.33s/it]
+understanding:  85%|████████▌ | 85/100 [28:05<03:45, 15.01s/it]
+understanding:  86%|████████▌ | 86/100 [28:34<04:28, 19.17s/it]
+understanding:  87%|████████▋ | 87/100 [29:02<04:45, 21.94s/it]
+understanding:  88%|████████▊ | 88/100 [29:28<04:37, 23.13s/it]
+understanding:  89%|████████▉ | 89/100 [29:55<04:27, 24.31s/it]
+understanding:  90%|█████████ | 90/100 [30:15<03:48, 22.84s/it]
+understanding:  91%|█████████ | 91/100 [30:39<03:29, 23.33s/it]
+understanding:  92%|█████████▏| 92/100 [31:05<03:12, 24.02s/it]
+understanding:  93%|█████████▎| 93/100 [31:32<02:53, 24.80s/it]
+understanding:  94%|█████████▍| 94/100 [32:00<02:34, 25.81s/it]
+understanding:  95%|█████████▌| 95/100 [32:29<02:13, 26.76s/it]
+understanding:  96%|█████████▌| 96/100 [32:59<01:50, 27.71s/it]
+understanding:  97%|█████████▋| 97/100 [33:25<01:21, 27.29s/it]
+understanding:  98%|█████████▊| 98/100 [34:05<01:02, 31.22s/it]
+understanding:  99%|█████████▉| 99/100 [34:19<00:25, 25.89s/it]
+understanding: 100%|██████████| 100/100 [34:47<00:00, 26.45s/it]
+understanding: 100%|██████████| 100/100 [34:47<00:00, 20.87s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234615/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234615/official/understanding_summary.json
+Understanding SR=0.570
+per-variant: {'red': 0.57, 'blue': 0.57}
+confusion: {'red': {'blue': 24, 'red': 33, 'both': 30, 'none': 13}, 'blue': {'blue': 32, 'none': 8, 'red': 27, 'both': 33}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234615/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234615/report.pdf
+--- sweep_n10_W1.0.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234751
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:18<31:06, 18.85s/it]
+understanding:   2%|▏         | 2/100 [00:36<29:43, 18.20s/it]
+understanding:   3%|▎         | 3/100 [00:54<29:34, 18.29s/it]
+understanding:   4%|▍         | 4/100 [01:12<28:32, 17.84s/it]
+understanding:   5%|▌         | 5/100 [01:28<27:38, 17.46s/it]
+understanding:   6%|▌         | 6/100 [01:46<27:09, 17.34s/it]
+understanding:   7%|▋         | 7/100 [01:53<22:03, 14.23s/it]
+understanding:   8%|▊         | 8/100 [02:01<18:40, 12.18s/it]
+understanding:   9%|▉         | 9/100 [02:19<21:02, 13.87s/it]
+understanding:  10%|█         | 10/100 [02:37<22:43, 15.15s/it]
+understanding:  11%|█         | 11/100 [02:45<19:20, 13.04s/it]
+understanding:  12%|█▏        | 12/100 [02:53<17:01, 11.60s/it]
+understanding:  13%|█▎        | 13/100 [03:01<15:10, 10.47s/it]
+understanding:  14%|█▍        | 14/100 [03:20<18:34, 12.96s/it]
+understanding:  15%|█▌        | 15/100 [03:47<24:12, 17.08s/it]
+understanding:  16%|█▌        | 16/100 [04:07<25:21, 18.11s/it]
+understanding:  17%|█▋        | 17/100 [04:15<21:00, 15.18s/it]
+understanding:  18%|█▊        | 18/100 [04:24<18:08, 13.27s/it]
+understanding:  19%|█▉        | 19/100 [04:51<23:24, 17.34s/it]
+understanding:  20%|██        | 20/100 [05:09<23:29, 17.62s/it]
+understanding:  21%|██        | 21/100 [05:27<23:17, 17.69s/it]
+understanding:  22%|██▏       | 22/100 [05:34<18:49, 14.49s/it]
+understanding:  23%|██▎       | 23/100 [05:42<16:03, 12.52s/it]
+understanding:  24%|██▍       | 24/100 [06:00<17:42, 13.99s/it]
+understanding:  25%|██▌       | 25/100 [06:11<16:33, 13.24s/it]
+understanding:  26%|██▌       | 26/100 [06:38<21:20, 17.30s/it]
+understanding:  27%|██▋       | 27/100 [06:55<21:05, 17.33s/it]
+understanding:  28%|██▊       | 28/100 [07:12<20:42, 17.25s/it]
+understanding:  29%|██▉       | 29/100 [07:31<20:47, 17.57s/it]
+understanding:  30%|███       | 30/100 [07:54<22:22, 19.18s/it]
+understanding:  31%|███       | 31/100 [08:03<18:33, 16.14s/it]
+understanding:  32%|███▏      | 32/100 [08:30<22:07, 19.53s/it]
+understanding:  33%|███▎      | 33/100 [08:40<18:45, 16.80s/it]
+understanding:  34%|███▍      | 34/100 [09:00<19:13, 17.48s/it]
+understanding:  35%|███▌      | 35/100 [09:27<22:15, 20.55s/it]
+understanding:  36%|███▌      | 36/100 [09:47<21:37, 20.27s/it]
+understanding:  37%|███▋      | 37/100 [10:07<21:07, 20.12s/it]
+understanding:  38%|███▊      | 38/100 [10:15<17:04, 16.52s/it]
+understanding:  39%|███▉      | 39/100 [10:33<17:21, 17.07s/it]
+understanding:  40%|████      | 40/100 [10:51<17:17, 17.29s/it]
+understanding:  41%|████      | 41/100 [11:11<17:45, 18.05s/it]
+understanding:  42%|████▏     | 42/100 [11:37<19:58, 20.66s/it]
+understanding:  43%|████▎     | 43/100 [11:57<19:26, 20.47s/it]
+understanding:  44%|████▍     | 44/100 [12:15<18:20, 19.66s/it]
+understanding:  45%|████▌     | 45/100 [12:33<17:27, 19.05s/it]
+understanding:  46%|████▌     | 46/100 [12:41<14:16, 15.87s/it]
+understanding:  47%|████▋     | 47/100 [12:51<12:22, 14.01s/it]
+understanding:  48%|████▊     | 48/100 [12:58<10:26, 12.05s/it]
+understanding:  49%|████▉     | 49/100 [13:25<13:58, 16.45s/it]
+understanding:  50%|█████     | 50/100 [13:47<14:59, 17.98s/it]
+understanding:  51%|█████     | 51/100 [13:57<12:45, 15.62s/it]
+understanding:  52%|█████▏    | 52/100 [14:24<15:10, 18.96s/it]
+understanding:  53%|█████▎    | 53/100 [14:33<12:38, 16.15s/it]
+understanding:  54%|█████▍    | 54/100 [15:08<16:46, 21.87s/it]
+understanding:  55%|█████▌    | 55/100 [15:36<17:37, 23.49s/it]
+understanding:  56%|█████▌    | 56/100 [16:17<21:04, 28.74s/it]
+understanding:  57%|█████▋    | 57/100 [16:43<20:04, 28.02s/it]
+understanding:  58%|█████▊    | 58/100 [17:16<20:34, 29.39s/it]
+understanding:  59%|█████▉    | 59/100 [17:57<22:32, 33.00s/it]
+understanding:  60%|██████    | 60/100 [18:48<25:38, 38.47s/it]
+understanding:  61%|██████    | 61/100 [19:03<20:28, 31.49s/it]
+understanding:  62%|██████▏   | 62/100 [19:31<19:06, 30.17s/it]
+understanding:  63%|██████▎   | 63/100 [19:59<18:11, 29.51s/it]
+understanding:  64%|██████▍   | 64/100 [20:43<20:19, 33.89s/it]
+understanding:  65%|██████▌   | 65/100 [20:55<16:04, 27.55s/it]
+understanding:  66%|██████▌   | 66/100 [21:24<15:51, 27.99s/it]
+understanding:  67%|██████▋   | 67/100 [21:51<15:08, 27.54s/it]
+understanding:  68%|██████▊   | 68/100 [22:22<15:12, 28.51s/it]
+understanding:  69%|██████▉   | 69/100 [22:47<14:17, 27.68s/it]
+understanding:  70%|███████   | 70/100 [23:03<12:05, 24.19s/it]
+understanding:  71%|███████   | 71/100 [23:15<09:49, 20.33s/it]
+understanding:  72%|███████▏  | 72/100 [23:42<10:24, 22.30s/it]
+understanding:  73%|███████▎  | 73/100 [24:07<10:29, 23.30s/it]
+understanding:  74%|███████▍  | 74/100 [24:34<10:32, 24.32s/it]
+understanding:  75%|███████▌  | 75/100 [25:03<10:41, 25.68s/it]
+understanding:  76%|███████▌  | 76/100 [25:44<12:06, 30.26s/it]
+understanding:  77%|███████▋  | 77/100 [26:14<11:32, 30.10s/it]
+understanding:  78%|███████▊  | 78/100 [26:53<12:01, 32.81s/it]
+understanding:  79%|███████▉  | 79/100 [27:19<10:45, 30.73s/it]
+understanding:  80%|████████  | 80/100 [27:47<10:00, 30.01s/it]
+understanding:  81%|████████  | 81/100 [27:58<07:41, 24.29s/it]
+understanding:  82%|████████▏ | 82/100 [28:15<06:37, 22.07s/it]
+understanding:  83%|████████▎ | 83/100 [28:29<05:35, 19.71s/it]
+understanding:  84%|████████▍ | 84/100 [28:40<04:35, 17.22s/it]
+understanding:  85%|████████▌ | 85/100 [29:11<05:18, 21.23s/it]
+understanding:  86%|████████▌ | 86/100 [29:41<05:32, 23.75s/it]
+understanding:  87%|████████▋ | 87/100 [30:21<06:15, 28.90s/it]
+understanding:  88%|████████▊ | 88/100 [30:33<04:45, 23.76s/it]
+understanding:  89%|████████▉ | 89/100 [30:48<03:52, 21.12s/it]
+understanding:  90%|█████████ | 90/100 [31:00<03:04, 18.47s/it]
+understanding:  91%|█████████ | 91/100 [31:15<02:35, 17.22s/it]
+understanding:  92%|█████████▏| 92/100 [31:41<02:39, 19.96s/it]
+understanding:  93%|█████████▎| 93/100 [32:08<02:33, 21.96s/it]
+understanding:  94%|█████████▍| 94/100 [32:35<02:22, 23.70s/it]
+understanding:  95%|█████████▌| 95/100 [33:16<02:23, 28.75s/it]
+understanding:  96%|█████████▌| 96/100 [33:44<01:53, 28.39s/it]
+understanding:  97%|█████████▋| 97/100 [34:07<01:21, 27.03s/it]
+understanding:  98%|█████████▊| 98/100 [34:32<00:52, 26.25s/it]
+understanding:  99%|█████████▉| 99/100 [35:00<00:26, 26.93s/it]
+understanding: 100%|██████████| 100/100 [35:27<00:00, 26.82s/it]
+understanding: 100%|██████████| 100/100 [35:27<00:00, 21.27s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234751/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234751/official/understanding_summary.json
+Understanding SR=0.580
+per-variant: {'red': 0.58, 'blue': 0.58}
+confusion: {'red': {'blue': 28, 'none': 9, 'red': 30, 'both': 33}, 'blue': {'blue': 32, 'both': 32, 'red': 26, 'none': 10}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234751/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-04_234751/report.pdf
+--- sweep_n10_W2.5.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002150
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:33<55:51, 33.85s/it]
+understanding:   2%|▏         | 2/100 [01:00<48:02, 29.42s/it]
+understanding:   3%|▎         | 3/100 [01:24<43:33, 26.95s/it]
+understanding:   4%|▍         | 4/100 [01:48<41:10, 25.73s/it]
+understanding:   5%|▌         | 5/100 [02:10<38:55, 24.59s/it]
+understanding:   6%|▌         | 6/100 [02:50<46:44, 29.83s/it]
+understanding:   7%|▋         | 7/100 [03:24<48:27, 31.27s/it]
+understanding:   8%|▊         | 8/100 [03:50<45:19, 29.56s/it]
+understanding:   9%|▉         | 9/100 [04:25<47:09, 31.10s/it]
+understanding:  10%|█         | 10/100 [04:51<44:28, 29.65s/it]
+understanding:  11%|█         | 11/100 [05:03<36:03, 24.31s/it]
+understanding:  12%|█▏        | 12/100 [05:14<29:22, 20.03s/it]
+understanding:  13%|█▎        | 13/100 [05:42<32:31, 22.43s/it]
+understanding:  14%|█▍        | 14/100 [06:21<39:44, 27.73s/it]
+understanding:  15%|█▌        | 15/100 [07:02<44:55, 31.71s/it]
+understanding:  16%|█▌        | 16/100 [07:43<48:19, 34.52s/it]
+understanding:  17%|█▋        | 17/100 [08:11<44:48, 32.39s/it]
+understanding:  18%|█▊        | 18/100 [08:38<41:59, 30.72s/it]
+understanding:  19%|█▉        | 19/100 [09:04<39:47, 29.48s/it]
+understanding:  20%|██        | 20/100 [09:45<43:52, 32.91s/it]
+understanding:  21%|██        | 21/100 [10:26<46:31, 35.34s/it]
+understanding:  22%|██▏       | 22/100 [10:46<39:40, 30.52s/it]
+understanding:  23%|██▎       | 23/100 [11:27<43:16, 33.73s/it]
+understanding:  24%|██▍       | 24/100 [11:40<34:45, 27.44s/it]
+understanding:  25%|██▌       | 25/100 [11:55<29:43, 23.79s/it]
+understanding:  26%|██▌       | 26/100 [12:35<35:29, 28.78s/it]
+understanding:  27%|██▋       | 27/100 [13:16<39:25, 32.41s/it]
+understanding:  28%|██▊       | 28/100 [13:28<31:35, 26.32s/it]
+understanding:  29%|██▉       | 29/100 [14:10<36:29, 30.84s/it]
+understanding:  30%|███       | 30/100 [14:47<38:08, 32.69s/it]
+understanding:  31%|███       | 31/100 [15:27<40:18, 35.06s/it]
+understanding:  32%|███▏      | 32/100 [16:08<41:47, 36.87s/it]
+understanding:  33%|███▎      | 33/100 [16:19<32:21, 28.98s/it]
+understanding:  34%|███▍      | 34/100 [16:45<30:56, 28.13s/it]
+understanding:  35%|███▌      | 35/100 [17:26<34:40, 32.00s/it]
+understanding:  36%|███▌      | 36/100 [18:07<36:58, 34.66s/it]
+understanding:  37%|███▋      | 37/100 [18:46<37:50, 36.04s/it]
+understanding:  38%|███▊      | 38/100 [19:27<38:35, 37.34s/it]
+understanding:  39%|███▉      | 39/100 [19:53<34:44, 34.17s/it]
+understanding:  40%|████      | 40/100 [20:35<36:19, 36.32s/it]
+understanding:  41%|████      | 41/100 [21:13<36:25, 37.05s/it]
+understanding:  42%|████▏     | 42/100 [21:42<33:16, 34.42s/it]
+understanding:  43%|████▎     | 43/100 [22:10<30:56, 32.57s/it]
+understanding:  44%|████▍     | 44/100 [22:19<23:44, 25.44s/it]
+understanding:  45%|████▌     | 45/100 [22:27<18:38, 20.34s/it]
+understanding:  46%|████▌     | 46/100 [22:56<20:29, 22.77s/it]
+understanding:  47%|████▋     | 47/100 [23:14<18:59, 21.49s/it]
+understanding:  48%|████▊     | 48/100 [23:34<18:05, 20.87s/it]
+understanding:  49%|████▉     | 49/100 [23:43<14:43, 17.33s/it]
+understanding:  50%|█████     | 50/100 [24:05<15:45, 18.90s/it]
+understanding:  51%|█████     | 51/100 [24:36<18:18, 22.42s/it]
+understanding:  52%|█████▏    | 52/100 [24:54<16:57, 21.20s/it]
+understanding:  53%|█████▎    | 53/100 [25:13<16:03, 20.50s/it]
+understanding:  54%|█████▍    | 54/100 [25:41<17:31, 22.87s/it]
+understanding:  55%|█████▌    | 55/100 [25:52<14:18, 19.08s/it]
+understanding:  56%|█████▌    | 56/100 [26:20<16:02, 21.88s/it]
+understanding:  57%|█████▋    | 57/100 [26:39<15:01, 20.97s/it]
+understanding:  58%|█████▊    | 58/100 [27:07<16:13, 23.17s/it]
+understanding:  59%|█████▉    | 59/100 [27:35<16:52, 24.69s/it]
+understanding:  60%|██████    | 60/100 [27:54<15:16, 22.90s/it]
+understanding:  61%|██████    | 61/100 [28:22<15:56, 24.51s/it]
+understanding:  62%|██████▏   | 62/100 [28:31<12:26, 19.64s/it]
+understanding:  63%|██████▎   | 63/100 [28:50<12:02, 19.53s/it]
+understanding:  64%|██████▍   | 64/100 [29:09<11:35, 19.31s/it]
+understanding:  65%|██████▌   | 65/100 [29:27<11:04, 18.98s/it]
+understanding:  66%|██████▌   | 66/100 [29:45<10:36, 18.71s/it]
+understanding:  67%|██████▋   | 67/100 [30:05<10:34, 19.21s/it]
+understanding:  68%|██████▊   | 68/100 [30:16<08:53, 16.66s/it]
+understanding:  69%|██████▉   | 69/100 [30:34<08:47, 17.02s/it]
+understanding:  70%|███████   | 70/100 [30:53<08:44, 17.48s/it]
+understanding:  71%|███████   | 71/100 [31:11<08:36, 17.82s/it]
+understanding:  72%|███████▏  | 72/100 [31:29<08:22, 17.96s/it]
+understanding:  73%|███████▎  | 73/100 [31:57<09:23, 20.87s/it]
+understanding:  74%|███████▍  | 74/100 [32:15<08:38, 19.94s/it]
+understanding:  75%|███████▌  | 75/100 [32:43<09:20, 22.41s/it]
+understanding:  76%|███████▌  | 76/100 [33:11<09:38, 24.10s/it]
+understanding:  77%|███████▋  | 77/100 [33:39<09:41, 25.27s/it]
+understanding:  78%|███████▊  | 78/100 [33:57<08:29, 23.17s/it]
+understanding:  79%|███████▉  | 79/100 [34:26<08:38, 24.67s/it]
+understanding:  80%|████████  | 80/100 [34:54<08:34, 25.73s/it]
+understanding:  81%|████████  | 81/100 [35:12<07:23, 23.35s/it]
+understanding:  82%|████████▏ | 82/100 [35:30<06:35, 21.96s/it]
+understanding:  83%|████████▎ | 83/100 [35:50<05:59, 21.17s/it]
+understanding:  84%|████████▍ | 84/100 [35:58<04:39, 17.44s/it]
+understanding:  85%|████████▌ | 85/100 [36:26<05:09, 20.61s/it]
+understanding:  86%|████████▌ | 86/100 [36:45<04:38, 19.92s/it]
+understanding:  87%|████████▋ | 87/100 [37:05<04:20, 20.04s/it]
+understanding:  88%|████████▊ | 88/100 [37:24<03:55, 19.64s/it]
+understanding:  89%|████████▉ | 89/100 [37:42<03:31, 19.23s/it]
+understanding:  90%|█████████ | 90/100 [37:50<02:39, 15.96s/it]
+understanding:  91%|█████████ | 91/100 [38:20<03:01, 20.14s/it]
+understanding:  92%|█████████▏| 92/100 [38:30<02:16, 17.09s/it]
+understanding:  93%|█████████▎| 93/100 [39:01<02:28, 21.17s/it]
+understanding:  94%|█████████▍| 94/100 [39:10<01:46, 17.67s/it]
+understanding:  95%|█████████▌| 95/100 [39:33<01:35, 19.01s/it]
+understanding:  96%|█████████▌| 96/100 [40:03<01:29, 22.41s/it]
+understanding:  97%|█████████▋| 97/100 [40:22<01:04, 21.56s/it]
+understanding:  98%|█████████▊| 98/100 [40:53<00:48, 24.26s/it]
+understanding:  99%|█████████▉| 99/100 [41:13<00:22, 22.98s/it]
+understanding: 100%|██████████| 100/100 [41:36<00:00, 23.06s/it]
+understanding: 100%|██████████| 100/100 [41:36<00:00, 24.97s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002150/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002150/official/understanding_summary.json
+Understanding SR=0.405
+per-variant: {'red': 0.33, 'blue': 0.48}
+confusion: {'red': {'none': 36, 'blue': 26, 'both': 22, 'red': 16}, 'blue': {'blue': 22, 'none': 33, 'red': 14, 'both': 31}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002150/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002150/report.pdf
+--- sweep_n10_W5.0.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002414
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:11<19:33, 11.85s/it]
+understanding:   2%|▏         | 2/100 [00:37<32:56, 20.17s/it]
+understanding:   3%|▎         | 3/100 [01:04<37:39, 23.29s/it]
+understanding:   4%|▍         | 4/100 [01:45<48:12, 30.14s/it]
+understanding:   5%|▌         | 5/100 [02:26<54:11, 34.23s/it]
+understanding:   6%|▌         | 6/100 [02:54<50:04, 31.96s/it]
+understanding:   7%|▋         | 7/100 [03:21<46:57, 30.29s/it]
+understanding:   8%|▊         | 8/100 [03:33<37:22, 24.38s/it]
+understanding:   9%|▉         | 9/100 [03:44<30:44, 20.26s/it]
+understanding:  10%|█         | 10/100 [03:57<27:01, 18.01s/it]
+understanding:  11%|█         | 11/100 [04:09<23:58, 16.16s/it]
+understanding:  12%|█▏        | 12/100 [04:35<28:14, 19.26s/it]
+understanding:  13%|█▎        | 13/100 [04:46<24:20, 16.78s/it]
+understanding:  14%|█▍        | 14/100 [05:27<34:40, 24.19s/it]
+understanding:  15%|█▌        | 15/100 [06:08<41:12, 29.08s/it]
+understanding:  16%|█▌        | 16/100 [06:49<45:48, 32.72s/it]
+understanding:  17%|█▋        | 17/100 [07:30<48:30, 35.07s/it]
+understanding:  18%|█▊        | 18/100 [08:10<50:03, 36.63s/it]
+understanding:  19%|█▉        | 19/100 [08:36<45:17, 33.55s/it]
+understanding:  20%|██        | 20/100 [09:02<41:43, 31.30s/it]
+understanding:  21%|██        | 21/100 [09:29<39:12, 29.78s/it]
+understanding:  22%|██▏       | 22/100 [09:39<31:21, 24.13s/it]
+understanding:  23%|██▎       | 23/100 [10:05<31:39, 24.66s/it]
+understanding:  24%|██▍       | 24/100 [10:31<31:45, 25.07s/it]
+understanding:  25%|██▌       | 25/100 [10:45<26:54, 21.53s/it]
+understanding:  26%|██▌       | 26/100 [11:26<33:45, 27.37s/it]
+understanding:  27%|██▋       | 27/100 [11:38<27:39, 22.74s/it]
+understanding:  28%|██▊       | 28/100 [12:18<33:38, 28.04s/it]
+understanding:  29%|██▉       | 29/100 [12:59<37:56, 32.07s/it]
+understanding:  30%|███       | 30/100 [13:40<40:28, 34.69s/it]
+understanding:  31%|███       | 31/100 [14:21<42:03, 36.57s/it]
+understanding:  32%|███▏      | 32/100 [14:49<38:17, 33.79s/it]
+understanding:  33%|███▎      | 33/100 [15:01<30:28, 27.29s/it]
+understanding:  34%|███▍      | 34/100 [15:27<29:34, 26.89s/it]
+understanding:  35%|███▌      | 35/100 [16:08<33:49, 31.22s/it]
+understanding:  36%|███▌      | 36/100 [16:48<36:07, 33.87s/it]
+understanding:  37%|███▋      | 37/100 [17:15<33:20, 31.76s/it]
+understanding:  38%|███▊      | 38/100 [17:57<35:55, 34.77s/it]
+understanding:  39%|███▉      | 39/100 [18:37<36:59, 36.38s/it]
+understanding:  40%|████      | 40/100 [19:06<34:08, 34.14s/it]
+understanding:  41%|████      | 41/100 [19:15<26:14, 26.68s/it]
+understanding:  42%|████▏     | 42/100 [19:43<26:16, 27.18s/it]
+understanding:  43%|████▎     | 43/100 [20:02<23:30, 24.75s/it]
+understanding:  44%|████▍     | 44/100 [20:12<18:46, 20.11s/it]
+understanding:  45%|████▌     | 45/100 [20:20<15:06, 16.49s/it]
+understanding:  46%|████▌     | 46/100 [20:48<18:04, 20.08s/it]
+understanding:  47%|████▋     | 47/100 [21:08<17:32, 19.86s/it]
+understanding:  48%|████▊     | 48/100 [21:40<20:34, 23.75s/it]
+understanding:  49%|████▉     | 49/100 [21:50<16:34, 19.49s/it]
+understanding:  50%|█████     | 50/100 [22:09<16:05, 19.31s/it]
+understanding:  51%|█████     | 51/100 [22:37<18:00, 22.04s/it]
+understanding:  52%|█████▏    | 52/100 [22:55<16:37, 20.77s/it]
+understanding:  53%|█████▎    | 53/100 [23:23<18:02, 23.02s/it]
+understanding:  54%|█████▍    | 54/100 [23:52<18:51, 24.61s/it]
+understanding:  55%|█████▌    | 55/100 [24:20<19:17, 25.72s/it]
+understanding:  56%|█████▌    | 56/100 [24:48<19:24, 26.47s/it]
+understanding:  57%|█████▋    | 57/100 [25:07<17:14, 24.05s/it]
+understanding:  58%|█████▊    | 58/100 [25:35<17:42, 25.31s/it]
+understanding:  59%|█████▉    | 59/100 [25:53<15:51, 23.20s/it]
+understanding:  60%|██████    | 60/100 [26:11<14:26, 21.67s/it]
+understanding:  61%|██████    | 61/100 [26:39<15:21, 23.64s/it]
+understanding:  62%|██████▏   | 62/100 [26:58<13:56, 22.01s/it]
+understanding:  63%|██████▎   | 63/100 [27:06<11:07, 18.04s/it]
+understanding:  64%|██████▍   | 64/100 [27:34<12:30, 20.84s/it]
+understanding:  65%|██████▌   | 65/100 [28:02<13:25, 23.01s/it]
+understanding:  66%|██████▌   | 66/100 [28:16<11:29, 20.29s/it]
+understanding:  67%|██████▋   | 67/100 [28:23<09:02, 16.43s/it]
+understanding:  68%|██████▊   | 68/100 [28:42<09:07, 17.10s/it]
+understanding:  69%|██████▉   | 69/100 [29:12<10:54, 21.10s/it]
+understanding:  70%|███████   | 70/100 [29:40<11:36, 23.21s/it]
+understanding:  71%|███████   | 71/100 [30:00<10:41, 22.13s/it]
+understanding:  72%|███████▏  | 72/100 [30:18<09:47, 20.97s/it]
+understanding:  73%|███████▎  | 73/100 [30:46<10:24, 23.13s/it]
+understanding:  74%|███████▍  | 74/100 [30:54<08:01, 18.50s/it]
+understanding:  75%|███████▌  | 75/100 [31:22<08:55, 21.43s/it]
+understanding:  76%|███████▌  | 76/100 [31:41<08:11, 20.47s/it]
+understanding:  77%|███████▋  | 77/100 [31:59<07:39, 19.97s/it]
+understanding:  78%|███████▊  | 78/100 [32:18<07:11, 19.61s/it]
+understanding:  79%|███████▉  | 79/100 [32:36<06:40, 19.09s/it]
+understanding:  80%|████████  | 80/100 [33:04<07:15, 21.78s/it]
+understanding:  81%|████████  | 81/100 [33:22<06:34, 20.74s/it]
+understanding:  82%|████████▏ | 82/100 [33:32<05:11, 17.30s/it]
+understanding:  83%|████████▎ | 83/100 [33:40<04:08, 14.63s/it]
+understanding:  84%|████████▍ | 84/100 [33:47<03:19, 12.44s/it]
+understanding:  85%|████████▌ | 85/100 [34:16<04:17, 17.20s/it]
+understanding:  86%|████████▌ | 86/100 [34:44<04:48, 20.63s/it]
+understanding:  87%|████████▋ | 87/100 [34:54<03:46, 17.41s/it]
+understanding:  88%|████████▊ | 88/100 [35:13<03:31, 17.67s/it]
+understanding:  89%|████████▉ | 89/100 [35:20<02:40, 14.58s/it]
+understanding:  90%|█████████ | 90/100 [35:39<02:39, 15.99s/it]
+understanding:  91%|█████████ | 91/100 [35:59<02:33, 17.06s/it]
+understanding:  92%|█████████▏| 92/100 [36:18<02:22, 17.81s/it]
+understanding:  93%|█████████▎| 93/100 [36:39<02:09, 18.52s/it]
+understanding:  94%|█████████▍| 94/100 [37:09<02:12, 22.03s/it]
+understanding:  95%|█████████▌| 95/100 [37:39<02:02, 24.50s/it]
+understanding:  96%|█████████▌| 96/100 [37:59<01:32, 23.14s/it]
+understanding:  97%|█████████▋| 97/100 [38:19<01:06, 22.12s/it]
+understanding:  98%|█████████▊| 98/100 [38:39<00:42, 21.48s/it]
+understanding:  99%|█████████▉| 99/100 [39:09<00:23, 23.98s/it]
+understanding: 100%|██████████| 100/100 [39:34<00:00, 24.46s/it]
+understanding: 100%|██████████| 100/100 [39:34<00:00, 23.75s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002414/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002414/official/understanding_summary.json
+Understanding SR=0.415
+per-variant: {'red': 0.46, 'blue': 0.37}
+confusion: {'red': {'both': 31, 'blue': 11, 'red': 21, 'none': 37}, 'blue': {'both': 27, 'blue': 14, 'none': 38, 'red': 21}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002414/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_002414/report.pdf
+--- sweep_n25_W0.5.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010457
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:10<17:30, 10.61s/it]
+understanding:   2%|▏         | 2/100 [00:20<16:40, 10.21s/it]
+understanding:   3%|▎         | 3/100 [00:30<16:07,  9.97s/it]
+understanding:   4%|▍         | 4/100 [00:35<12:43,  7.95s/it]
+understanding:   5%|▌         | 5/100 [00:45<14:00,  8.85s/it]
+understanding:   6%|▌         | 6/100 [00:55<14:22,  9.18s/it]
+understanding:   7%|▋         | 7/100 [01:05<14:28,  9.34s/it]
+understanding:   8%|▊         | 8/100 [01:14<14:26,  9.42s/it]
+understanding:   9%|▉         | 9/100 [01:24<14:32,  9.59s/it]
+understanding:  10%|█         | 10/100 [01:31<12:59,  8.66s/it]
+understanding:  11%|█         | 11/100 [01:40<13:16,  8.95s/it]
+understanding:  12%|█▏        | 12/100 [01:45<11:04,  7.55s/it]
+understanding:  13%|█▎        | 13/100 [01:49<09:38,  6.65s/it]
+understanding:  14%|█▍        | 14/100 [02:04<13:03,  9.11s/it]
+understanding:  15%|█▌        | 15/100 [02:19<15:27, 10.92s/it]
+understanding:  16%|█▌        | 16/100 [02:33<16:24, 11.72s/it]
+understanding:  17%|█▋        | 17/100 [02:43<15:29, 11.20s/it]
+understanding:  18%|█▊        | 18/100 [02:48<12:56,  9.47s/it]
+understanding:  19%|█▉        | 19/100 [03:00<13:56, 10.32s/it]
+understanding:  20%|██        | 20/100 [03:05<11:28,  8.61s/it]
+understanding:  21%|██        | 21/100 [03:15<11:53,  9.03s/it]
+understanding:  22%|██▏       | 22/100 [03:25<11:59,  9.23s/it]
+understanding:  23%|██▎       | 23/100 [03:35<12:22,  9.65s/it]
+understanding:  24%|██▍       | 24/100 [03:45<12:20,  9.74s/it]
+understanding:  25%|██▌       | 25/100 [03:50<10:17,  8.24s/it]
+understanding:  26%|██▌       | 26/100 [04:05<12:34, 10.20s/it]
+understanding:  27%|██▋       | 27/100 [04:15<12:17, 10.10s/it]
+understanding:  28%|██▊       | 28/100 [04:19<10:10,  8.48s/it]
+understanding:  29%|██▉       | 29/100 [04:26<09:12,  7.78s/it]
+understanding:  30%|███       | 30/100 [04:39<11:02,  9.47s/it]
+understanding:  31%|███       | 31/100 [04:51<11:53, 10.34s/it]
+understanding:  32%|███▏      | 32/100 [05:06<13:15, 11.70s/it]
+understanding:  33%|███▎      | 33/100 [05:16<12:21, 11.07s/it]
+understanding:  34%|███▍      | 34/100 [05:26<11:51, 10.78s/it]
+understanding:  35%|███▌      | 35/100 [05:41<12:59, 11.99s/it]
+understanding:  36%|███▌      | 36/100 [05:53<12:50, 12.04s/it]
+understanding:  37%|███▋      | 37/100 [06:04<12:16, 11.68s/it]
+understanding:  38%|███▊      | 38/100 [06:15<11:56, 11.56s/it]
+understanding:  39%|███▉      | 39/100 [06:21<10:04,  9.90s/it]
+understanding:  40%|████      | 40/100 [06:36<11:22, 11.37s/it]
+understanding:  41%|████      | 41/100 [06:45<10:29, 10.66s/it]
+understanding:  42%|████▏     | 42/100 [07:00<11:33, 11.96s/it]
+understanding:  43%|████▎     | 43/100 [07:12<11:17, 11.89s/it]
+understanding:  44%|████▍     | 44/100 [07:16<09:03,  9.70s/it]
+understanding:  45%|████▌     | 45/100 [07:21<07:30,  8.19s/it]
+understanding:  46%|████▌     | 46/100 [07:27<06:47,  7.55s/it]
+understanding:  47%|████▋     | 47/100 [07:32<05:55,  6.71s/it]
+understanding:  48%|████▊     | 48/100 [07:41<06:34,  7.59s/it]
+understanding:  49%|████▉     | 49/100 [07:51<07:00,  8.24s/it]
+understanding:  50%|█████     | 50/100 [08:01<07:17,  8.74s/it]
+understanding:  51%|█████     | 51/100 [08:06<06:07,  7.51s/it]
+understanding:  52%|█████▏    | 52/100 [08:16<06:44,  8.43s/it]
+understanding:  53%|█████▎    | 53/100 [08:22<06:03,  7.72s/it]
+understanding:  54%|█████▍    | 54/100 [08:37<07:32,  9.85s/it]
+understanding:  55%|█████▌    | 55/100 [08:42<06:22,  8.50s/it]
+understanding:  56%|█████▌    | 56/100 [09:00<08:08, 11.09s/it]
+understanding:  57%|█████▋    | 57/100 [09:12<08:15, 11.52s/it]
+understanding:  58%|█████▊    | 58/100 [09:24<08:06, 11.59s/it]
+understanding:  59%|█████▉    | 59/100 [09:35<07:52, 11.52s/it]
+understanding:  60%|██████    | 60/100 [09:47<07:43, 11.58s/it]
+understanding:  61%|██████    | 61/100 [09:52<06:17,  9.69s/it]
+understanding:  62%|██████▏   | 62/100 [10:10<07:37, 12.05s/it]
+understanding:  63%|██████▎   | 63/100 [10:16<06:22, 10.33s/it]
+understanding:  64%|██████▍   | 64/100 [10:34<07:29, 12.49s/it]
+understanding:  65%|██████▌   | 65/100 [10:39<06:01, 10.34s/it]
+understanding:  66%|██████▌   | 66/100 [10:45<05:04,  8.96s/it]
+understanding:  67%|██████▋   | 67/100 [10:56<05:17,  9.62s/it]
+understanding:  68%|██████▊   | 68/100 [11:12<06:08, 11.51s/it]
+understanding:  69%|██████▉   | 69/100 [11:24<05:59, 11.61s/it]
+understanding:  70%|███████   | 70/100 [11:35<05:47, 11.59s/it]
+understanding:  71%|███████   | 71/100 [11:52<06:25, 13.31s/it]
+understanding:  72%|███████▏  | 72/100 [11:58<05:05, 10.90s/it]
+understanding:  73%|███████▎  | 73/100 [12:15<05:48, 12.90s/it]
+understanding:  74%|███████▍  | 74/100 [12:26<05:22, 12.40s/it]
+understanding:  75%|███████▌  | 75/100 [12:41<05:26, 13.05s/it]
+understanding:  76%|███████▌  | 76/100 [12:59<05:49, 14.56s/it]
+understanding:  77%|███████▋  | 77/100 [13:11<05:13, 13.65s/it]
+understanding:  78%|███████▊  | 78/100 [13:23<04:50, 13.19s/it]
+understanding:  79%|███████▉  | 79/100 [13:40<05:00, 14.33s/it]
+understanding:  80%|████████  | 80/100 [13:46<03:58, 11.94s/it]
+understanding:  81%|████████  | 81/100 [13:57<03:43, 11.75s/it]
+understanding:  82%|████████▏ | 82/100 [14:03<02:57,  9.89s/it]
+understanding:  83%|████████▎ | 83/100 [14:21<03:28, 12.27s/it]
+understanding:  84%|████████▍ | 84/100 [14:26<02:43, 10.22s/it]
+understanding:  85%|████████▌ | 85/100 [14:40<02:50, 11.36s/it]
+understanding:  86%|████████▌ | 86/100 [14:58<03:07, 13.36s/it]
+understanding:  87%|████████▋ | 87/100 [15:04<02:25, 11.19s/it]
+understanding:  88%|████████▊ | 88/100 [15:22<02:36, 13.01s/it]
+understanding:  89%|████████▉ | 89/100 [15:27<01:56, 10.61s/it]
+understanding:  90%|█████████ | 90/100 [15:35<01:38,  9.82s/it]
+understanding:  91%|█████████ | 91/100 [15:51<01:47, 11.90s/it]
+understanding:  92%|█████████▏| 92/100 [15:56<01:18,  9.82s/it]
+understanding:  93%|█████████▎| 93/100 [16:13<01:22, 11.80s/it]
+understanding:  94%|█████████▍| 94/100 [16:24<01:09, 11.52s/it]
+understanding:  95%|█████████▌| 95/100 [16:34<00:56, 11.24s/it]
+understanding:  96%|█████████▌| 96/100 [16:49<00:49, 12.44s/it]
+understanding:  97%|█████████▋| 97/100 [17:06<00:40, 13.66s/it]
+understanding:  98%|█████████▊| 98/100 [17:17<00:25, 12.79s/it]
+understanding:  99%|█████████▉| 99/100 [17:28<00:12, 12.25s/it]
+understanding: 100%|██████████| 100/100 [17:39<00:00, 11.88s/it]
+understanding: 100%|██████████| 100/100 [17:39<00:00, 10.59s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010457/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010457/official/understanding_summary.json
+Understanding SR=0.555
+per-variant: {'red': 0.57, 'blue': 0.54}
+confusion: {'red': {'blue': 23, 'red': 35, 'both': 32, 'none': 10}, 'blue': {'both': 40, 'blue': 21, 'red': 28, 'none': 11}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010457/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010457/report.pdf
+--- sweep_n25_W1.0.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010524
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:10<17:58, 10.89s/it]
+understanding:   2%|▏         | 2/100 [00:21<17:15, 10.57s/it]
+understanding:   3%|▎         | 3/100 [00:31<17:08, 10.60s/it]
+understanding:   4%|▍         | 4/100 [00:36<13:08,  8.21s/it]
+understanding:   5%|▌         | 5/100 [00:46<13:58,  8.83s/it]
+understanding:   6%|▌         | 6/100 [00:57<15:05,  9.63s/it]
+understanding:   7%|▋         | 7/100 [01:02<12:23,  7.99s/it]
+understanding:   8%|▊         | 8/100 [01:07<10:57,  7.15s/it]
+understanding:   9%|▉         | 9/100 [01:17<12:10,  8.03s/it]
+understanding:  10%|█         | 10/100 [01:27<13:12,  8.80s/it]
+understanding:  11%|█         | 11/100 [01:37<13:34,  9.15s/it]
+understanding:  12%|█▏        | 12/100 [01:47<13:41,  9.33s/it]
+understanding:  13%|█▎        | 13/100 [01:52<11:24,  7.86s/it]
+understanding:  14%|█▍        | 14/100 [02:06<14:08,  9.86s/it]
+understanding:  15%|█▌        | 15/100 [02:11<11:42,  8.27s/it]
+understanding:  16%|█▌        | 16/100 [02:26<14:22, 10.26s/it]
+understanding:  17%|█▋        | 17/100 [02:35<14:02, 10.15s/it]
+understanding:  18%|█▊        | 18/100 [02:40<11:35,  8.48s/it]
+understanding:  19%|█▉        | 19/100 [02:51<12:23,  9.18s/it]
+understanding:  20%|██        | 20/100 [02:59<11:59,  8.99s/it]
+understanding:  21%|██        | 21/100 [03:09<12:07,  9.21s/it]
+understanding:  22%|██▏       | 22/100 [03:24<14:11, 10.92s/it]
+understanding:  23%|██▎       | 23/100 [03:34<13:33, 10.56s/it]
+understanding:  24%|██▍       | 24/100 [03:44<13:21, 10.55s/it]
+understanding:  25%|██▌       | 25/100 [03:49<11:01,  8.83s/it]
+understanding:  26%|██▌       | 26/100 [04:04<13:05, 10.62s/it]
+understanding:  27%|██▋       | 27/100 [04:19<14:27, 11.88s/it]
+understanding:  28%|██▊       | 28/100 [04:29<13:33, 11.30s/it]
+understanding:  29%|██▉       | 29/100 [04:40<13:18, 11.24s/it]
+understanding:  30%|███       | 30/100 [04:53<13:45, 11.79s/it]
+understanding:  31%|███       | 31/100 [05:07<14:12, 12.35s/it]
+understanding:  32%|███▏      | 32/100 [05:17<13:17, 11.73s/it]
+understanding:  33%|███▎      | 33/100 [05:21<10:27,  9.37s/it]
+understanding:  34%|███▍      | 34/100 [05:33<11:17, 10.27s/it]
+understanding:  35%|███▌      | 35/100 [05:43<10:58, 10.14s/it]
+understanding:  36%|███▌      | 36/100 [05:53<10:49, 10.15s/it]
+understanding:  37%|███▋      | 37/100 [06:06<11:40, 11.11s/it]
+understanding:  38%|███▊      | 38/100 [06:11<09:30,  9.20s/it]
+understanding:  39%|███▉      | 39/100 [06:18<08:33,  8.42s/it]
+understanding:  40%|████      | 40/100 [06:32<10:17, 10.29s/it]
+understanding:  41%|████      | 41/100 [06:44<10:21, 10.54s/it]
+understanding:  42%|████▏     | 42/100 [06:58<11:25, 11.82s/it]
+understanding:  43%|████▎     | 43/100 [07:09<11:00, 11.59s/it]
+understanding:  44%|████▍     | 44/100 [07:14<08:52,  9.51s/it]
+understanding:  45%|████▌     | 45/100 [07:19<07:23,  8.06s/it]
+understanding:  46%|████▌     | 46/100 [07:26<07:01,  7.81s/it]
+understanding:  47%|████▋     | 47/100 [07:31<06:16,  7.10s/it]
+understanding:  48%|████▊     | 48/100 [07:36<05:29,  6.33s/it]
+understanding:  49%|████▉     | 49/100 [07:51<07:35,  8.92s/it]
+understanding:  50%|█████     | 50/100 [08:01<07:37,  9.16s/it]
+understanding:  51%|█████     | 51/100 [08:09<07:15,  8.89s/it]
+understanding:  52%|█████▏    | 52/100 [08:19<07:23,  9.25s/it]
+understanding:  53%|█████▎    | 53/100 [08:30<07:39,  9.78s/it]
+understanding:  54%|█████▍    | 54/100 [08:45<08:44, 11.40s/it]
+understanding:  55%|█████▌    | 55/100 [08:52<07:37, 10.16s/it]
+understanding:  56%|█████▌    | 56/100 [09:10<09:07, 12.45s/it]
+understanding:  57%|█████▋    | 57/100 [09:27<09:45, 13.62s/it]
+understanding:  58%|█████▊    | 58/100 [09:43<10:06, 14.44s/it]
+understanding:  59%|█████▉    | 59/100 [10:01<10:31, 15.40s/it]
+understanding:  60%|██████    | 60/100 [10:08<08:41, 13.03s/it]
+understanding:  61%|██████    | 61/100 [10:20<08:20, 12.82s/it]
+understanding:  62%|██████▏   | 62/100 [10:37<08:55, 14.10s/it]
+understanding:  63%|██████▎   | 63/100 [10:44<07:17, 11.83s/it]
+understanding:  64%|██████▍   | 64/100 [11:02<08:12, 13.68s/it]
+understanding:  65%|██████▌   | 65/100 [11:13<07:35, 13.02s/it]
+understanding:  66%|██████▌   | 66/100 [11:25<07:08, 12.59s/it]
+understanding:  67%|██████▋   | 67/100 [11:36<06:41, 12.16s/it]
+understanding:  68%|██████▊   | 68/100 [11:48<06:23, 11.98s/it]
+understanding:  69%|██████▉   | 69/100 [11:53<05:10, 10.00s/it]
+understanding:  70%|███████   | 70/100 [12:11<06:06, 12.20s/it]
+understanding:  71%|███████   | 71/100 [12:22<05:45, 11.92s/it]
+understanding:  72%|███████▏  | 72/100 [12:33<05:30, 11.79s/it]
+understanding:  73%|███████▎  | 73/100 [12:39<04:26,  9.88s/it]
+understanding:  74%|███████▍  | 74/100 [12:44<03:40,  8.49s/it]
+understanding:  75%|███████▌  | 75/100 [13:02<04:42, 11.30s/it]
+understanding:  76%|███████▌  | 76/100 [13:19<05:13, 13.05s/it]
+understanding:  77%|███████▋  | 77/100 [13:30<04:48, 12.55s/it]
+understanding:  78%|███████▊  | 78/100 [13:42<04:27, 12.16s/it]
+understanding:  79%|███████▉  | 79/100 [13:53<04:10, 11.92s/it]
+understanding:  80%|████████  | 80/100 [14:10<04:32, 13.62s/it]
+understanding:  81%|████████  | 81/100 [14:16<03:32, 11.21s/it]
+understanding:  82%|████████▏ | 82/100 [14:22<02:55,  9.77s/it]
+understanding:  83%|████████▎ | 83/100 [14:28<02:23,  8.43s/it]
+understanding:  84%|████████▍ | 84/100 [14:33<02:01,  7.59s/it]
+understanding:  85%|████████▌ | 85/100 [14:39<01:43,  6.92s/it]
+understanding:  86%|████████▌ | 86/100 [14:54<02:09,  9.29s/it]
+understanding:  87%|████████▋ | 87/100 [15:01<01:52,  8.62s/it]
+understanding:  88%|████████▊ | 88/100 [15:12<01:53,  9.43s/it]
+understanding:  89%|████████▉ | 89/100 [15:23<01:50, 10.02s/it]
+understanding:  90%|█████████ | 90/100 [15:34<01:43, 10.31s/it]
+understanding:  91%|█████████ | 91/100 [15:45<01:33, 10.42s/it]
+understanding:  92%|█████████▏| 92/100 [15:50<01:11,  8.93s/it]
+understanding:  93%|█████████▎| 93/100 [16:07<01:18, 11.20s/it]
+understanding:  94%|█████████▍| 94/100 [16:19<01:07, 11.31s/it]
+understanding:  95%|█████████▌| 95/100 [16:34<01:02, 12.59s/it]
+understanding:  96%|█████████▌| 96/100 [16:51<00:54, 13.74s/it]
+understanding:  97%|█████████▋| 97/100 [17:07<00:43, 14.58s/it]
+understanding:  98%|█████████▊| 98/100 [17:23<00:30, 15.12s/it]
+understanding:  99%|█████████▉| 99/100 [17:40<00:15, 15.47s/it]
+understanding: 100%|██████████| 100/100 [17:44<00:00, 12.10s/it]
+understanding: 100%|██████████| 100/100 [17:44<00:00, 10.64s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010524/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010524/official/understanding_summary.json
+Understanding SR=0.555
+per-variant: {'red': 0.59, 'blue': 0.52}
+confusion: {'red': {'blue': 23, 'none': 14, 'red': 27, 'both': 36}, 'blue': {'blue': 28, 'both': 33, 'red': 27, 'none': 12}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010524/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_010524/report.pdf
+--- sweep_n25_W2.5.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012359
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:14<23:26, 14.21s/it]
+understanding:   2%|▏         | 2/100 [00:28<23:00, 14.09s/it]
+understanding:   3%|▎         | 3/100 [00:42<22:37, 13.99s/it]
+understanding:   4%|▍         | 4/100 [00:46<16:19, 10.20s/it]
+understanding:   5%|▌         | 5/100 [01:00<18:30, 11.69s/it]
+understanding:   6%|▌         | 6/100 [01:05<14:30,  9.26s/it]
+understanding:   7%|▋         | 7/100 [01:14<14:16,  9.21s/it]
+understanding:   8%|▊         | 8/100 [01:28<16:34, 10.81s/it]
+understanding:   9%|▉         | 9/100 [01:34<14:13,  9.38s/it]
+understanding:  10%|█         | 10/100 [01:44<14:03,  9.38s/it]
+understanding:  11%|█         | 11/100 [01:57<15:26, 10.41s/it]
+understanding:  12%|█▏        | 12/100 [02:06<14:40, 10.00s/it]
+understanding:  13%|█▎        | 13/100 [02:10<12:01,  8.29s/it]
+understanding:  14%|█▍        | 14/100 [02:24<14:19,  9.99s/it]
+understanding:  15%|█▌        | 15/100 [02:38<15:49, 11.17s/it]
+understanding:  16%|█▌        | 16/100 [02:52<16:46, 11.98s/it]
+understanding:  17%|█▋        | 17/100 [03:06<17:23, 12.57s/it]
+understanding:  18%|█▊        | 18/100 [03:19<17:36, 12.89s/it]
+understanding:  19%|█▉        | 19/100 [03:34<18:11, 13.48s/it]
+understanding:  20%|██        | 20/100 [03:48<18:11, 13.64s/it]
+understanding:  21%|██        | 21/100 [04:02<18:11, 13.81s/it]
+understanding:  22%|██▏       | 22/100 [04:07<14:13, 10.94s/it]
+understanding:  23%|██▎       | 23/100 [04:16<13:25, 10.46s/it]
+understanding:  24%|██▍       | 24/100 [04:25<12:41, 10.02s/it]
+understanding:  25%|██▌       | 25/100 [04:39<13:59, 11.19s/it]
+understanding:  26%|██▌       | 26/100 [04:52<14:43, 11.94s/it]
+understanding:  27%|██▋       | 27/100 [05:06<15:14, 12.53s/it]
+understanding:  28%|██▊       | 28/100 [05:16<13:51, 11.55s/it]
+understanding:  29%|██▉       | 29/100 [05:25<12:52, 10.89s/it]
+understanding:  30%|███       | 30/100 [05:39<13:46, 11.81s/it]
+understanding:  31%|███       | 31/100 [05:53<14:23, 12.52s/it]
+understanding:  32%|███▏      | 32/100 [06:07<14:41, 12.97s/it]
+understanding:  33%|███▎      | 33/100 [06:11<11:24, 10.21s/it]
+understanding:  34%|███▍      | 34/100 [06:20<10:54,  9.92s/it]
+understanding:  35%|███▌      | 35/100 [06:34<12:04, 11.15s/it]
+understanding:  36%|███▌      | 36/100 [06:48<12:49, 12.02s/it]
+understanding:  37%|███▋      | 37/100 [06:57<11:43, 11.16s/it]
+understanding:  38%|███▊      | 38/100 [07:11<12:23, 11.98s/it]
+understanding:  39%|███▉      | 39/100 [07:25<12:47, 12.58s/it]
+understanding:  40%|████      | 40/100 [07:34<11:31, 11.53s/it]
+understanding:  41%|████      | 41/100 [07:39<09:16,  9.43s/it]
+understanding:  42%|████▏     | 42/100 [07:53<10:25, 10.78s/it]
+understanding:  43%|████▎     | 43/100 [08:02<09:48, 10.33s/it]
+understanding:  44%|████▍     | 44/100 [08:11<09:18,  9.97s/it]
+understanding:  45%|████▌     | 45/100 [08:20<08:52,  9.69s/it]
+understanding:  46%|████▌     | 46/100 [08:30<08:36,  9.57s/it]
+understanding:  47%|████▋     | 47/100 [08:39<08:21,  9.45s/it]
+understanding:  48%|████▊     | 48/100 [08:48<08:08,  9.39s/it]
+understanding:  49%|████▉     | 49/100 [09:02<09:09, 10.77s/it]
+understanding:  50%|█████     | 50/100 [09:15<09:37, 11.56s/it]
+understanding:  51%|█████     | 51/100 [09:20<07:38,  9.35s/it]
+understanding:  52%|█████▏    | 52/100 [09:29<07:25,  9.29s/it]
+understanding:  53%|█████▎    | 53/100 [09:43<08:25, 10.74s/it]
+understanding:  54%|█████▍    | 54/100 [09:57<08:56, 11.67s/it]
+understanding:  55%|█████▌    | 55/100 [10:10<09:13, 12.29s/it]
+understanding:  56%|█████▌    | 56/100 [10:20<08:19, 11.35s/it]
+understanding:  57%|█████▋    | 57/100 [10:34<08:42, 12.16s/it]
+understanding:  58%|█████▊    | 58/100 [10:47<08:51, 12.65s/it]
+understanding:  59%|█████▉    | 59/100 [10:57<07:55, 11.59s/it]
+understanding:  60%|██████    | 60/100 [11:10<08:10, 12.27s/it]
+understanding:  61%|██████    | 61/100 [11:24<08:18, 12.79s/it]
+understanding:  62%|██████▏   | 62/100 [11:38<08:16, 13.07s/it]
+understanding:  63%|██████▎   | 63/100 [11:47<07:21, 11.92s/it]
+understanding:  64%|██████▍   | 64/100 [12:01<07:31, 12.53s/it]
+understanding:  65%|██████▌   | 65/100 [12:15<07:34, 12.99s/it]
+understanding:  66%|██████▌   | 66/100 [12:29<07:29, 13.23s/it]
+understanding:  67%|██████▋   | 67/100 [12:33<05:47, 10.52s/it]
+understanding:  68%|██████▊   | 68/100 [12:43<05:24, 10.15s/it]
+understanding:  69%|██████▉   | 69/100 [12:57<05:50, 11.31s/it]
+understanding:  70%|███████   | 70/100 [13:06<05:20, 10.67s/it]
+understanding:  71%|███████   | 71/100 [13:15<04:56, 10.21s/it]
+understanding:  72%|███████▏  | 72/100 [13:19<03:57,  8.49s/it]
+understanding:  73%|███████▎  | 73/100 [13:33<04:34, 10.15s/it]
+understanding:  74%|███████▍  | 74/100 [13:38<03:38,  8.41s/it]
+understanding:  75%|███████▌  | 75/100 [13:52<04:12, 10.10s/it]
+understanding:  76%|███████▌  | 76/100 [14:06<04:29, 11.25s/it]
+understanding:  77%|███████▋  | 77/100 [14:20<04:38, 12.09s/it]
+understanding:  78%|███████▊  | 78/100 [14:34<04:39, 12.71s/it]
+understanding:  79%|███████▉  | 79/100 [14:48<04:35, 13.11s/it]
+understanding:  80%|████████  | 80/100 [14:57<03:58, 11.91s/it]
+understanding:  81%|████████  | 81/100 [15:06<03:30, 11.08s/it]
+understanding:  82%|████████▏ | 82/100 [15:16<03:10, 10.57s/it]
+understanding:  83%|████████▎ | 83/100 [15:25<02:53, 10.18s/it]
+understanding:  84%|████████▍ | 84/100 [15:34<02:37,  9.82s/it]
+understanding:  85%|████████▌ | 85/100 [15:43<02:24,  9.63s/it]
+understanding:  86%|████████▌ | 86/100 [15:52<02:13,  9.52s/it]
+understanding:  87%|████████▋ | 87/100 [16:07<02:21, 10.91s/it]
+understanding:  88%|████████▊ | 88/100 [16:11<01:46,  8.91s/it]
+understanding:  89%|████████▉ | 89/100 [16:20<01:39,  9.02s/it]
+understanding:  90%|█████████ | 90/100 [16:25<01:16,  7.66s/it]
+understanding:  91%|█████████ | 91/100 [16:34<01:13,  8.12s/it]
+understanding:  92%|█████████▏| 92/100 [16:43<01:07,  8.48s/it]
+understanding:  93%|█████████▎| 93/100 [16:48<00:51,  7.40s/it]
+understanding:  94%|█████████▍| 94/100 [17:02<00:56,  9.38s/it]
+understanding:  95%|█████████▌| 95/100 [17:16<00:53, 10.80s/it]
+understanding:  96%|█████████▌| 96/100 [17:30<00:47, 11.78s/it]
+understanding:  97%|█████████▋| 97/100 [17:39<00:32, 10.95s/it]
+understanding:  98%|█████████▊| 98/100 [17:48<00:20, 10.44s/it]
+understanding:  99%|█████████▉| 99/100 [18:00<00:10, 10.87s/it]
+understanding: 100%|██████████| 100/100 [18:04<00:00,  8.61s/it]
+understanding: 100%|██████████| 100/100 [18:04<00:00, 10.84s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012359/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012359/official/understanding_summary.json
+Understanding SR=0.340
+per-variant: {'red': 0.39, 'blue': 0.29}
+confusion: {'red': {'none': 41, 'both': 25, 'blue': 17, 'red': 17}, 'blue': {'none': 48, 'both': 15, 'blue': 18, 'red': 19}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012359/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012359/report.pdf
+--- sweep_n25_W5.0.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012403
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from eval/seeds/dev/toggle_switch_table_100.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:14<24:09, 14.64s/it]
+understanding:   2%|▏         | 2/100 [00:28<23:16, 14.25s/it]
+understanding:   3%|▎         | 3/100 [00:42<22:46, 14.09s/it]
+understanding:   4%|▍         | 4/100 [00:51<19:28, 12.18s/it]
+understanding:   5%|▌         | 5/100 [01:05<20:22, 12.87s/it]
+understanding:   6%|▌         | 6/100 [01:15<18:11, 11.61s/it]
+understanding:   7%|▋         | 7/100 [01:24<16:42, 10.78s/it]
+understanding:   8%|▊         | 8/100 [01:33<15:43, 10.26s/it]
+understanding:   9%|▉         | 9/100 [01:47<17:15, 11.38s/it]
+understanding:  10%|█         | 10/100 [01:56<16:03, 10.71s/it]
+understanding:  11%|█         | 11/100 [02:05<15:15, 10.29s/it]
+understanding:  12%|█▏        | 12/100 [02:14<14:38,  9.98s/it]
+understanding:  13%|█▎        | 13/100 [02:24<14:08,  9.75s/it]
+understanding:  14%|█▍        | 14/100 [02:38<15:50, 11.05s/it]
+understanding:  15%|█▌        | 15/100 [02:47<14:51, 10.49s/it]
+understanding:  16%|█▌        | 16/100 [03:01<16:09, 11.54s/it]
+understanding:  17%|█▋        | 17/100 [03:05<13:01,  9.42s/it]
+understanding:  18%|█▊        | 18/100 [03:19<14:46, 10.81s/it]
+understanding:  19%|█▉        | 19/100 [03:29<14:12, 10.53s/it]
+understanding:  20%|██        | 20/100 [03:43<15:26, 11.58s/it]
+understanding:  21%|██        | 21/100 [03:57<16:13, 12.32s/it]
+understanding:  22%|██▏       | 22/100 [04:01<12:49,  9.86s/it]
+understanding:  23%|██▎       | 23/100 [04:11<12:29,  9.73s/it]
+understanding:  24%|██▍       | 24/100 [04:15<10:15,  8.10s/it]
+understanding:  25%|██▌       | 25/100 [04:19<08:41,  6.96s/it]
+understanding:  26%|██▌       | 26/100 [04:33<11:09,  9.05s/it]
+understanding:  27%|██▋       | 27/100 [04:47<12:46, 10.51s/it]
+understanding:  28%|██▊       | 28/100 [04:52<10:24,  8.67s/it]
+understanding:  29%|██▉       | 29/100 [05:06<12:07, 10.25s/it]
+understanding:  30%|███       | 30/100 [05:20<13:15, 11.36s/it]
+understanding:  31%|███       | 31/100 [05:34<13:59, 12.16s/it]
+understanding:  32%|███▏      | 32/100 [05:48<14:24, 12.71s/it]
+understanding:  33%|███▎      | 33/100 [05:52<11:22, 10.19s/it]
+understanding:  34%|███▍      | 34/100 [06:06<12:27, 11.33s/it]
+understanding:  35%|███▌      | 35/100 [06:15<11:40, 10.77s/it]
+understanding:  36%|███▌      | 36/100 [06:29<12:30, 11.73s/it]
+understanding:  37%|███▋      | 37/100 [06:43<13:03, 12.43s/it]
+understanding:  38%|███▊      | 38/100 [06:52<11:47, 11.41s/it]
+understanding:  39%|███▉      | 39/100 [07:07<12:26, 12.23s/it]
+understanding:  40%|████      | 40/100 [07:20<12:43, 12.72s/it]
+understanding:  41%|████      | 41/100 [07:34<12:52, 13.09s/it]
+understanding:  42%|████▏     | 42/100 [07:48<12:49, 13.27s/it]
+understanding:  43%|████▎     | 43/100 [08:02<12:47, 13.46s/it]
+understanding:  44%|████▍     | 44/100 [08:11<11:19, 12.13s/it]
+understanding:  45%|████▌     | 45/100 [08:20<10:18, 11.25s/it]
+understanding:  46%|████▌     | 46/100 [08:29<09:34, 10.64s/it]
+understanding:  47%|████▋     | 47/100 [08:39<09:01, 10.22s/it]
+understanding:  48%|████▊     | 48/100 [08:48<08:35,  9.91s/it]
+understanding:  49%|████▉     | 49/100 [09:02<09:28, 11.14s/it]
+understanding:  50%|█████     | 50/100 [09:16<09:58, 11.97s/it]
+understanding:  51%|█████     | 51/100 [09:20<07:53,  9.66s/it]
+understanding:  52%|█████▏    | 52/100 [09:34<08:45, 10.96s/it]
+understanding:  53%|█████▎    | 53/100 [09:43<08:10, 10.44s/it]
+understanding:  54%|█████▍    | 54/100 [09:57<08:48, 11.48s/it]
+understanding:  55%|█████▌    | 55/100 [10:07<08:12, 10.94s/it]
+understanding:  56%|█████▌    | 56/100 [10:21<08:38, 11.79s/it]
+understanding:  57%|█████▋    | 57/100 [10:35<08:56, 12.47s/it]
+understanding:  58%|█████▊    | 58/100 [10:43<07:54, 11.31s/it]
+understanding:  59%|█████▉    | 59/100 [10:57<08:15, 12.08s/it]
+understanding:  60%|██████    | 60/100 [11:06<07:27, 11.19s/it]
+understanding:  61%|██████    | 61/100 [11:16<06:54, 10.62s/it]
+understanding:  62%|██████▏   | 62/100 [11:25<06:26, 10.16s/it]
+understanding:  63%|██████▎   | 63/100 [11:34<06:06,  9.91s/it]
+understanding:  64%|██████▍   | 64/100 [11:44<06:00, 10.01s/it]
+understanding:  65%|██████▌   | 65/100 [11:58<06:33, 11.25s/it]
+understanding:  66%|██████▌   | 66/100 [12:07<06:00, 10.60s/it]
+understanding:  67%|██████▋   | 67/100 [12:12<04:48,  8.75s/it]
+understanding:  68%|██████▊   | 68/100 [12:21<04:43,  8.87s/it]
+understanding:  69%|██████▉   | 69/100 [12:30<04:38,  8.98s/it]
+understanding:  70%|███████   | 70/100 [12:35<03:47,  7.57s/it]
+understanding:  71%|███████   | 71/100 [12:48<04:33,  9.44s/it]
+understanding:  72%|███████▏  | 72/100 [13:02<05:03, 10.83s/it]
+understanding:  73%|███████▎  | 73/100 [13:07<03:59,  8.89s/it]
+understanding:  74%|███████▍  | 74/100 [13:16<03:54,  9.01s/it]
+understanding:  75%|███████▌  | 75/100 [13:30<04:21, 10.46s/it]
+understanding:  76%|███████▌  | 76/100 [13:44<04:34, 11.42s/it]
+understanding:  77%|███████▋  | 77/100 [13:58<04:40, 12.21s/it]
+understanding:  78%|███████▊  | 78/100 [14:07<04:07, 11.26s/it]
+understanding:  79%|███████▉  | 79/100 [14:16<03:42, 10.61s/it]
+understanding:  80%|████████  | 80/100 [14:25<03:24, 10.23s/it]
+understanding:  81%|████████  | 81/100 [14:34<03:08,  9.90s/it]
+understanding:  82%|████████▏ | 82/100 [14:39<02:28,  8.27s/it]
+understanding:  83%|████████▎ | 83/100 [14:53<02:49,  9.96s/it]
+understanding:  84%|████████▍ | 84/100 [14:57<02:10,  8.16s/it]
+understanding:  85%|████████▌ | 85/100 [15:06<02:06,  8.45s/it]
+understanding:  86%|████████▌ | 86/100 [15:20<02:21, 10.10s/it]
+understanding:  87%|████████▋ | 87/100 [15:34<02:27, 11.33s/it]
+understanding:  88%|████████▊ | 88/100 [15:43<02:08, 10.68s/it]
+understanding:  89%|████████▉ | 89/100 [15:57<02:08, 11.67s/it]
+understanding:  90%|█████████ | 90/100 [16:06<01:49, 10.95s/it]
+understanding:  91%|█████████ | 91/100 [16:15<01:33, 10.40s/it]
+understanding:  92%|█████████▏| 92/100 [16:24<01:19, 10.00s/it]
+understanding:  93%|█████████▎| 93/100 [16:30<00:59,  8.54s/it]
+understanding:  94%|█████████▍| 94/100 [16:43<01:00, 10.16s/it]
+understanding:  95%|█████████▌| 95/100 [16:58<00:56, 11.38s/it]
+understanding:  96%|█████████▌| 96/100 [17:12<00:48, 12.19s/it]
+understanding:  97%|█████████▋| 97/100 [17:26<00:38, 12.75s/it]
+understanding:  98%|█████████▊| 98/100 [17:35<00:23, 11.53s/it]
+understanding:  99%|█████████▉| 99/100 [17:48<00:12, 12.23s/it]
+understanding: 100%|██████████| 100/100 [17:53<00:00,  9.85s/it]
+understanding: 100%|██████████| 100/100 [17:53<00:00, 10.73s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012403/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012403/official/understanding_summary.json
+Understanding SR=0.340
+per-variant: {'red': 0.34, 'blue': 0.34}
+confusion: {'red': {'none': 50, 'blue': 12, 'red': 20, 'both': 18}, 'blue': {'none': 55, 'both': 23, 'red': 9, 'blue': 13}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012403/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_012403/report.pdf
+
+== Step 5: confirmation (candidate n=10 W=1 and its n=10 control, first 100 scenes of dagger/jobs/test3_seeds_200.json, one after the other)
+01:44: corallab4 was busy again: another session's 9-eval queue (worktree wt-wsp, outputs/wsp/evals.sh) launched 2 min after the sweep ended. The confirmation script waits for an idle GPU (no compute process but sunshine).
+First launch 01:46 waited for 2 idle minutes; the other queue relaunches ~2 min after each eval, so it was restarted at 01:47 (nothing launched) to wait for 5 idle minutes. (An earlier launch attempt at 01:45 died before running anything: pkill -f inside the ssh command matched the ssh's own bash -c.)
+--- logs/confirm.sh
+# rtc-guidance-sweep Step 5: candidate n=10 W=1 and its n=10 control on the first 100 test3 scenes, one after the other.
+# Waits until the shared GPU has had no compute process other than sunshine for 5 minutes in a row (the other queue relaunches within ~2 min).
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+cd /home/shu4/Workspace/MetaFine/wt-rtc
+busy() { nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader | grep -v sunshine | grep -q .; }
+echo "$(date -Is) waiting for an idle GPU" >> logs/confirm.status
+idle=0; while [ $idle -lt 5 ]; do if busy; then idle=0; else idle=$((idle+1)); fi; sleep 60; done
+echo "$(date -Is) GPU idle: $(nvidia-smi --query-gpu=memory.used --format=csv,noheader)" >> logs/confirm.status
+nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv,noheader -l 5 > logs/confirm_gpu.csv 2>&1 &
+mon=$!
+for arm in "10 ctrl" "10 rtc"; do
+  set -- $arm; n=$1; kind=$2; extra=""; [ "$kind" = rtc ] && extra="--rtc --rtc-max-guidance 1.0"
+  L=logs/confirm_n${n}_${kind}.log; t0=$(date +%s)
+  python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json --n-seeds 100 --policy-path outputs/s1001/merged_model --mode understanding --torch-seed 0 --n-action-steps $n $extra --runs-dir eval_runs/rtc-guidance-sweep --note "confirm n=$n $kind" --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 > $L 2>&1
+  echo "$(date -Is) arm n=$n $kind rc=$? wall_s=$(($(date +%s)-t0)) $(grep -m1 "run folder:" $L) $(grep "Understanding SR" $L)" >> logs/confirm.status
+done
+kill $mon
+touch logs/confirm.DONE
+--- logs/confirm.status
+2026-12-05T01:46:15-05:00 waiting for an idle GPU
+2026-12-05T01:47:10-05:00 restarted: wait for 5 idle minutes
+2026-12-05T01:47:10-05:00 waiting for an idle GPU
+2026-12-05T04:19:13-05:00 GPU idle: 620 MiB
+2026-12-05T04:40:40-05:00 arm n=10 ctrl rc=0 wall_s=1287 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_041914 Understanding SR=0.500
+2026-12-05T05:07:43-05:00 arm n=10 rtc rc=0 wall_s=1623 [run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_044041 Understanding SR=0.515
+GPU memory (logs/confirm_gpu.csv, 5 s samples), min/max total per 10 min: 04:10 620/8273; 04:20 8459/8459; 04:30 8459/8459; 04:40 620/8545; 04:50 8545/16777; 05:00 16777/16777.
+The control arm (04:19-04:40) ran alone. The candidate arm (04:40-05:07) ran alone until 04:51:54, then shared the GPU until 05:07:39 with the other session's eval wt-wsp/eval_runs/weight-space/2026-12-05_045115 (note 'wsp lang_expert'), launched by its own queue.
+Seeds check: both episodes.csv hold 200 episodes whose seeds are exactly the first 100 of dagger/jobs/test3_seeds_200.json; run.json n_action_steps 10, rtc False / True, rtc_max_guidance None / 1.0, commit 20b96dd.
+python tools/boundary_jerk.py eval_runs/rtc-guidance-sweep/2026-12-05_041914 eval_runs/rtc-guidance-sweep/2026-12-05_044041
+Table R1 (roughness, ratio and completion time: medians over each arm's solved episodes)
+
+| n | W | SR [95% CI] | right / wrong / both / none | boundary | interior | overall | boundary/interior | completion time s |
+|---|---|---|---|---|---|---|---|---|
+| 10 | 0 | 0.500 [0.431, 0.569] | 59 / 61 / 54 / 26 | 0.0377 | 0.0066 | 0.0138 | 4.82 | 4.65 |
+| 10 | 1 | 0.515 [0.446, 0.583] | 56 / 54 / 58 / 32 | 0.0253 | 0.0057 | 0.0108 | 3.66 | 4.70 |
+
+Table R2 (RTC vs the control with the same n and seeds file, on episodes both solve; boundary statistics leave out T <= n)
+
+| pair | boundary median ctrl -> RTC | change (paired medians) | change (means) | Wilcoxon p | paired episodes (boundary) | boundary/interior ctrl -> RTC | SR diff [95% CI] | boundary mean abs(a) ratio | completion time change | criteria met | PARTIAL screen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| n=10, W=1 vs n=10, control | 0.0377 -> 0.0241 | -35.9% | -31.7% | 5.5e-11 | 78 (78) | 4.99 -> 3.67 | +0.015 [-0.045, +0.075] | 0.98 | +0.0% | yes | yes |
+
+Candidate: n=10, W=1 (SR diff +0.015)
+
+--- confirm_n10_ctrl.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_041914
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:14<23:22, 14.17s/it]
+understanding:   2%|▏         | 2/100 [00:19<14:28,  8.86s/it]
+understanding:   3%|▎         | 3/100 [00:31<16:46, 10.38s/it]
+understanding:   4%|▍         | 4/100 [00:49<21:42, 13.57s/it]
+understanding:   5%|▌         | 5/100 [01:03<21:26, 13.55s/it]
+understanding:   6%|▌         | 6/100 [01:09<17:14, 11.00s/it]
+understanding:   7%|▋         | 7/100 [01:22<17:58, 11.59s/it]
+understanding:   8%|▊         | 8/100 [01:40<21:05, 13.76s/it]
+understanding:   9%|▉         | 9/100 [01:46<16:53, 11.14s/it]
+understanding:  10%|█         | 10/100 [01:54<15:26, 10.29s/it]
+understanding:  11%|█         | 11/100 [02:02<14:07,  9.53s/it]
+understanding:  12%|█▏        | 12/100 [02:20<18:01, 12.29s/it]
+understanding:  13%|█▎        | 13/100 [02:39<20:28, 14.12s/it]
+understanding:  14%|█▍        | 14/100 [02:50<19:11, 13.39s/it]
+understanding:  15%|█▌        | 15/100 [03:04<18:52, 13.32s/it]
+understanding:  16%|█▌        | 16/100 [03:22<20:46, 14.83s/it]
+understanding:  17%|█▋        | 17/100 [03:40<21:57, 15.87s/it]
+understanding:  18%|█▊        | 18/100 [03:52<20:00, 14.64s/it]
+understanding:  19%|█▉        | 19/100 [04:04<18:37, 13.80s/it]
+understanding:  20%|██        | 20/100 [04:17<17:59, 13.49s/it]
+understanding:  21%|██        | 21/100 [04:35<19:39, 14.93s/it]
+understanding:  22%|██▏       | 22/100 [04:47<18:11, 13.99s/it]
+understanding:  23%|██▎       | 23/100 [04:59<17:15, 13.45s/it]
+understanding:  24%|██▍       | 24/100 [05:11<16:25, 12.96s/it]
+understanding:  25%|██▌       | 25/100 [05:29<18:09, 14.53s/it]
+understanding:  26%|██▌       | 26/100 [05:41<17:02, 13.82s/it]
+understanding:  27%|██▋       | 27/100 [05:53<16:05, 13.23s/it]
+understanding:  28%|██▊       | 28/100 [06:01<13:53, 11.58s/it]
+understanding:  29%|██▉       | 29/100 [06:12<13:41, 11.57s/it]
+understanding:  30%|███       | 30/100 [06:25<13:49, 11.85s/it]
+understanding:  31%|███       | 31/100 [06:36<13:32, 11.78s/it]
+understanding:  32%|███▏      | 32/100 [06:43<11:28, 10.12s/it]
+understanding:  33%|███▎      | 33/100 [06:55<12:11, 10.91s/it]
+understanding:  34%|███▍      | 34/100 [07:01<10:15,  9.33s/it]
+understanding:  35%|███▌      | 35/100 [07:19<13:04, 12.07s/it]
+understanding:  36%|███▌      | 36/100 [07:26<11:01, 10.34s/it]
+understanding:  37%|███▋      | 37/100 [07:37<11:12, 10.67s/it]
+understanding:  38%|███▊      | 38/100 [07:49<11:18, 10.95s/it]
+understanding:  39%|███▉      | 39/100 [08:06<13:11, 12.97s/it]
+understanding:  40%|████      | 40/100 [08:19<12:55, 12.92s/it]
+understanding:  41%|████      | 41/100 [08:32<12:30, 12.72s/it]
+understanding:  42%|████▏     | 42/100 [08:39<10:45, 11.12s/it]
+understanding:  43%|████▎     | 43/100 [08:52<11:06, 11.70s/it]
+understanding:  44%|████▍     | 44/100 [09:10<12:44, 13.66s/it]
+understanding:  45%|████▌     | 45/100 [09:28<13:43, 14.97s/it]
+understanding:  46%|████▌     | 46/100 [09:47<14:23, 15.99s/it]
+understanding:  47%|████▋     | 47/100 [09:57<12:34, 14.23s/it]
+understanding:  48%|████▊     | 48/100 [10:09<11:52, 13.71s/it]
+understanding:  49%|████▉     | 49/100 [10:21<11:09, 13.12s/it]
+understanding:  50%|█████     | 50/100 [10:33<10:42, 12.85s/it]
+understanding:  51%|█████     | 51/100 [10:39<08:48, 10.79s/it]
+understanding:  52%|█████▏    | 52/100 [10:51<08:58, 11.21s/it]
+understanding:  53%|█████▎    | 53/100 [11:10<10:27, 13.35s/it]
+understanding:  54%|█████▍    | 54/100 [11:22<10:01, 13.08s/it]
+understanding:  55%|█████▌    | 55/100 [11:35<09:41, 12.92s/it]
+understanding:  56%|█████▌    | 56/100 [11:47<09:17, 12.68s/it]
+understanding:  57%|█████▋    | 57/100 [12:01<09:21, 13.05s/it]
+understanding:  58%|█████▊    | 58/100 [12:12<08:47, 12.57s/it]
+understanding:  59%|█████▉    | 59/100 [12:30<09:45, 14.29s/it]
+understanding:  60%|██████    | 60/100 [12:36<07:40, 11.52s/it]
+understanding:  61%|██████    | 61/100 [12:48<07:44, 11.90s/it]
+understanding:  62%|██████▏   | 62/100 [12:54<06:18,  9.95s/it]
+understanding:  63%|██████▎   | 63/100 [13:06<06:29, 10.53s/it]
+understanding:  64%|██████▍   | 64/100 [13:11<05:22,  8.97s/it]
+understanding:  65%|██████▌   | 65/100 [13:23<05:50, 10.03s/it]
+understanding:  66%|██████▌   | 66/100 [13:35<06:00, 10.60s/it]
+understanding:  67%|██████▋   | 67/100 [13:54<07:04, 12.88s/it]
+understanding:  68%|██████▊   | 68/100 [14:07<06:56, 13.00s/it]
+understanding:  69%|██████▉   | 69/100 [14:25<07:31, 14.58s/it]
+understanding:  70%|███████   | 70/100 [14:43<07:49, 15.66s/it]
+understanding:  71%|███████   | 71/100 [14:56<07:08, 14.79s/it]
+understanding:  72%|███████▏  | 72/100 [15:08<06:29, 13.91s/it]
+understanding:  73%|███████▎  | 73/100 [15:20<05:58, 13.27s/it]
+understanding:  74%|███████▍  | 74/100 [15:31<05:32, 12.77s/it]
+understanding:  75%|███████▌  | 75/100 [15:44<05:17, 12.71s/it]
+understanding:  76%|███████▌  | 76/100 [15:57<05:05, 12.75s/it]
+understanding:  77%|███████▋  | 77/100 [16:08<04:46, 12.45s/it]
+understanding:  78%|███████▊  | 78/100 [16:27<05:12, 14.21s/it]
+understanding:  79%|███████▉  | 79/100 [16:40<04:52, 13.95s/it]
+understanding:  80%|████████  | 80/100 [16:52<04:26, 13.32s/it]
+understanding:  81%|████████  | 81/100 [16:57<03:25, 10.83s/it]
+understanding:  82%|████████▏ | 82/100 [17:09<03:20, 11.12s/it]
+understanding:  83%|████████▎ | 83/100 [17:21<03:12, 11.33s/it]
+understanding:  84%|████████▍ | 84/100 [17:39<03:35, 13.44s/it]
+understanding:  85%|████████▌ | 85/100 [17:46<02:53, 11.56s/it]
+understanding:  86%|████████▌ | 86/100 [17:58<02:43, 11.67s/it]
+understanding:  87%|████████▋ | 87/100 [18:04<02:10, 10.07s/it]
+understanding:  88%|████████▊ | 88/100 [18:23<02:30, 12.51s/it]
+understanding:  89%|████████▉ | 89/100 [18:34<02:13, 12.13s/it]
+understanding:  90%|█████████ | 90/100 [18:52<02:19, 13.97s/it]
+understanding:  91%|█████████ | 91/100 [18:58<01:44, 11.57s/it]
+understanding:  92%|█████████▏| 92/100 [19:16<01:48, 13.56s/it]
+understanding:  93%|█████████▎| 93/100 [19:29<01:32, 13.27s/it]
+understanding:  94%|█████████▍| 94/100 [19:34<01:05, 10.84s/it]
+understanding:  95%|█████████▌| 95/100 [19:47<00:56, 11.34s/it]
+understanding:  96%|█████████▌| 96/100 [20:02<00:50, 12.68s/it]
+understanding:  97%|█████████▋| 97/100 [20:20<00:42, 14.31s/it]
+understanding:  98%|█████████▊| 98/100 [20:28<00:24, 12.25s/it]
+understanding:  99%|█████████▉| 99/100 [20:33<00:10, 10.18s/it]
+understanding: 100%|██████████| 100/100 [20:39<00:00,  9.00s/it]
+understanding: 100%|██████████| 100/100 [20:39<00:00, 12.40s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_041914/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_041914/official/understanding_summary.json
+Understanding SR=0.500
+per-variant: {'red': 0.56, 'blue': 0.44}
+confusion: {'red': {'both': 30, 'blue': 25, 'red': 30, 'none': 15}, 'blue': {'red': 36, 'blue': 29, 'both': 24, 'none': 11}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_041914/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_041914/report.pdf
+--- confirm_n10_rtc.log (tqdm carriage returns turned into newlines)
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_044041
+config=/home/shu4/Workspace/MetaFine/wt-rtc/eval/configs/toggle_switch_table.yaml
+policy=outputs/s1001/merged_model
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/s1001/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-rtc/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]
+understanding:   1%|          | 1/100 [00:20<33:39, 20.40s/it]
+understanding:   2%|▏         | 2/100 [00:26<20:01, 12.26s/it]
+understanding:   3%|▎         | 3/100 [00:47<25:36, 15.84s/it]
+understanding:   4%|▍         | 4/100 [01:05<27:09, 16.98s/it]
+understanding:   5%|▌         | 5/100 [01:20<25:43, 16.25s/it]
+understanding:   6%|▌         | 6/100 [01:27<20:17, 12.95s/it]
+understanding:   7%|▋         | 7/100 [01:40<20:26, 13.19s/it]
+understanding:   8%|▊         | 8/100 [02:01<23:36, 15.40s/it]
+understanding:   9%|▉         | 9/100 [02:06<18:49, 12.41s/it]
+understanding:  10%|█         | 10/100 [02:17<17:55, 11.95s/it]
+understanding:  11%|█         | 11/100 [02:34<19:46, 13.33s/it]
+understanding:  12%|█▏        | 12/100 [02:49<20:11, 13.77s/it]
+understanding:  13%|█▎        | 13/100 [03:09<22:44, 15.68s/it]
+understanding:  14%|█▍        | 14/100 [03:14<18:05, 12.62s/it]
+understanding:  15%|█▌        | 15/100 [03:28<18:29, 13.05s/it]
+understanding:  16%|█▌        | 16/100 [03:48<21:13, 15.16s/it]
+understanding:  17%|█▋        | 17/100 [04:08<23:02, 16.66s/it]
+understanding:  18%|█▊        | 18/100 [04:28<24:08, 17.67s/it]
+understanding:  19%|█▉        | 19/100 [04:36<19:47, 14.66s/it]
+understanding:  20%|██        | 20/100 [04:50<19:02, 14.29s/it]
+understanding:  21%|██        | 21/100 [05:10<21:05, 16.02s/it]
+understanding:  22%|██▏       | 22/100 [05:30<22:29, 17.30s/it]
+understanding:  23%|██▎       | 23/100 [05:44<20:51, 16.25s/it]
+understanding:  24%|██▍       | 24/100 [05:57<19:33, 15.44s/it]
+understanding:  25%|██▌       | 25/100 [06:14<19:54, 15.92s/it]
+understanding:  26%|██▌       | 26/100 [06:28<18:41, 15.15s/it]
+understanding:  27%|██▋       | 27/100 [06:34<15:10, 12.47s/it]
+understanding:  28%|██▊       | 28/100 [06:51<16:36, 13.84s/it]
+understanding:  29%|██▉       | 29/100 [06:56<13:19, 11.25s/it]
+understanding:  30%|███       | 30/100 [07:02<11:21,  9.74s/it]
+understanding:  31%|███       | 31/100 [07:15<12:13, 10.64s/it]
+understanding:  32%|███▏      | 32/100 [07:30<13:21, 11.78s/it]
+understanding:  33%|███▎      | 33/100 [07:39<12:15, 10.97s/it]
+understanding:  34%|███▍      | 34/100 [08:02<16:17, 14.81s/it]
+understanding:  35%|███▌      | 35/100 [08:24<18:23, 16.98s/it]
+understanding:  36%|███▌      | 36/100 [08:38<16:56, 15.88s/it]
+understanding:  37%|███▋      | 37/100 [08:50<15:40, 14.93s/it]
+understanding:  38%|███▊      | 38/100 [08:56<12:24, 12.01s/it]
+understanding:  39%|███▉      | 39/100 [09:13<13:46, 13.55s/it]
+understanding:  40%|████      | 40/100 [09:29<14:14, 14.25s/it]
+understanding:  41%|████      | 41/100 [09:42<13:38, 13.88s/it]
+understanding:  42%|████▏     | 42/100 [09:55<13:17, 13.75s/it]
+understanding:  43%|████▎     | 43/100 [10:09<13:04, 13.77s/it]
+understanding:  44%|████▍     | 44/100 [10:30<14:48, 15.87s/it]
+understanding:  45%|████▌     | 45/100 [10:54<16:43, 18.25s/it]
+understanding:  46%|████▌     | 46/100 [11:19<18:28, 20.52s/it]
+understanding:  47%|████▋     | 47/100 [11:37<17:18, 19.60s/it]
+understanding:  48%|████▊     | 48/100 [11:55<16:35, 19.14s/it]
+understanding:  49%|████▉     | 49/100 [12:21<17:56, 21.12s/it]
+understanding:  50%|█████     | 50/100 [12:37<16:30, 19.81s/it]
+understanding:  51%|█████     | 51/100 [12:47<13:36, 16.67s/it]
+understanding:  52%|█████▏    | 52/100 [13:03<13:20, 16.67s/it]
+understanding:  53%|█████▎    | 53/100 [13:29<15:08, 19.33s/it]
+understanding:  54%|█████▍    | 54/100 [13:46<14:18, 18.66s/it]
+understanding:  55%|█████▌    | 55/100 [13:55<11:47, 15.72s/it]
+understanding:  56%|█████▌    | 56/100 [14:13<12:00, 16.38s/it]
+understanding:  57%|█████▋    | 57/100 [14:34<12:42, 17.74s/it]
+understanding:  58%|█████▊    | 58/100 [14:59<14:01, 20.03s/it]
+understanding:  59%|█████▉    | 59/100 [15:15<12:53, 18.86s/it]
+understanding:  60%|██████    | 60/100 [15:22<10:11, 15.30s/it]
+understanding:  61%|██████    | 61/100 [15:41<10:34, 16.28s/it]
+understanding:  62%|██████▏   | 62/100 [15:58<10:35, 16.71s/it]
+understanding:  63%|██████▎   | 63/100 [16:05<08:30, 13.80s/it]
+understanding:  64%|██████▍   | 64/100 [16:13<07:08, 11.91s/it]
+understanding:  65%|██████▌   | 65/100 [16:29<07:42, 13.21s/it]
+understanding:  66%|██████▌   | 66/100 [16:47<08:11, 14.47s/it]
+understanding:  67%|██████▋   | 67/100 [17:12<09:47, 17.80s/it]
+understanding:  68%|██████▊   | 68/100 [17:35<10:16, 19.27s/it]
+understanding:  69%|██████▉   | 69/100 [17:53<09:43, 18.82s/it]
+understanding:  70%|███████   | 70/100 [18:10<09:13, 18.45s/it]
+understanding:  71%|███████   | 71/100 [18:27<08:43, 18.06s/it]
+understanding:  72%|███████▏  | 72/100 [18:35<07:00, 15.02s/it]
+understanding:  73%|███████▎  | 73/100 [18:52<06:58, 15.50s/it]
+understanding:  74%|███████▍  | 74/100 [19:09<06:51, 15.83s/it]
+understanding:  75%|███████▌  | 75/100 [19:26<06:45, 16.20s/it]
+understanding:  76%|███████▌  | 76/100 [19:43<06:35, 16.47s/it]
+understanding:  77%|███████▋  | 77/100 [20:08<07:22, 19.24s/it]
+understanding:  78%|███████▊  | 78/100 [20:26<06:52, 18.75s/it]
+understanding:  79%|███████▉  | 79/100 [20:43<06:24, 18.32s/it]
+understanding:  80%|████████  | 80/100 [21:00<05:55, 17.79s/it]
+understanding:  81%|████████  | 81/100 [21:07<04:34, 14.44s/it]
+understanding:  82%|████████▏ | 82/100 [21:32<05:19, 17.76s/it]
+understanding:  83%|████████▎ | 83/100 [21:39<04:08, 14.65s/it]
+understanding:  84%|████████▍ | 84/100 [22:05<04:46, 17.90s/it]
+understanding:  85%|████████▌ | 85/100 [22:22<04:26, 17.75s/it]
+understanding:  86%|████████▌ | 86/100 [22:39<04:02, 17.35s/it]
+understanding:  87%|████████▋ | 87/100 [22:47<03:08, 14.51s/it]
+understanding:  88%|████████▊ | 88/100 [23:12<03:33, 17.79s/it]
+understanding:  89%|████████▉ | 89/100 [23:28<03:08, 17.13s/it]
+understanding:  90%|█████████ | 90/100 [23:46<02:56, 17.61s/it]
+understanding:  91%|█████████ | 91/100 [23:54<02:12, 14.75s/it]
+understanding:  92%|█████████▏| 92/100 [24:20<02:24, 18.03s/it]
+understanding:  93%|█████████▎| 93/100 [24:31<01:52, 16.03s/it]
+understanding:  94%|█████████▍| 94/100 [24:48<01:36, 16.05s/it]
+understanding:  95%|█████████▌| 95/100 [25:06<01:23, 16.66s/it]
+understanding:  96%|█████████▌| 96/100 [25:24<01:08, 17.14s/it]
+understanding:  97%|█████████▋| 97/100 [25:49<00:58, 19.63s/it]
+understanding:  98%|█████████▊| 98/100 [26:03<00:35, 17.94s/it]
+understanding:  99%|█████████▉| 99/100 [26:11<00:14, 14.98s/it]
+understanding: 100%|██████████| 100/100 [26:19<00:00, 12.87s/it]
+understanding: 100%|██████████| 100/100 [26:19<00:00, 15.80s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_044041/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_044041/official/understanding_summary.json
+Understanding SR=0.515
+per-variant: {'red': 0.56, 'blue': 0.47}
+confusion: {'red': {'none': 17, 'both': 28, 'blue': 24, 'red': 31}, 'blue': {'red': 30, 'both': 30, 'none': 15, 'blue': 25}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_044041/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-rtc/eval_runs/rtc-guidance-sweep/2026-12-05_044041/report.pdf

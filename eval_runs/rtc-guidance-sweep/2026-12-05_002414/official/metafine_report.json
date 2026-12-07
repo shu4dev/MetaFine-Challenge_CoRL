@@ -1,0 +1,31 @@
+{
+  "task_id": "toggle_switch_table",
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.415,
+      "per_variant_success_rate": {
+        "red": 0.46,
+        "blue": 0.37
+      },
+      "confusion": {
+        "red": {
+          "both": 31,
+          "blue": 11,
+          "red": 21,
+          "none": 37
+        },
+        "blue": {
+          "both": 27,
+          "blue": 14,
+          "none": 38,
+          "red": 21
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.415,
+      "mean_stage_fraction": null,
+      "note": "single-stage task: Behavior = final success rate"
+    }
+  }
+}

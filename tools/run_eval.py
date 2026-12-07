@@ -24,6 +24,8 @@ Example::
 ``--target-mask`` feeds the T3 target view (tools/target_mask.py) into pi0's third image slot;
 ``--target-offset`` appends the target-minus-other slider pixel offset to the state instead/as well.
 ``--t3-hint keypoint|crop`` adds the dagger/hints.py hint a dagger/train.py checkpoint was trained with.
+``--rtc`` turns on real-time chunking (lerobot.policies.rtc): each new chunk is guided toward the unexecuted
+rest of the previous one (``--rtc-max-guidance``, ``--rtc-delay``; executes ``--n-action-steps``, default 25).
 ``--policy-path`` may be a LoRA checkpoint folder (adapter_config.json): it is then loaded on its base
 model without merging (dagger/lora.py), i.e. exactly as trained; merged bf16 models lose part of the update.
 Any argument not listed below is passed through to the official eval script
@@ -130,6 +132,38 @@ class TrajectoryRecorder:
         return ep
 
 
+def enable_rtc(policy, n: int, max_guidance: float, delay: int) -> None:
+    """Replace select_action with an explicit queue: execute n actions of each chunk, then predict the next chunk
+    with RTC guidance toward the previous chunk's actions n..49 (normalised action space). reset() clears both."""
+    from collections import deque
+
+    import torch
+    from lerobot.configs.types import RTCAttentionSchedule
+    from lerobot.policies.rtc.configuration_rtc import RTCConfig
+
+    policy.config.rtc_config = RTCConfig(enabled=True, execution_horizon=n, max_guidance_weight=max_guidance,
+                                         prefix_attention_schedule=RTCAttentionSchedule.LINEAR)
+    policy.init_rtc_processor()
+    queue, left = deque(), [None]
+    reset = policy.reset
+
+    def rtc_reset():
+        reset()
+        queue.clear()
+        left[0] = None
+
+    def rtc_select_action(batch):
+        if not queue:
+            # RTC guidance uses autograd; run_episode wraps this call in torch.inference_mode()
+            with torch.inference_mode(False):
+                chunk = policy.predict_action_chunk(batch, inference_delay=delay, prev_chunk_left_over=left[0])
+            queue.extend(chunk[:, i] for i in range(n))
+            left[0] = chunk[:, n:]
+        return queue.popleft()
+
+    policy.reset, policy.select_action = rtc_reset, rtc_select_action
+
+
 def _official_episodes(official: Path, cfg: dict, mode: str) -> list[dict]:
     """Per-episode rows from the official summaries, in the order the eval ran them."""
     rows: list[dict] = []
@@ -220,6 +254,10 @@ def main() -> None:
                    help="diagnostic: swap red <-> blue in the instruction from this control step on (tools/swap_word.py)")
     p.add_argument("--latch-gripper", action="store_true",
                    help="diagnostic: keep the gripper closed once the policy closes it (dagger/latch.py)")
+    p.add_argument("--rtc", action="store_true",
+                   help="real-time chunking at inference (lerobot.policies.rtc); --policy-path only")
+    p.add_argument("--rtc-max-guidance", type=float, default=10.0, help="RTC max_guidance_weight")
+    p.add_argument("--rtc-delay", type=int, default=0, help="RTC inference_delay (actions)")
     p.add_argument("--retry-on-stall", action="store_true",
                    help="back off toward the first joint configuration when the arm stalls (tools/retry_stall.py)")
     p.add_argument("--runs-dir", default="runs")
@@ -268,6 +306,8 @@ def main() -> None:
         "t3_hint": args.t3_hint, "t3_crop": args.t3_crop, "latch_gripper": args.latch_gripper, "swap_word_at": args.swap_word_at,
         "guidance_window": args.guidance_window, "guidance_split": args.guidance_split if args.guidance_window else None,
         "guidance_dims": args.guidance_dims,
+        "rtc": args.rtc, "rtc_max_guidance": args.rtc_max_guidance if args.rtc else None,
+        "rtc_delay": args.rtc_delay if args.rtc else None,
         "seeds_file": str(args.seeds),
         "eval_passthrough_args": passthrough,
         "command": " ".join([sys.executable, *sys.argv]),
@@ -286,10 +326,11 @@ def main() -> None:
         from dagger.lora import load_lora_pi0
         module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
-            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None or args.retry_on_stall):
+            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None or args.rtc
+            or args.retry_on_stall):
         if not args.policy_path:
             raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
-                             "--latch-gripper / --swap-word-at / --retry-on-stall need --policy-path")
+                             "--latch-gripper / --swap-word-at / --rtc / --retry-on-stall need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -297,6 +338,8 @@ def main() -> None:
             if args.n_action_steps is not None:
                 policy.config.n_action_steps = args.n_action_steps
                 policy.reset()  # rebuild the action queue with the new length
+            if args.rtc:
+                enable_rtc(policy, args.n_action_steps or 25, args.rtc_max_guidance, args.rtc_delay)
             if args.guidance is not None:
                 from tools.guidance import enable_guidance
                 if args.guidance_dims is not None:
