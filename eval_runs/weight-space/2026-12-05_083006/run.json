@@ -1,0 +1,70 @@
+{
+  "status": "done",
+  "task_id": "toggle_switch_table",
+  "mode": "understanding",
+  "policy": {
+    "path": "outputs/wsp/lang_vision",
+    "url": null,
+    "lora_base": "outputs/cfpo/models/t3_b0"
+  },
+  "config_file": "/home/shu4/Workspace/MetaFine/wt-wsp/eval/configs/toggle_switch_table.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "seeds_file": "dagger/jobs/test3_seeds_100_199.json",
+  "eval_passthrough_args": [
+    "--n-seeds",
+    "100",
+    "--torch-seed",
+    "0",
+    "--tokenizer-path",
+    "/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224"
+  ],
+  "command": "/home/shu4/miniforge3/envs/cs593/bin/python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_100_199.json --n-seeds 100 --mode understanding --n-action-steps 25 --torch-seed 0 --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 --runs-dir eval_runs/weight-space --policy-path outputs/wsp/lang_vision --note wsp fresh lang_vision",
+  "git": {
+    "commit": "f40d6924b7300d44200cc242a8a6c64e1793a9f5",
+    "dirty": true
+  },
+  "note": "wsp fresh lang_vision",
+  "started_utc": "2026-12-05T13:30:06+00:00",
+  "n_episodes": 200,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.71,
+      "per_variant_success_rate": {
+        "red": 0.72,
+        "blue": 0.7
+      },
+      "confusion": {
+        "red": {
+          "both": 32,
+          "red": 42,
+          "blue": 6,
+          "none": 20
+        },
+        "blue": {
+          "blue": 49,
+          "both": 27,
+          "red": 3,
+          "none": 21
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.71,
+      "mean_stage_fraction": null,
+      "note": "single-stage task: Behavior = final success rate"
+    }
+  },
+  "finished_utc": "2026-12-05T13:53:06+00:00"
+}
