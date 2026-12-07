@@ -1,0 +1,100 @@
+{
+  "dataset_root": "demos/CoRL/put_blocks_into_boxes/mixed/lerobot",
+  "name": "t4_orig_c0.5",
+  "head": "hinge",
+  "win_len": 10,
+  "coverage": 0.5,
+  "val_episodes": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    10,
+    19,
+    23,
+    25,
+    37,
+    46,
+    50,
+    69,
+    76,
+    80,
+    87,
+    110,
+    119,
+    124,
+    131,
+    134,
+    141,
+    148,
+    153,
+    156,
+    157,
+    163,
+    171,
+    172,
+    186,
+    197,
+    207,
+    215,
+    217,
+    225,
+    240,
+    242,
+    243,
+    249,
+    257,
+    262,
+    268,
+    283
+  ],
+  "score_dataset": null,
+  "contexts": {
+    "stage": {
+      "file": "/home/dongheon/workspace/jaemin/MetaFine-Challenge_CoRL/final_study/priors/t4_orig_c0.5_hinge_stage.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.5,
+          "c": 0.7903,
+          "n_train": 130474,
+          "n_val": 22977,
+          "val_penalty_mean": 0.0985,
+          "val_frac_penalised": 0.5025
+        },
+        "s0": {
+          "coverage": 0.5,
+          "c": 0.682,
+          "n_train": 57451,
+          "n_val": 10102,
+          "val_penalty_mean": 0.1318,
+          "val_frac_penalised": 0.502
+        },
+        "s1": {
+          "coverage": 0.5,
+          "c": 0.8153,
+          "n_train": 73023,
+          "n_val": 12875,
+          "val_penalty_mean": 0.0966,
+          "val_frac_penalised": 0.5016
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.1121,
+          "frac_penalised": 0.5018
+        },
+        "approach": {
+          "mean": 0.1318,
+          "frac_penalised": 0.502
+        },
+        "press": {
+          "mean": 0.0966,
+          "frac_penalised": 0.5016
+        }
+      }
+    }
+  }
+}

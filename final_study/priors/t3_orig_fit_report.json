@@ -1,0 +1,260 @@
+{
+  "dataset_root": "demos/CoRL/toggle_switch_table/mixed/lerobot",
+  "name": "t3_orig",
+  "n_episodes": 200,
+  "val_episodes": [
+    0,
+    2,
+    6,
+    7,
+    13,
+    31,
+    46,
+    52,
+    53,
+    76,
+    88,
+    92,
+    102,
+    105,
+    109,
+    111,
+    117,
+    118,
+    129,
+    135,
+    145,
+    146,
+    152,
+    156,
+    166,
+    168,
+    177,
+    179,
+    196,
+    199
+  ],
+  "contexts": {
+    "none": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t3_orig_none.npz",
+      "heads": {
+        "all": {
+          "K": 8,
+          "val_ll_std": 15.334,
+          "val_ll_by_K": {
+            "1": 0.9941,
+            "2": 6.8876,
+            "4": 12.2219,
+            "8": 15.334
+          },
+          "n_train": 15942,
+          "n_val": 2825
+        }
+      },
+      "val_ll_raw": -2.2891,
+      "val_ll_raw_by_stage": {
+        "approach": -6.0344,
+        "press": -5.5178,
+        "idle": 7.9924
+      },
+      "noise_lowers_ll_frac": 0.9816
+    },
+    "stage": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t3_orig_stage.npz",
+      "heads": {
+        "all": {
+          "K": 8,
+          "val_ll_std": 15.334,
+          "val_ll_by_K": {
+            "1": 0.9941,
+            "2": 6.8876,
+            "4": 12.2219,
+            "8": 15.334
+          },
+          "n_train": 15942,
+          "n_val": 2825
+        },
+        "s0": {
+          "K": 8,
+          "val_ll_std": 5.8054,
+          "val_ll_by_K": {
+            "1": -4.8323,
+            "2": -0.1168,
+            "4": 2.388,
+            "8": 5.8054
+          },
+          "n_train": 5927,
+          "n_val": 1069
+        },
+        "s1": {
+          "K": 4,
+          "val_ll_std": -1.7285,
+          "val_ll_by_K": {
+            "1": -9.6195,
+            "2": -6.6026,
+            "4": -1.7285,
+            "8": -6.3339
+          },
+          "n_train": 5749,
+          "n_val": 1040
+        },
+        "s2": {
+          "K": 8,
+          "val_ll_std": 27.5601,
+          "val_ll_by_K": {
+            "1": 8.4675,
+            "2": 22.7243,
+            "4": 26.1916,
+            "8": 27.5601
+          },
+          "n_train": 4266,
+          "n_val": 716
+        }
+      },
+      "val_ll_raw": 3.2683,
+      "val_ll_raw_by_stage": {
+        "approach": 1.1925,
+        "press": -3.1125,
+        "idle": 15.6358
+      },
+      "noise_lowers_ll_frac": 0.9897
+    },
+    "stage_instr": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t3_orig_stage_instr.npz",
+      "heads": {
+        "all": {
+          "K": 8,
+          "val_ll_std": 15.334,
+          "val_ll_by_K": {
+            "1": 0.9941,
+            "2": 6.8876,
+            "4": 12.2219,
+            "8": 15.334
+          },
+          "n_train": 15942,
+          "n_val": 2825
+        },
+        "s0": {
+          "K": 8,
+          "val_ll_std": 5.8054,
+          "val_ll_by_K": {
+            "1": -4.8323,
+            "2": -0.1168,
+            "4": 2.388,
+            "8": 5.8054
+          },
+          "n_train": 5927,
+          "n_val": 1069
+        },
+        "s1": {
+          "K": 4,
+          "val_ll_std": -1.7285,
+          "val_ll_by_K": {
+            "1": -9.6195,
+            "2": -6.6026,
+            "4": -1.7285,
+            "8": -6.3339
+          },
+          "n_train": 5749,
+          "n_val": 1040
+        },
+        "s2": {
+          "K": 8,
+          "val_ll_std": 27.5601,
+          "val_ll_by_K": {
+            "1": 8.4675,
+            "2": 22.7243,
+            "4": 26.1916,
+            "8": 27.5601
+          },
+          "n_train": 4266,
+          "n_val": 716
+        },
+        "s0_red": {
+          "K": 4,
+          "val_ll_std": 0.5324,
+          "val_ll_by_K": {
+            "1": -6.2118,
+            "2": -1.7358,
+            "4": 0.5324,
+            "8": -0.2049
+          },
+          "n_train": 3029,
+          "n_val": 412
+        },
+        "s0_blue": {
+          "K": 8,
+          "val_ll_std": 6.2086,
+          "val_ll_by_K": {
+            "1": -4.0529,
+            "2": 0.4819,
+            "4": 3.3178,
+            "8": 6.2086
+          },
+          "n_train": 2898,
+          "n_val": 657
+        },
+        "s1_red": {
+          "K": 8,
+          "val_ll_std": -3.6835,
+          "val_ll_by_K": {
+            "1": -9.7051,
+            "2": -7.2634,
+            "4": -4.4058,
+            "8": -3.6835
+          },
+          "n_train": 2949,
+          "n_val": 423
+        },
+        "s1_blue": {
+          "K": 8,
+          "val_ll_std": -1.6282,
+          "val_ll_by_K": {
+            "1": -10.5061,
+            "2": -6.8381,
+            "4": -4.177,
+            "8": -1.6282
+          },
+          "n_train": 2800,
+          "n_val": 617
+        },
+        "s2_red": {
+          "K": 8,
+          "val_ll_std": 26.4894,
+          "val_ll_by_K": {
+            "1": 8.9479,
+            "2": 23.0355,
+            "4": 25.8242,
+            "8": 26.4894
+          },
+          "n_train": 2191,
+          "n_val": 288
+        },
+        "s2_blue": {
+          "K": 8,
+          "val_ll_std": 26.4885,
+          "val_ll_by_K": {
+            "1": 7.8745,
+            "2": 22.0214,
+            "4": 23.7527,
+            "8": 26.4885
+          },
+          "n_train": 2075,
+          "n_val": 428
+        }
+      },
+      "val_ll_raw": 2.1154,
+      "val_ll_raw_by_stage": {
+        "approach": -0.5182,
+        "press": -3.7592,
+        "idle": 14.5802
+      },
+      "noise_lowers_ll_frac": 0.9865
+    }
+  },
+  "gain": {
+    "stage_vs_none": 5.5574,
+    "stage_instr_vs_stage": -1.1529,
+    "note": "mean held-out log-likelihood per window (nats); > 0 means the extra context helps"
+  }
+}

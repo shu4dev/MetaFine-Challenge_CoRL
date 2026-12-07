@@ -1,0 +1,22 @@
+{
+  "dataset_root": "demos/CoRL/put_blocks_into_boxes/mixed/lerobot",
+  "noise_x_std": 0.05,
+  "seed": 1,
+  "ref": "final_study/priors/t4_orig_hinge_stage.npz",
+  "ref_lambda": 0.2,
+  "new": "final_study/priors/t4_orig_hinge_spec_stage.npz",
+  "ref_penalty": {
+    "clean": 0.00371,
+    "noisy": 0.0867,
+    "rise": 0.08299,
+    "win_len": 10
+  },
+  "new_penalty": {
+    "clean": 0.0021,
+    "noisy": 0.01006,
+    "rise": 0.00797,
+    "win_len": 20
+  },
+  "lambda_new": 2.083259486238458,
+  "lambda_new_rounded": 2.1
+}

@@ -160,12 +160,14 @@ def pair_batch():
 
 def branch_batch(entries, prompts):
     """2 samples per (entry, prompt): obs of the ctl frame, prompt 0 own / 1 other colour, chosen then rejected.
-    4-field entries (T3, T1) name the own word and SWAP gives the other prompt; 5-field entries (T2, K = 3:
-    [ctl, cf, seed, own instruction, other instruction]) carry both prompts."""
+    4-field entries (T3, T1) name the own word and SWAP gives the other prompt. A 5th field carries the other prompt:
+    the cf word when the 4th field is the own word (T4, three colours: cfpo/t4_pairs.py), or the whole other
+    instruction when the 4th field is the whole own instruction (T2, K = 3: cfpo/t2_pairs.py)."""
     items = []
-    for (ci, fi, _, colour, *other), w in zip(entries, prompts):
+    for (ci, fi, _, colour, *rest), w in zip(entries, prompts):
         it = _state["ctl"][ci]
-        if other:
+        whole = bool(rest) and " " in colour                  # T2: the 4th and 5th fields are whole instructions
+        if whole:
             assert it["task"] == colour, f"ctl task {it['task']!r} is not {colour!r}"
         else:
             assert it["task"].split().count(colour) == 1, f"ctl task {it['task']!r} lacks {colour}"
@@ -173,7 +175,14 @@ def branch_batch(entries, prompts):
         cfa = torch.tensor(np_stack([_state["cf"][fi + k] for k in range(n)]), dtype=it[ACTION].dtype)
         ctl_a, pad = it[ACTION], torch.zeros(n, dtype=torch.bool)
         assert not it[f"{ACTION}_is_pad"].any(), "branch chunk padded"
-        task = it["task"] if w == 0 else other[0] if other else " ".join(SWAP.get(x, x) for x in it["task"].split(" "))
+        if w == 0:
+            task = it["task"]
+        elif whole:
+            task = rest[0]
+        elif rest:
+            task = " ".join(rest[0] if x == colour else x for x in it["task"].split(" "))
+        else:
+            task = " ".join(SWAP.get(x, x) for x in it["task"].split(" "))
         for a in ((ctl_a, cfa) if w == 0 else (cfa, ctl_a)):
             items.append({**it, "task": task, ACTION: a, f"{ACTION}_is_pad": pad})
     return _state["pre"](default_collate(items))
@@ -253,7 +262,7 @@ def branch_term(policy, n_steps):
         idx = torch.randint(len(BRANCH), (KB,), generator=g).tolist()
         prompts = torch.randint(2, (KB,), generator=g).tolist()
     batch = branch_batch([BRANCH[i] for i in idx], prompts)
-    if _state["step"] == 1 and len(BRANCH[idx[0]]) == 4:      # G1 (SWAP entries): the prompts differ in one token
+    if _state["step"] == 1 and " " not in BRANCH[idx[0]][3]:  # G1 (word entries): the prompts differ in one token
         two = branch_batch([BRANCH[idx[0]]] * 2, [0, 1])
         t, am = two[OBS_LANGUAGE_TOKENS], two[OBS_LANGUAGE_ATTENTION_MASK]
         assert int((t[0] != t[2]).sum()) == 1 and torch.equal(am[0], am[2]), "prompts differ in more than the colour"
