@@ -1,0 +1,3 @@
+# RQ1 on the locked test scenes (plan fixed in final_study/README.md, 2026-12-03)
+rq1_final_s1000    outputs/final/rq1_final_s1000/checkpoints/006000
+rq1_control_s1000  outputs/final/rq1_control_s1000/checkpoints/010000

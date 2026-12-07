@@ -1,0 +1,150 @@
+{
+  "dataset_root": "look/work/look/dataset",
+  "name": "t3_cfpolook",
+  "head": "hinge",
+  "win_len": 10,
+  "coverage": 0.9,
+  "val_episodes": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    9,
+    10,
+    12,
+    22,
+    26,
+    29,
+    42,
+    53,
+    57,
+    81,
+    88,
+    89,
+    93,
+    100,
+    127,
+    134,
+    136,
+    142,
+    153,
+    156,
+    162,
+    171,
+    177,
+    180,
+    181,
+    189,
+    191,
+    199,
+    200,
+    214,
+    215,
+    223,
+    229,
+    230,
+    239,
+    250,
+    254,
+    261,
+    266,
+    277,
+    278,
+    282,
+    286,
+    297,
+    303,
+    326,
+    333
+  ],
+  "score_dataset": null,
+  "contexts": {
+    "none": {
+      "file": "final_study/priors/t3_cfpolook_hinge_none.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.9,
+          "c": 1.2888,
+          "n_train": 40121,
+          "n_val": 6964,
+          "val_penalty_mean": 0.0001,
+          "val_frac_penalised": 0.1048
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.0001,
+          "frac_penalised": 0.1048
+        },
+        "approach": {
+          "mean": 0.0,
+          "frac_penalised": 0.0025
+        },
+        "press": {
+          "mean": 0.0,
+          "frac_penalised": 0.1243
+        },
+        "idle": {
+          "mean": 0.0003,
+          "frac_penalised": 0.1708
+        }
+      }
+    },
+    "stage": {
+      "file": "final_study/priors/t3_cfpolook_hinge_stage.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.9,
+          "c": 1.2888,
+          "n_train": 40121,
+          "n_val": 6964,
+          "val_penalty_mean": 0.0001,
+          "val_frac_penalised": 0.1048
+        },
+        "s0": {
+          "coverage": 0.9,
+          "c": 1.5967,
+          "n_train": 9634,
+          "n_val": 1612,
+          "val_penalty_mean": 0.0203,
+          "val_frac_penalised": 0.1234
+        },
+        "s1": {
+          "coverage": 0.9,
+          "c": 1.4335,
+          "n_train": 22986,
+          "n_val": 4046,
+          "val_penalty_mean": 0.0001,
+          "val_frac_penalised": 0.1253
+        },
+        "s2": {
+          "coverage": 0.9,
+          "c": 0.9741,
+          "n_train": 7501,
+          "n_val": 1306,
+          "val_penalty_mean": 0.0028,
+          "val_frac_penalised": 0.1493
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.0053,
+          "frac_penalised": 0.1294
+        },
+        "approach": {
+          "mean": 0.0203,
+          "frac_penalised": 0.1234
+        },
+        "press": {
+          "mean": 0.0001,
+          "frac_penalised": 0.1253
+        },
+        "idle": {
+          "mean": 0.0028,
+          "frac_penalised": 0.1493
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "dataset_root": "demos/CoRL/put_blocks_into_boxes/mixed/lerobot",
+  "name": "t4_orig",
+  "n_episodes": 300,
+  "val_episodes": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    10,
+    19,
+    23,
+    25,
+    37,
+    46,
+    50,
+    69,
+    76,
+    80,
+    87,
+    110,
+    119,
+    124,
+    131,
+    134,
+    141,
+    148,
+    153,
+    156,
+    157,
+    163,
+    171,
+    172,
+    186,
+    197,
+    207,
+    215,
+    217,
+    225,
+    240,
+    242,
+    243,
+    249,
+    257,
+    262,
+    268,
+    283
+  ],
+  "contexts": {
+    "none": {
+      "file": "final_study/priors/t4_orig_none.npz",
+      "heads": {
+        "all": {
+          "K": 8,
+          "val_ll_std": 6.03,
+          "val_ll_by_K": {
+            "1": -7.4158,
+            "2": -2.8298,
+            "4": 1.8966,
+            "8": 6.03
+          },
+          "n_train": 130474,
+          "n_val": 22977
+        }
+      },
+      "val_ll_raw": 1.5463,
+      "val_ll_raw_by_stage": {
+        "approach": 0.5134,
+        "press": 2.3568
+      },
+      "noise_lowers_ll_frac": 0.9987
+    },
+    "stage": {
+      "file": "final_study/priors/t4_orig_stage.npz",
+      "heads": {
+        "all": {
+          "K": 8,
+          "val_ll_std": 6.03,
+          "val_ll_by_K": {
+            "1": -7.4158,
+            "2": -2.8298,
+            "4": 1.8966,
+            "8": 6.03
+          },
+          "n_train": 130474,
+          "n_val": 22977
+        },
+        "s0": {
+          "K": 8,
+          "val_ll_std": 10.4747,
+          "val_ll_by_K": {
+            "1": -4.2999,
+            "2": 0.3182,
+            "4": 6.0412,
+            "8": 10.4747
+          },
+          "n_train": 57451,
+          "n_val": 10102
+        },
+        "s1": {
+          "K": 8,
+          "val_ll_std": 9.1876,
+          "val_ll_by_K": {
+            "1": -6.737,
+            "2": -1.8976,
+            "4": 4.0134,
+            "8": 9.1876
+          },
+          "n_train": 73023,
+          "n_val": 12875
+        }
+      },
+      "val_ll_raw": 5.6804,
+      "val_ll_raw_by_stage": {
+        "approach": 4.4722,
+        "press": 6.6284
+      },
+      "noise_lowers_ll_frac": 0.9994
+    },
+    "stage_instr": {
+      "file": "final_study/priors/t4_orig_stage_instr.npz",
+      "heads": {
+        "all": {
+          "K": 8,
+          "val_ll_std": 6.03,
+          "val_ll_by_K": {
+            "1": -7.4158,
+            "2": -2.8298,
+            "4": 1.8966,
+            "8": 6.03
+          },
+          "n_train": 130474,
+          "n_val": 22977
+        },
+        "s0": {
+          "K": 8,
+          "val_ll_std": 10.4747,
+          "val_ll_by_K": {
+            "1": -4.2999,
+            "2": 0.3182,
+            "4": 6.0412,
+            "8": 10.4747
+          },
+          "n_train": 57451,
+          "n_val": 10102
+        },
+        "s1": {
+          "K": 8,
+          "val_ll_std": 9.1876,
+          "val_ll_by_K": {
+            "1": -6.737,
+            "2": -1.8976,
+            "4": 4.0134,
+            "8": 9.1876
+          },
+          "n_train": 73023,
+          "n_val": 12875
+        },
+        "s0_red": {
+          "K": 8,
+          "val_ll_std": 10.9258,
+          "val_ll_by_K": {
+            "1": -3.4171,
+            "2": 1.312,
+            "4": 7.266,
+            "8": 10.9258
+          },
+          "n_train": 18541,
+          "n_val": 4080
+        },
+        "s0_blue": {
+          "K": 8,
+          "val_ll_std": 8.2712,
+          "val_ll_by_K": {
+            "1": -5.5965,
+            "2": 1.1043,
+            "4": 3.7057,
+            "8": 8.2712
+          },
+          "n_train": 19009,
+          "n_val": 3293
+        },
+        "s0_green": {
+          "K": 8,
+          "val_ll_std": 10.7789,
+          "val_ll_by_K": {
+            "1": -4.0825,
+            "2": 0.8075,
+            "4": 6.2448,
+            "8": 10.7789
+          },
+          "n_train": 19901,
+          "n_val": 2729
+        },
+        "s1_red": {
+          "K": 8,
+          "val_ll_std": 9.0785,
+          "val_ll_by_K": {
+            "1": -7.2297,
+            "2": -1.3773,
+            "4": 4.9104,
+            "8": 9.0785
+          },
+          "n_train": 23098,
+          "n_val": 5090
+        },
+        "s1_blue": {
+          "K": 8,
+          "val_ll_std": 9.0936,
+          "val_ll_by_K": {
+            "1": -6.8762,
+            "2": -2.0875,
+            "4": 3.1205,
+            "8": 9.0936
+          },
+          "n_train": 24379,
+          "n_val": 4282
+        },
+        "s1_green": {
+          "K": 8,
+          "val_ll_std": 11.6713,
+          "val_ll_by_K": {
+            "1": -5.1065,
+            "2": 0.8578,
+            "4": 6.5645,
+            "8": 11.6713
+          },
+          "n_train": 25546,
+          "n_val": 3503
+        }
+      },
+      "val_ll_raw": 5.9896,
+      "val_ll_raw_by_stage": {
+        "approach": 4.0612,
+        "press": 7.5027
+      },
+      "noise_lowers_ll_frac": 0.9975
+    }
+  },
+  "gain": {
+    "stage_vs_none": 4.1341,
+    "stage_instr_vs_stage": 0.3092,
+    "note": "mean held-out log-likelihood per window (nats); > 0 means the extra context helps"
+  }
+}

@@ -27,7 +27,7 @@ OUT = REPO / "outputs/cfpo/viewer"
 sys.path.insert(0, str(REPO / "cfpo"))
 from util import outcomes  # noqa: E402
 
-VARIANTS = {"t3": ["red", "blue"], "t1": ["cap", "body"]}
+VARIANTS = {"t3": ["red", "blue"], "t1": ["cap", "body"], "t4": ["red", "blue", "green"]}
 JOBS, QUEUE = {}, queue.Queue()
 
 

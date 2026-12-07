@@ -61,6 +61,10 @@ def outcomes(task, run_dir):
         other = e.variant.map({"red": "blue", "blue": "red"})
         got = e.toggled.fillna("none").astype(str)
         e["outcome"] = np.select([got == e.variant, got == other, got == "both"], ["right", "wrong", "both"], "none")
+    elif task == "t4":   # cube_in_left: a colour, "none" or "multi:<colours>"; multi counts as wrong (final_study)
+        got = e.cube_in_left.fillna("none").astype(str).str.strip().str.lower()
+        wrong = got.isin(["red", "blue", "green"]) | got.str.startswith("multi:")
+        e["outcome"] = np.where(got == e.variant, "right", np.where(wrong, "wrong", "none"))
     else:
         got = e.grasped_part.fillna("none").astype(str).str.lower()
         e["outcome"] = np.where(got == e.variant, "right", np.where(got.isin(["cap", "body"]), "wrong", "none"))
@@ -83,7 +87,7 @@ def summary(task, runs):
               f"{(o == 'wrong').mean():>8.3f}{((o == 'both') & s).mean():>9.3f}{(o == 'none').mean():>8.3f}"
               f"{right / max(right + wrong, 1):>8.3f}")
     print("SR = official success rate. single ok = only the instructed slider / part, and success. both ok = both "
-          "sliders moved and counted as success (T3 only). acc = right / (right + wrong) among single choices.")
+          "sliders moved and counted as success (T3 only); T4 wrong includes several cubes in the left box. acc = right / (right + wrong) among single choices.")
 
 
 def gain(task, runs, n_boot=2000):

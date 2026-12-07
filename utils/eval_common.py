@@ -133,6 +133,10 @@ def build_base_env_kwargs(cfg: dict, *, extra: Optional[dict] = None) -> dict:
         kwargs["max_episode_steps"] = int(cfg["max_episode_steps"])
     if cfg.get("object_name") is not None:
         kwargs["object_name"] = cfg["object_name"]
+    # EVAL_RENDER_BACKEND=sapien_cpu renders the cameras on the CPU: for a host whose GPU renderer is unavailable
+    # (trossen after its 2026-12-04 driver update). Unset: ManiSkill's default (GPU).
+    if os.environ.get("EVAL_RENDER_BACKEND"):
+        kwargs["render_backend"] = os.environ["EVAL_RENDER_BACKEND"]
     if extra:
         kwargs.update(extra)
     return kwargs

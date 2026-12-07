@@ -1,0 +1,101 @@
+replayed 2546, reproduced official outcome 2200 (latch match 0.893, official fail kept 0.951), median TCP gap before latch 0.15 mm
+
+body successes closing above 0.18 m (would flip under R2): 26
+
+run                rule     SR    cap   body  intent
+t1_b0@test         off   0.343  0.398  0.287   0.984
+t1_b0@test         r1    0.343  0.400  0.287   0.984
+t1_b0@test         r2    0.454  0.622  0.287   0.984
+t1_p@test          off   0.359  0.397  0.322   0.983
+t1_p@test          r1    0.359  0.397  0.322   0.983
+t1_p@test          r2    0.471  0.620  0.322   0.983
+
+t1_b0@test2        off   0.363  0.420  0.307   0.981
+t1_b0@test2        r1    0.363  0.420  0.307   0.981
+t1_b0@test2        r2    0.471  0.635  0.307   0.981
+t1_p@test2         off   0.336  0.395  0.277   0.974
+t1_p@test2         r1    0.337  0.397  0.277   0.974
+t1_p@test2         r2    0.461  0.645  0.277   0.974
+t1_aimD@test2      off   0.427  0.522  0.332   0.968
+t1_aimD@test2      r1    0.428  0.525  0.332   0.968
+t1_aimD@test2      r2    0.594  0.857  0.332   0.968
+t1_dh@test2        off   0.393  0.483  0.303   0.968
+t1_dh@test2        r1    0.395  0.487  0.303   0.968
+t1_dh@test2        r2    0.579  0.855  0.303   0.968
+t1_dh_blend10@test2 off   0.244  0.215  0.273   0.956
+t1_dh_blend10@test2 r1    0.245  0.217  0.273   0.956
+t1_dh_blend10@test2 r2    0.561  0.848  0.273   0.956
+
+t1_b0@test3        off   0.356  0.402  0.310   0.991
+t1_b0@test3        r1    0.357  0.405  0.310   0.991
+t1_b0@test3        r2    0.480  0.650  0.310   0.991
+t1_aimD@test3      off   0.431  0.543  0.318   0.975
+t1_aimD@test3      r1    0.432  0.545  0.318   0.975
+t1_aimD@test3      r2    0.590  0.862  0.318   0.975
+t1_dh2@test3       off   0.379  0.428  0.330   0.977
+t1_dh2@test3       r1    0.382  0.433  0.330   0.977
+t1_dh2@test3       r2    0.573  0.817  0.330   0.977
+t1_aimD_n50@test3  off   0.323  0.345  0.300   0.940
+t1_aimD_n50@test3  r1    0.323  0.345  0.300   0.940
+t1_aimD_n50@test3  r2    0.389  0.478  0.300   0.940
+
+test  off  all t1_p - t1_b0 +0.017 [-0.020, +0.054] p=0.3820
+test  off  cap t1_p - t1_b0 -0.002 [-0.055, +0.052] p=1.0000
+test  r1   all t1_p - t1_b0 +0.016 [-0.021, +0.054] p=0.4065
+test  r1   cap t1_p - t1_b0 -0.003 [-0.058, +0.050] p=0.9508
+test  r2   all t1_p - t1_b0 +0.017 [-0.018, +0.052] p=0.3707
+test  r2   cap t1_p - t1_b0 -0.002 [-0.053, +0.052] p=1.0000
+test2 off  all t1_aimD - t1_p +0.091 [+0.055, +0.126] p=0.0001
+test2 off  cap t1_aimD - t1_p +0.127 [+0.075, +0.177] p=0.0001
+test2 r1   all t1_aimD - t1_p +0.092 [+0.056, +0.128] p=0.0001
+test2 r1   cap t1_aimD - t1_p +0.128 [+0.077, +0.178] p=0.0001
+test2 r2   all t1_aimD - t1_p +0.133 [+0.099, +0.167] p=0.0001
+test2 r2   cap t1_aimD - t1_p +0.212 [+0.168, +0.255] p=0.0001
+test2 off  all t1_aimD - t1_b0 +0.063 [+0.022, +0.102] p=0.0023
+test2 off  cap t1_aimD - t1_b0 +0.102 [+0.045, +0.158] p=0.0005
+test2 r1   all t1_aimD - t1_b0 +0.065 [+0.024, +0.104] p=0.0019
+test2 r1   cap t1_aimD - t1_b0 +0.105 [+0.047, +0.160] p=0.0004
+test2 r2   all t1_aimD - t1_b0 +0.123 [+0.088, +0.158] p=0.0001
+test2 r2   cap t1_aimD - t1_b0 +0.222 [+0.175, +0.268] p=0.0001
+test2 off  all t1_dh - t1_aimD -0.033 [-0.070, +0.004] p=0.0867
+test2 off  cap t1_dh - t1_aimD -0.038 [-0.095, +0.018] p=0.2133
+test2 r1   all t1_dh - t1_aimD -0.033 [-0.070, +0.004] p=0.0867
+test2 r1   cap t1_dh - t1_aimD -0.038 [-0.097, +0.018] p=0.2171
+test2 r2   all t1_dh - t1_aimD -0.015 [-0.044, +0.015] p=0.3429
+test2 r2   cap t1_dh - t1_aimD -0.002 [-0.038, +0.035] p=1.0000
+test2 off  all t1_dh - t1_b0 +0.030 [-0.010, +0.070] p=0.1538
+test2 off  cap t1_dh - t1_b0 +0.063 [+0.003, +0.123] p=0.0449
+test2 r1   all t1_dh - t1_b0 +0.032 [-0.008, +0.072] p=0.1307
+test2 r1   cap t1_dh - t1_b0 +0.067 [+0.007, +0.127] p=0.0342
+test2 r2   all t1_dh - t1_b0 +0.108 [+0.072, +0.144] p=0.0001
+test2 r2   cap t1_dh - t1_b0 +0.220 [+0.170, +0.270] p=0.0001
+test3 off  all t1_aimD - t1_b0 +0.075 [+0.037, +0.114] p=0.0004
+test3 off  cap t1_aimD - t1_b0 +0.142 [+0.087, +0.197] p=0.0001
+test3 r1   all t1_aimD - t1_b0 +0.074 [+0.036, +0.113] p=0.0004
+test3 r1   cap t1_aimD - t1_b0 +0.140 [+0.085, +0.195] p=0.0001
+test3 r2   all t1_aimD - t1_b0 +0.110 [+0.072, +0.148] p=0.0001
+test3 r2   cap t1_aimD - t1_b0 +0.212 [+0.167, +0.257] p=0.0001
+test3 off  all t1_dh2 - t1_aimD -0.052 [-0.088, -0.016] p=0.0065
+test3 off  cap t1_dh2 - t1_aimD -0.115 [-0.173, -0.057] p=0.0003
+test3 r1   all t1_dh2 - t1_aimD -0.050 [-0.087, -0.014] p=0.0076
+test3 r1   cap t1_dh2 - t1_aimD -0.112 [-0.168, -0.053] p=0.0005
+test3 r2   all t1_dh2 - t1_aimD -0.017 [-0.048, +0.014] p=0.3012
+test3 r2   cap t1_dh2 - t1_aimD -0.045 [-0.083, -0.005] p=0.0331
+test3 off  all t1_dh2 - t1_b0 +0.023 [-0.017, +0.064] p=0.2844
+test3 off  cap t1_dh2 - t1_b0 +0.027 [-0.028, +0.082] p=0.3844
+test3 r1   all t1_dh2 - t1_b0 +0.024 [-0.017, +0.065] p=0.2642
+test3 r1   cap t1_dh2 - t1_b0 +0.028 [-0.027, +0.085] p=0.3538
+test3 r2   all t1_dh2 - t1_b0 +0.093 [+0.055, +0.132] p=0.0001
+test3 r2   cap t1_dh2 - t1_b0 +0.167 [+0.118, +0.217] p=0.0001
+test3 off  all t1_aimD_n50 - t1_aimD -0.108 [-0.145, -0.072] p=0.0001
+test3 off  cap t1_aimD_n50 - t1_aimD -0.198 [-0.253, -0.145] p=0.0001
+test3 r1   all t1_aimD_n50 - t1_aimD -0.109 [-0.145, -0.074] p=0.0001
+test3 r1   cap t1_aimD_n50 - t1_aimD -0.200 [-0.253, -0.147] p=0.0001
+test3 r2   all t1_aimD_n50 - t1_aimD -0.201 [-0.237, -0.165] p=0.0001
+test3 r2   cap t1_aimD_n50 - t1_aimD -0.383 [-0.435, -0.335] p=0.0001
+test2 off  all t1_dh_blend10 - t1_dh -0.149 [-0.184, -0.115] p=0.0001
+test2 off  cap t1_dh_blend10 - t1_dh -0.268 [-0.320, -0.217] p=0.0001
+test2 r1   all t1_dh_blend10 - t1_dh -0.150 [-0.184, -0.116] p=0.0001
+test2 r1   cap t1_dh_blend10 - t1_dh -0.270 [-0.322, -0.218] p=0.0001
+test2 r2   all t1_dh_blend10 - t1_dh -0.018 [-0.051, +0.014] p=0.2903
+test2 r2   cap t1_dh_blend10 - t1_dh -0.007 [-0.047, +0.035] p=0.8113

@@ -1,0 +1,11 @@
+# NAME  DIR   (merged model, or a LoRA checkpoint folder containing pretrained_model/)
+# Copy to final_study/test_models.txt, keep only the models the report needs, fix the paths.
+baseline_s1000        outputs/lora_pi0_toggle_switch_table_s1000/checkpoints/020000/merged_model
+control_s1000         outputs/final/control_s1000/checkpoints/004000
+control_s1001         outputs/final/control_s1001/checkpoints/004000
+control_s1002         outputs/final/control_s1002/checkpoints/004000
+smooth_s1000          outputs/final/smooth_s1000/checkpoints/004000
+smooth_s1001          outputs/final/smooth_s1001/checkpoints/004000
+smooth_s1002          outputs/final/smooth_s1002/checkpoints/004000
+rq1_control_s1000     outputs/final/rq1_control_s1000/checkpoints/008000
+rq1_final_s1000       outputs/final/rq1_final_s1000/checkpoints/006000

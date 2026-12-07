@@ -1,0 +1,5 @@
+# RQ2 + B0 on the locked test scenes (plan fixed in final_study/README.md, 2026-12-03)
+baseline_s1000     /home/dongheon/workspace/cs593/MetaFine-Challenge_CoRL/outputs/lora_pi0_toggle_switch_table_s1000/checkpoints/020000/merged_model
+control_s1000      outputs/final/control_s1000/checkpoints/004000
+smooth_s1000       outputs/final/smooth_s1000/checkpoints/004000
+hinge_l0.2_s1000   outputs/final/prior_hinge_stage_l0.2_s1000/checkpoints/004000

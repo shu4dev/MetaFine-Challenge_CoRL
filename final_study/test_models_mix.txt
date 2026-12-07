@@ -1,0 +1,2 @@
+# T3 mix on the locked test scenes: only if `mix_gate.py dev` passed (final_study/README.md, "T3 mix")
+mix_hinge_l0.2_s1000   outputs/final/mix_hinge_l0.2_s1000/checkpoints/004000

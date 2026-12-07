@@ -260,6 +260,9 @@ def main() -> None:
     p.add_argument("--rtc-delay", type=int, default=0, help="RTC inference_delay (actions)")
     p.add_argument("--retry-on-stall", action="store_true",
                    help="back off toward the first joint configuration when the arm stalls (tools/retry_stall.py)")
+    p.add_argument("--blend", type=int, default=None,
+                   help="cross-fade the first K arm actions of each new chunk with the previous chunk "
+                        "(final_study/blending.py); --policy-path only")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--note", default="", help="free-text note stored in run.json")
     args, passthrough = p.parse_known_args()
@@ -308,6 +311,8 @@ def main() -> None:
         "guidance_dims": args.guidance_dims,
         "rtc": args.rtc, "rtc_max_guidance": args.rtc_max_guidance if args.rtc else None,
         "rtc_delay": args.rtc_delay if args.rtc else None,
+        "blend": args.blend,
+        "render_backend": os.environ.get("EVAL_RENDER_BACKEND") or "default (gpu)",
         "seeds_file": str(args.seeds),
         "eval_passthrough_args": passthrough,
         "command": " ".join([sys.executable, *sys.argv]),
@@ -327,10 +332,10 @@ def main() -> None:
         module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
             or args.t3_hint or args.latch_gripper or args.swap_word_at is not None or args.rtc
-            or args.retry_on_stall):
+            or args.retry_on_stall or args.blend is not None):
         if not args.policy_path:
             raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
-                             "--latch-gripper / --swap-word-at / --rtc / --retry-on-stall need --policy-path")
+                             "--latch-gripper / --swap-word-at / --rtc / --retry-on-stall / --blend need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -361,6 +366,9 @@ def main() -> None:
             if args.swap_word_at is not None:
                 from tools.swap_word import enable_swap
                 pre = enable_swap(policy, pre, args.swap_word_at)
+            if args.blend is not None:
+                from final_study.blending import enable_blending
+                enable_blending(policy, args.blend)
             if args.retry_on_stall:  # last, so its reset wraps the reset that n_action_steps rebuilt
                 from tools.retry_stall import enable_retry
                 recorder.retry, pre, post = enable_retry(policy, pre, post)

@@ -112,12 +112,12 @@ a policy input.
 
 The evaluated models are kept as LoRA adapters in the team's private Hugging
 Face store (`cs593-metafine/checkpoints`, under `cfpo/adapters/`). They take
-about 1 GB for all six. Log in once with
+about 2.4 GB for all fourteen. Log in once with
 `hf auth login`, using a token with read access to the `cs593-metafine`
 organization (`docs/SETUP.md`, "Team store").
 
 ```bash
-bash cfpo/share.sh fetch-models all     # or t3 / t1: download adapters, verify SHA-256, merge locally
+bash cfpo/share.sh fetch-models all     # or t3 / t1 / t4: download adapters, verify SHA-256, merge locally
 ```
 
 `fetch-models` merges each adapter, in order, on top of the public
@@ -128,10 +128,19 @@ bash cfpo/share.sh fetch-models all     # or t3 / t1: download adapters, verify 
 |---|---|
 | `t3_b0` | T3 BC baseline |
 | `t3_p` | T3 P (preference stage only), training seed 2000 |
-| `t3_d` | T3 D, the final T3 model (SR 0.821 on the held-out scenes) |
+| `t3_d` | T3 D (SR 0.821 on test3) |
+| `t3_c38` | D-T3: D's recipe with 983 aim-correction chunks instead of 155 (SR 0.856 on test4, D155-T3 0.812) |
+| `t3_dh` | **DH-T3, the final T3 model** (Jaemin): D-T3's recipe + the approach-stage smoothness hinge (SR 0.873 on the final test set, D-T3 0.873, B0-T3 0.550) |
 | `t1_b0` | T1 BC baseline |
 | `t1_b0_10k` | T1 BC at 10k steps (the base of T1 P) |
-| `t1_p` | T1 P, the final T1 model |
+| `t1_p` | T1 P |
+| `t1_aimd` | D-T1: P + 2k steps of aim-correction BC on cap grasps (SR 0.427 on test2, P 0.336, B0 0.363; R2 0.594) |
+| `t1_dh` | **DH-T1, the final T1 model**: D-T1's recipe + the approach-stage hinge (R2 SR 0.579 on test2, B0-T1 0.471) |
+| `t4_b0`, `t4_b0_10k` | B0-T4, T4 BC baseline at 20k and 10k steps (Jaemin) |
+| `t4_p` | P-T4 (Jaemin) |
+| `t4_dh` | DH-T4 (Jaemin): P-T4 + grasp correction + hinge on every stage. Failed its claims (dev SR 0.477, B0-T4 0.517) |
+
+Results of these models, by task: `results/final/README.md`.
 
 bf16 rounding in the merge differs slightly between machines. Re-merging the
 T3 chain (B0 → P → D) on another machine left 6 of 777 tensors of D different
