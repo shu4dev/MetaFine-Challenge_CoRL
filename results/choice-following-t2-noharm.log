@@ -1,0 +1,1138 @@
+choice-following-t2-noharm: full run output (plans/choice-following-t2-noharm.md, issue #49)
+tqdm progress-bar redraws, conda activation traces and repeated tokenizer-fork warnings removed; raw logs: corallab4
+/home/shu4/Workspace/MetaFine/ops/rn and wt-t2/outputs/cfpo/t2/{logs,logs_box}; box logs on the Mac in outputs/cfpo/t2/p/logs.
+Times: corallab4 EST; Brev box UTC (EST + 5 h).
+
+######## corallab4 driver.log (all scheduling, gates, launches, exits, notes)
+12-05 09:30:32 [N1] merge 20k T2 B0: ram=28948 MiB
+12-05 09:31:21 [N1] merge 20k T2 B0: EXIT 0
+12-05 09:31:21 [N1] merge verified (config.json present, dagger/lora.py exit 0)
+12-05 09:32:04 [prep] R1 fetch-data t3 start
+12-05 09:32:04 [prep] N2 seeds start
+12-05 09:32:05 [prep] R1 fetch EXIT 2
+12-05 09:37:10 [prep] N2 seeds EXIT 0
+12-05 09:37:10 [prep] N2 assert EXIT 0
+12-05 09:37:10 [prep] prep done
+12-05 09:39:13 [N_B0] launch: free_gpu=23951 MiB, ram=28903 MiB; python tools/run_eval.py --task grasp_move_mug --seeds eval/seeds/grasp_move_mug_200.json --policy-path outputs/t2_b0/checkpoints/020000/merged_model --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 --mode understanding --n-action-steps 25 --torch-seed 0 --runs-dir eval_runs/t2-noharm --note t2 b0
+12-05 10:22:50 [note] decision D16 (option C): plan N training starts now, before plan R (waives plan N Step 3 condition; plan R not running, no RAM conflict); B0 eval running alone since 09:39
+12-05 10:22:50 [drv] driver start: N
+12-05 10:22:50 [drv] N: wt-t2 at f799d12; outputs/cfpo/t2/p absent
+12-05 10:24:35 [drv] N_train: launch, free_gpu=15987 MiB, ram=25712 MiB, evaluations running=1: bash cfpo/run.sh t2 p
+12-05 10:27:02 [N_B0] EXIT 0
+12-05 10:51:36 [drv] N_train: step 251
+12-05 11:09:07 [drv] N_train: step 501
+12-05 11:26:38 [drv] N_train: step 751
+12-05 11:45:38 [drv] N_train: step 1000
+12-05 11:51:29 [note] box metafine-t2p measured faster (2.86 s/step over steps 99-309 vs corallab4 4.2 s/step): stopping the corallab4 plan N training at pref.csv row 1061 (driver, run.sh, dagger/train.py: process group 492003)
+12-05 20:28:59 [note] merged P from the box (model.safetensors sha256 92da4545..., dagger/lora.py ok) placed at wt-t2/outputs/cfpo/t2/p/merged_model; launching the P evaluation
+12-05 20:30:45 [N_P] launch: free_gpu=24227 MiB, ram=29572 MiB; python tools/run_eval.py --task grasp_move_mug --seeds eval/seeds/grasp_move_mug_200.json --policy-path outputs/cfpo/t2/p/merged_model --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 --mode understanding --n-action-steps 25 --torch-seed 0 --runs-dir eval_runs/t2-noharm --note t2 p
+12-05 21:15:40 [N_P] EXIT 0
+
+######## Step 1: merge of the 20k T2 baseline on corallab4 (ops/rn/merge_t2b0.log)
+local pi0_base checked at revision 26b99b9439acb1e352439e34ee9c67af0d76efa3: HF download metadata of all files;
+sha256 model.safetensors = 8229fd9a7c3c2aafc1e223567b61b5fe3e25eef873bb4233928dbee4bd836303 (the etag); git blob
+hashes of config.json / policy_preprocessor.json / policy_postprocessor.json equal the etags (58354c00, ac2b548a, 4490f095).
+20k adapter copied from the Mac: sha256 of all 10 files equal on both sides.
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shu4/Workspace/MetaFine/models/pi0_base
+✓ Loaded state dict from model.safetensors
+Remapped 777 state dict keys
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote outputs/t2_b0/checkpoints/020000/merged_model
+	Command being timed: "python tools/merge_lora.py outputs/t2_b0/checkpoints/020000/pretrained_model outputs/t2_b0/checkpoints/020000/merged_model --base /home/shu4/Workspace/MetaFine/models/pi0_base"
+	User time (seconds): 85.33
+	System time (seconds): 29.83
+	Percent of CPU this job got: 236%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:48.75
+	Maximum resident set size (kbytes): 21302628
+	Exit status: 0
+
+######## Step 2: seeds (ops/rn/N2_seeds.log)
+task=grasp_move_mug env=multi_skill
+training seed pool size: 300
+variants to validate: ['left', 'right', 'forward']
+wrote 200 seeds → /home/shu4/Workspace/MetaFine/wt-t2/eval/seeds/grasp_move_mug_200.json
+seeds: [967942, 330732, 384821, 361244, 688902, 823202, 88520, 704485, 511743, 841954, 793890, 733348, 404743, 753298, 696144, 437655, 651861, 992012, 5319, 185955, 162679, 394305, 961549, 944297, 287851, 37857, 223499, 869706, 220771, 86967, 441383, 603356, 797935, 688803, 104487, 880787, 72191, 954885, 13169, 942730, 974817, 279247, 528429, 778809, 181694, 367244, 450297, 45770, 52254, 43182, 774463, 691856, 958805, 79757, 770583, 843563, 512546, 73141, 23536, 429991, 225128, 42348, 245077, 491724, 859380, 37879, 405904, 374381, 853641, 496526, 347357, 170015, 47014, 905505, 318893, 63057, 724451, 981581, 185880, 27415, 158224, 798358, 933128, 377550, 781495, 451360, 712733, 912940, 747126, 424494, 504738, 623688, 805716, 790078, 356806, 841885, 184647, 899147, 447752, 209310, 426697, 874960, 62787, 934482, 16506, 544410, 699302, 560001, 500852, 411296, 119463, 794045, 351783, 385696, 454044, 985115, 315034, 140678, 664219, 300482, 978138, 835785, 16047, 648, 892863, 598493, 517687, 851042, 501215, 379977, 665944, 572606, 707762, 629774, 658372, 559386, 468055, 539602, 391958, 125598, 453155, 563740, 3653, 123765, 752443, 604615, 693125, 307132, 39480, 234288, 184705, 124729, 876797, 140041, 358345, 465954, 308133, 504730, 872121, 98856, 617689, 638086, 522867, 36779, 362795, 74063, 63485, 177564, 245778, 604830, 551598, 254307, 907581, 555842, 598100, 526306, 31995, 398449, 295055, 620438, 525181, 958883, 833400, 473890, 432918, 17828, 894157, 947964, 241286, 969891, 616523, 633519, 27825, 847407, 742642, 623559, 894158, 830004, 728644, 414646]
+assert ok: 200 distinct seeds; the first 100 equal grasp_move_mug_100.json
+
+######## Step 3 code change: cfpo/t2.env PREF_HELD_AT=1,2000,4000,6000,8000,10000, commit f799d12 on issue-49-t2-preference,
+pushed from the Mac, git pull --ff-only in wt-t2 (fast-forward fb25cef..f799d12).
+
+######## Step 4: B0 evaluation on corallab4 (ops/rn/N_B0.log), run eval_runs/t2-noharm/2026-12-05_093914
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_093914
+config=/home/shu4/Workspace/MetaFine/wt-t2/eval/configs/grasp_move_mug.yaml
+policy=outputs/t2_b0/checkpoints/020000/merged_model
+seeds=200 from eval/seeds/grasp_move_mug_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/t2_b0/checkpoints/020000/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_093914/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_093914/official/understanding_summary.json
+Understanding SR=0.907
+per-variant: {'left': 0.875, 'right': 0.92, 'forward': 0.925}
+confusion: {'left': {'left': 181, 'none': 17, 'right': 2}, 'right': {'right': 186, 'none': 13, 'left': 1}, 'forward': {'forward': 183, 'none': 11, 'left': 4, 'right': 2}}
+stage_hist: {'0': 51, '1': 5, '2': 544}
+[run_eval] 600 episodes -> /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_093914/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_093914/report.pdf
+
+######## corallab4 training of P (stopped at row 1061, decision of Dec 5 11:05; folder outputs/cfpo/t2/p_corallab4_stopped)
+-- ops/rn/N_train.log (run.sh output)
+[cfpo] /home/shu4/Workspace/MetaFine/wt-t2/outputs/cfpo/t2/data/cf/pairs.json: 586 pairs match /home/shu4/Workspace/MetaFine/wt-t2/outputs/cfpo/t2/data/cf
+== 12-05 10:24 [t2] train p: 10000 steps from outputs/t2_b0/checkpoints/010000/merged_model, seed 1000 (log /home/shu4/Workspace/MetaFine/wt-t2/outputs/cfpo/t2/logs/p.log)
+-- outputs/cfpo/t2/logs/p.log on corallab4 (progress every 500 steps; everything else)
+Training:   5%|▌         | 500/10000 [43:36<11:05:05,  4.20s/step]INFO 2026-12-05 11:08:57 ot_train.py:435 step:500 smpl:2K ep:15 epch:0.05 loss:0.056 grdn:0.094 lr:1.0e-04 updt_s:4.199 data_s:0.005
+Training:  10%|█         | 1000/10000 [1:20:08<14:43:52,  5.89s/step]INFO 2026-12-05 11:45:29 ot_train.py:435 step:1K smpl:4K ep:30 epch:0.10 loss:0.047 grdn:0.084 lr:9.8e-05 updt_s:5.050 data_s:0.007
+               'num_warmup_steps': 1000,
+               'peak_lr': 0.0001,
+               'type': 'cosine_decay_with_warmup'},
+ 'seed': 1000,
+ 'steps': 10000,
+ 'tolerance_s': 0.0001,
+ 'use_policy_training_preset': True,
+ 'use_rabc': False,
+ 'wandb': {'disable_artifact': False,
+           'enable': False,
+           'entity': None,
+           'mode': None,
+           'notes': None,
+           'project': 'lerobot',
+           'run_id': None}}
+INFO 2026-12-05 10:24:41 ot_train.py:205 Logs will be saved locally.
+INFO 2026-12-05 10:24:41 ot_train.py:217 Creating dataset
+INFO 2026-12-05 10:24:41 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 10:24:41 ot_train.py:235 Creating policy
+INFO 2026-12-05 10:25:13 ling_pi0.py:595 Enabled gradient checkpointing for PI0Pytorch model
+INFO 2026-12-05 10:25:19 ot_train.py:243 Using PEFT! Wrapping model.
+INFO 2026-12-05 10:25:20 etrained.py:316 Wrapped pi0 with PEFT (LoraConfig)
+INFO 2026-12-05 10:25:21 ot_train.py:290 Creating optimizer and scheduler
+INFO 2026-12-05 10:25:21 hedulers.py:105 Auto-scaling LR scheduler: num_training_steps (10000) < num_decay_steps (30000). Scaling warmup: 1000 → 333, decay: 30000 → 10000 (scale factor: 0.333)
+INFO 2026-12-05 10:25:21 ot_train.py:325 Output dir: /home/shu4/Workspace/MetaFine/wt-t2/outputs/cfpo/t2/p/train
+INFO 2026-12-05 10:25:21 ot_train.py:332 cfg.steps=10000 (10K)
+INFO 2026-12-05 10:25:21 ot_train.py:333 dataset.num_frames=39395 (39K)
+INFO 2026-12-05 10:25:21 ot_train.py:334 dataset.num_episodes=300
+INFO 2026-12-05 10:25:21 ot_train.py:337 Effective batch size: 4 x 1 = 4
+INFO 2026-12-05 10:25:21 ot_train.py:338 num_learnable_params=43699200 (44M)
+INFO 2026-12-05 10:25:21 ot_train.py:339 num_total_params=3545071376 (4B)
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/t2_b0/checkpoints/010000/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+INFO 2026-12-05 10:25:23 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 10:25:24 eo_utils.py:106 Using video codec: libsvtav1
+-- p_corallab4_stopped/pref.csv.held
+1,-2.15524,-2.48957,-1.92193,1,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,40
+
+######## Brev box metafine-t2p (massedcompute_L40S, 1x L40S 46 GB, 12 vCPU, 70 GB RAM, 614 GB disk, $1.18/h, not stoppable;
+created by Brian about 11:09 EST after excesssupply_RTX4090 could not be created; RUNNING/READY 11:15:59 EST)
+-- data copied as tarballs through the Mac (sha256 checked on the box): T2 pair datasets + pairs.json + merged T2 demos
+   from corallab4 wt-t2, the 10k baseline adapter from the Mac, the paligemma tokenizer files from corallab4.
+b161105af0c48fb593b8dfd3287d1229a62cc44244edc54ef009b4e13377b145  t2data.tar
+810cf346898be641a9885177704a0e184bc60df67ba4194a7239144c4d4d8fff  tok_hfcache.tar
+f56045bba0f07cabc51cc07af0d0bdc661b032a61fe80d9315c30b3b64be960f  tok_models.tar
+993b021dcd35d30a70706230703e0cbe2cd53b5aecf65f09625e7587290150fb  ad10k.tar
+-- box_setup.sh output (setup.log, trace without conda internals)
++ cd /home/shadeform
++ trap 'echo "rc=$?" > $HOME/setup.rc' EXIT
++ set -e
++ sudo DEBIAN_FRONTEND=noninteractive apt-get update -q
+Hit:1 https://nvidia.github.io/libnvidia-container/stable/deb/amd64  InRelease
+Hit:2 https://download.docker.com/linux/ubuntu jammy InRelease
+Hit:3 https://apt.grafana.com stable InRelease
+Hit:4 http://security.ubuntu.com/ubuntu jammy-security InRelease
+Hit:5 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64  InRelease
+Hit:6 https://repos.influxdata.com/debian stable InRelease
+Hit:7 https://pkgs.netbird.io/debian stable InRelease
+Hit:8 http://archive.ubuntu.com/ubuntu jammy InRelease
+Hit:10 http://archive.ubuntu.com/ubuntu jammy-updates InRelease
+Hit:11 http://archive.ubuntu.com/ubuntu jammy-backports InRelease
+Hit:9 https://packagecloud.io/ookla/speedtest-cli/ubuntu jammy InRelease
+Reading package lists...
++ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q libvulkan1 git
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  mesa-vulkan-drivers
+Suggested packages:
+  git-daemon-run | git-daemon-sysvinit git-doc git-email git-gui gitk gitweb
+  git-cvs git-mediawiki git-svn
+The following NEW packages will be installed:
+  libvulkan1 mesa-vulkan-drivers
+The following packages will be upgraded:
+  git
+1 upgraded, 2 newly installed, 0 to remove and 90 not upgraded.
+Need to get 14.0 MB of archives.
+After this operation, 51.3 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 git amd64 1:2.34.1-1ubuntu1.20 [3,177 kB]
+Get:2 http://archive.ubuntu.com/ubuntu jammy/main amd64 libvulkan1 amd64 1.3.204.1-2 [128 kB]
+Get:3 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 mesa-vulkan-drivers amd64 23.2.1-1ubuntu3.1~22.04.4 [10.7 MB]
+Fetched 14.0 MB in 1s (11.0 MB/s)
+Running kernel seems to be up-to-date.
+No services need to be restarted.
+No containers need to be restarted.
+No user sessions are running outdated binaries.
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ '[' '!' -d /home/shadeform/miniforge3 ']'
++ curl -fsSL -o miniforge.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
++ bash miniforge.sh -b -p /home/shadeform/miniforge3
+PREFIX=/home/shadeform/miniforge3
+Installing base environment...
+Transaction
+  Prefix: /home/shadeform/miniforge3
+  Updating specs:
+  Package                         Version  Build                 Channel         Size
+───────────────────────────────────────────────────────────────────────────────────────
+  Install:
+───────────────────────────────────────────────────────────────────────────────────────
+  Summary:
+  Install: 117 packages
+  Total download: 0 B
+───────────────────────────────────────────────────────────────────────────────────────
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+Transaction starting
+Transaction finished
+installation finished.
++ set +x
++ '[' -d MetaFine-Challenge_CoRL ']'
++ git clone -q https://github.com/shu4dev/MetaFine-Challenge_CoRL.git
++ cd MetaFine-Challenge_CoRL
++ git fetch -q origin
++ git switch -q issue-49-t2-preference
++ test f799d12 = f799d12
++ cd /home/shadeform
++ sha256sum -c SHA256SUMS
+t2data.tar: OK
+tok_hfcache.tar: OK
+tok_models.tar: OK
+ad10k.tar: OK
++ tar -xf /home/shadeform/t2data.tar
++ mkdir -p outputs/t2_b0/checkpoints/010000
++ tar -xf /home/shadeform/ad10k.tar -C outputs/t2_b0/checkpoints/010000
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
++ mkdir -p /home/shadeform/.cache/huggingface/hub /home/shadeform/models
++ tar -xf /home/shadeform/tok_hfcache.tar -C /home/shadeform/.cache/huggingface/hub
++ tar -xf /home/shadeform/tok_models.tar -C /home/shadeform/models
++ python -m pip install -q huggingface_hub
++ DL=15719
++ bash tools/setup_env.sh
++ python -c 'from huggingface_hub import snapshot_download as d; print(d('\''lerobot/pi0_base'\'', revision='\''26b99b9439acb1e352439e34ee9c67af0d76efa3'\''))'
+==> Creating conda env 'cs593' (Python 3.10)
+Retrieving notices: ...working... done
+Channels:
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... done
+Solving environment: ...working... done
+## Package Plan ##
+  environment location: /home/shadeform/miniforge3/envs/cs593
+  added / updated specs:
+The following packages will be downloaded:
+    package                    |            build
+    ---------------------------|-----------------
+    ------------------------------------------------------------
+                                           Total:        27.4 MB
+The following NEW packages will be INSTALLED:
+Verifying transaction: ...working... done
+Executing transaction: ...working... WARNING conda.conda_pypi.main:notify_conda_pypi_tip(158): 
+  Did you know? You can install many PyPI packages with conda
+  using conda-pypi. Get started:
+    https://bit.ly/4xXYt0B
+done
+==> Installing the locked package set (no resolver)
+==> pip check (one rerun-sdk/numpy note is expected)
+==> Smoke tests
+............                                                             [100%]
+12 passed in 1.10s
+==> README verify snippet (needs Vulkan; tier B and up)
+Ready: GraspPartEnv
+Done. Next (docs/SETUP.md):
+  conda activate cs593
+  conda env config vars set -n cs593 DATA_ROOT=... PI0_BASE=... TOKENIZER_PATH=... CKPT_ROOT=... HF_STORE=cs593-metafine
+  hf auth login, download the demos, python tools/check_demos.py
+  add your row to docs/SETUP.md and pip freeze --exclude-editable > docs/freeze/<github-user>-<gpu>.txt
++ set +x
++ python -m pip install -q --no-deps peft==0.21.2
++ wait 15719
++ B=/ephemeral/cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
++ echo '8229fd9a7c3c2aafc1e223567b61b5fe3e25eef873bb4233928dbee4bd836303  /ephemeral/cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3/model.safetensors'
++ sha256sum -c
+/ephemeral/cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3/model.safetensors: OK
++ python -c 'import transformers, tokenizers, peft, torch, lerobot; print('\''versions'\'', transformers.__version__, tokenizers.__version__, peft.__version__, torch.__version__, lerobot.__version__)'
+versions 4.53.3 0.21.4 0.21.2 2.6.0+cu124 0.4.4
++ CUDA_VISIBLE_DEVICES=
++ /usr/bin/time -v python tools/merge_lora.py outputs/t2_b0/checkpoints/010000/pretrained_model outputs/t2_b0/checkpoints/010000/merged_model --base /ephemeral/cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /ephemeral/cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3
+✓ Loaded state dict from model.safetensors
+Remapped 777 state dict keys
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote outputs/t2_b0/checkpoints/010000/merged_model
+	Command being timed: "python tools/merge_lora.py outputs/t2_b0/checkpoints/010000/pretrained_model outputs/t2_b0/checkpoints/010000/merged_model --base /ephemeral/cache/huggingface/hub/models--lerobot--pi0_base/snapshots/26b99b9439acb1e352439e34ee9c67af0d76efa3"
+	User time (seconds): 88.00
+	System time (seconds): 40.04
+	Percent of CPU this job got: 218%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:58.54
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 21312532
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 16882923
+	Voluntary context switches: 4697
+	Involuntary context switches: 8843
+	Swaps: 0
+	File system inputs: 264
+	File system outputs: 13694568
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
++ python dagger/lora.py outputs/t2_b0/checkpoints/010000/merged_model
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA L40S, 46068 MiB
++ free -g
++ head -2
+               total        used        free      shared  buff/cache   available
+Mem:              70           3          25           0          41          66
++ df -h /home/shadeform
++ tail -1
+/dev/sda2       614G   45G  570G   8% /
++ nproc
+12
++ echo SETUP_OK
+SETUP_OK
++ echo rc=0
+-- merged 10k baseline: sha256 model.safetensors on the box = on corallab4 = 7427ba9d2018685d82d205bdfac5d04bd32d664ad1f118ccd05a8efc73c93d54
+-- smoke (CF_ROOT=outputs/cfpo/t2/data/cf SMOKE=1 bash cfpo/run.sh t2 p): smoke.log, smoke.rc
+[cfpo] /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/data/cf/pairs.json: 586 pairs match /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/data/cf
+== 12-05 16:23 [t2] train p: 20 steps from outputs/t2_b0/checkpoints/010000/merged_model, seed 1000 (log /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2_smoke/logs/p.log)
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+== 12-05 16:30 [t2] p: merged -> /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2_smoke/p/merged_model
+rc=0 rows=20
+INFO 2026-12-05 16:24:25 ot_train.py:339 num_total_params=3545071376 (4B)
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/t2_b0/checkpoints/010000/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+INFO 2026-12-05 16:24:27 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 16:24:28 eo_utils.py:106 Using video codec: libsvtav1
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:296: UserWarning: Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.
+  warnings.warn("Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.")
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:344: UserWarning: Could not identify embedding layer(s) because the model is not a 🤗 transformers model.
+  warnings.warn("Could not identify embedding layer(s) because the model is not a 🤗 transformers model.")
+INFO 2026-12-05 16:29:50 ot_train.py:529 End of training
+-- 10k run (bash cfpo/run.sh t2 p): train.log, train.rc, verify.rc (dagger/lora.py on the merged model)
+[cfpo] /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/data/cf/pairs.json: 586 pairs match /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/data/cf
+== 12-05 16:30 [t2] train p: 10000 steps from outputs/t2_b0/checkpoints/010000/merged_model, seed 1000 (log /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/logs/p.log)
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+== 12-06 01:02 [t2] p: merged -> /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/p/merged_model
+rc=0 12-06 01:02:59 UTC
+rc=0 12-06 01:02:59 UTC
+-- outputs/cfpo/t2/logs/p.log on the box (progress every 500 steps; everything else)
+Training:   5%|▌         | 500/10000 [28:24<7:41:01,  2.91s/step]INFO 2026-12-05 16:59:57 ot_train.py:435 step:500 smpl:2K ep:15 epch:0.05 loss:0.056 grdn:0.094 lr:1.0e-04 updt_s:2.875 data_s:0.002
+Training:  10%|█         | 1000/10000 [52:33<7:00:48,  2.81s/step]INFO 2026-12-05 17:24:06 ot_train.py:435 step:1K smpl:4K ep:30 epch:0.10 loss:0.047 grdn:0.086 lr:9.8e-05 updt_s:2.860 data_s:0.002
+Training:  15%|█▌        | 1500/10000 [1:16:39<6:48:59,  2.89s/step]INFO 2026-12-05 17:48:12 ot_train.py:435 step:2K smpl:6K ep:46 epch:0.15 loss:0.051 grdn:0.073 lr:9.5e-05 updt_s:2.869 data_s:0.002
+Training:  20%|██        | 2000/10000 [1:44:44<181:11:38, 81.54s/step]INFO 2026-12-05 18:16:16 ot_train.py:435 step:2K smpl:8K ep:61 epch:0.20 loss:0.052 grdn:0.081 lr:9.2e-05 updt_s:5.454 data_s:0.002
+Training:  25%|██▌       | 2500/10000 [2:08:52<5:59:17,  2.87s/step]INFO 2026-12-05 18:40:25 ot_train.py:435 step:2K smpl:10K ep:76 epch:0.25 loss:0.051 grdn:0.080 lr:8.7e-05 updt_s:2.866 data_s:0.002
+Training:  30%|███       | 3000/10000 [2:32:55<5:42:02,  2.93s/step]INFO 2026-12-05 19:04:28 ot_train.py:435 step:3K smpl:12K ep:91 epch:0.30 loss:0.044 grdn:0.100 lr:8.2e-05 updt_s:2.866 data_s:0.002
+Training:  35%|███▌      | 3500/10000 [2:57:04<5:24:15,  2.99s/step]INFO 2026-12-05 19:28:37 ot_train.py:435 step:4K smpl:14K ep:107 epch:0.36 loss:0.055 grdn:0.120 lr:7.6e-05 updt_s:2.898 data_s:0.002
+Training:  40%|████      | 4000/10000 [3:25:42<136:21:39, 81.82s/step]INFO 2026-12-05 19:57:15 ot_train.py:435 step:4K smpl:16K ep:122 epch:0.41 loss:0.041 grdn:0.081 lr:7.0e-05 updt_s:5.522 data_s:0.002
+Training:  45%|████▌     | 4500/10000 [3:49:55<4:28:17,  2.93s/step]INFO 2026-12-05 20:21:28 ot_train.py:435 step:4K smpl:18K ep:137 epch:0.46 loss:0.044 grdn:0.080 lr:6.3e-05 updt_s:2.913 data_s:0.002
+Training:  50%|█████     | 5000/10000 [4:14:09<4:04:57,  2.94s/step]INFO 2026-12-05 20:45:42 ot_train.py:435 step:5K smpl:20K ep:152 epch:0.51 loss:0.039 grdn:0.075 lr:5.6e-05 updt_s:2.902 data_s:0.002
+Training:  55%|█████▌    | 5500/10000 [4:38:22<3:38:17,  2.91s/step]INFO 2026-12-05 21:09:54 ot_train.py:435 step:6K smpl:22K ep:168 epch:0.56 loss:0.045 grdn:0.080 lr:4.9e-05 updt_s:2.884 data_s:0.002
+Training:  60%|██████    | 6000/10000 [5:07:06<90:44:32, 81.67s/step]INFO 2026-12-05 21:38:39 ot_train.py:435 step:6K smpl:24K ep:183 epch:0.61 loss:0.042 grdn:0.083 lr:4.2e-05 updt_s:5.532 data_s:0.002
+Training:  65%|██████▌   | 6500/10000 [5:31:30<2:50:42,  2.93s/step]INFO 2026-12-05 22:03:03 ot_train.py:435 step:6K smpl:26K ep:198 epch:0.66 loss:0.042 grdn:0.099 lr:3.5e-05 updt_s:2.883 data_s:0.002
+Training:  70%|███████   | 7000/10000 [5:55:53<2:23:51,  2.88s/step]INFO 2026-12-05 22:27:26 ot_train.py:435 step:7K smpl:28K ep:213 epch:0.71 loss:0.037 grdn:0.089 lr:2.9e-05 updt_s:2.893 data_s:0.002
+Training:  75%|███████▌  | 7500/10000 [6:20:08<2:04:15,  2.98s/step]INFO 2026-12-05 22:51:41 ot_train.py:435 step:8K smpl:30K ep:228 epch:0.76 loss:0.039 grdn:0.087 lr:2.4e-05 updt_s:2.900 data_s:0.002
+Training:  80%|████████  | 8000/10000 [6:48:52<45:25:39, 81.77s/step]INFO 2026-12-05 23:20:25 ot_train.py:435 step:8K smpl:32K ep:244 epch:0.81 loss:0.038 grdn:0.091 lr:1.9e-05 updt_s:5.540 data_s:0.002
+Training:  85%|████████▌ | 8500/10000 [7:13:09<1:11:36,  2.86s/step]INFO 2026-12-05 23:44:42 ot_train.py:435 step:8K smpl:34K ep:259 epch:0.86 loss:0.037 grdn:0.082 lr:1.5e-05 updt_s:2.907 data_s:0.002
+Training:  90%|█████████ | 9000/10000 [7:37:21<48:31,  2.91s/step]INFO 2026-12-06 00:08:54 ot_train.py:435 step:9K smpl:36K ep:274 epch:0.91 loss:0.039 grdn:0.113 lr:1.2e-05 updt_s:2.888 data_s:0.002
+Training:  95%|█████████▌| 9500/10000 [8:01:40<24:10,  2.90s/step]INFO 2026-12-06 00:33:13 ot_train.py:435 step:10K smpl:38K ep:289 epch:0.96 loss:0.033 grdn:0.238 lr:1.1e-05 updt_s:2.909 data_s:0.002
+Training: 100%|██████████| 10000/10000 [8:30:26<00:00, 81.80s/step]INFO 2026-12-06 01:01:59 ot_train.py:435 step:10K smpl:40K ep:305 epch:1.02 loss:0.033 grdn:0.097 lr:1.0e-05 updt_s:5.567 data_s:0.003
+INFO 2026-12-05 16:30:50 ot_train.py:197 {'batch_size': 4,
+ 'checkpoint_path': None,
+ 'dataset': {'episodes': None,
+             'image_transforms': {'enable': False,
+                                  'max_num_transforms': 3,
+                                  'random_order': False,
+                                  'tfs': {'affine': {'kwargs': {'degrees': [-5.0,
+                                                                            5.0],
+                                                                'translate': [0.05,
+                                                                              0.05]},
+                                                     'type': 'RandomAffine',
+                                                     'weight': 1.0},
+                                          'brightness': {'kwargs': {'brightness': [0.8,
+                                                                                   1.2]},
+                                                         'type': 'ColorJitter',
+                                                         'weight': 1.0},
+                                          'contrast': {'kwargs': {'contrast': [0.8,
+                                                                               1.2]},
+                                                       'type': 'ColorJitter',
+                                                       'weight': 1.0},
+                                          'hue': {'kwargs': {'hue': [-0.05,
+                                                                     0.05]},
+                                                  'type': 'ColorJitter',
+                                                  'weight': 1.0},
+                                          'saturation': {'kwargs': {'saturation': [0.5,
+                                                                                   1.5]},
+                                                         'type': 'ColorJitter',
+                                                         'weight': 1.0},
+                                          'sharpness': {'kwargs': {'sharpness': [0.5,
+                                                                                 1.5]},
+                                                        'type': 'SharpnessJitter',
+                                                        'weight': 1.0}}},
+             'repo_id': 'grasp_move_mug_mixed',
+             'revision': None,
+             'root': 'demos/CoRL/grasp_move_mug/mixed/lerobot',
+             'streaming': False,
+             'use_imagenet_stats': True,
+             'video_backend': 'pyav'},
+ 'env': None,
+ 'eval': {'batch_size': 50, 'n_episodes': 50, 'use_async_envs': False},
+ 'eval_freq': 20000,
+ 'job_name': 'cfpo_t2_p',
+ 'log_freq': 100,
+ 'num_workers': 8,
+ 'optimizer': {'betas': [0.9, 0.95],
+               'eps': 1e-08,
+               'grad_clip_norm': 1.0,
+               'lr': 0.0001,
+               'type': 'adamw',
+               'weight_decay': 0.01},
+ 'output_dir': '/home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/p/train',
+ 'peft': {'full_training_modules': None,
+          'init_type': None,
+          'method_type': 'LORA',
+          'r': 16,
+          'target_modules': 'all-linear'},
+ 'policy': {'action_expert_variant': 'gemma_300m',
+            'chunk_size': 50,
+            'compile_mode': 'max-autotune',
+            'compile_model': False,
+            'device': 'cuda',
+            'dtype': 'bfloat16',
+            'empty_cameras': 0,
+            'freeze_vision_encoder': False,
+            'gradient_checkpointing': True,
+            'image_resolution': [224, 224],
+            'input_features': {'observation.images.base_0_rgb': {'shape': [3,
+                                                                           224,
+                                                                           224],
+                                                                 'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.images.left_wrist_0_rgb': {'shape': [3,
+                                                                                 224,
+                                                                                 224],
+                                                                       'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.images.right_wrist_0_rgb': {'shape': [3,
+                                                                                  224,
+                                                                                  224],
+                                                                        'type': <FeatureType.VISUAL: 'VISUAL'>},
+                               'observation.state': {'shape': [32],
+                                                     'type': <FeatureType.STATE: 'STATE'>}},
+            'license': None,
+            'max_action_dim': 32,
+            'max_period': 4.0,
+            'max_state_dim': 32,
+            'min_period': 0.004,
+            'n_action_steps': 50,
+            'n_obs_steps': 1,
+            'normalization_mapping': {'ACTION': <NormalizationMode.MEAN_STD: 'MEAN_STD'>,
+                                      'STATE': <NormalizationMode.MEAN_STD: 'MEAN_STD'>,
+                                      'VISUAL': <NormalizationMode.IDENTITY: 'IDENTITY'>},
+            'num_inference_steps': 10,
+            'optimizer_betas': [0.9, 0.95],
+            'optimizer_eps': 1e-08,
+            'optimizer_grad_clip_norm': 1.0,
+            'optimizer_lr': 0.0001,
+            'optimizer_weight_decay': 0.01,
+            'output_features': {'action': {'shape': [8],
+                                           'type': <FeatureType.ACTION: 'ACTION'>}},
+            'paligemma_variant': 'gemma_2b',
+            'pretrained_path': 'outputs/t2_b0/checkpoints/010000/merged_model',
+            'private': None,
+            'push_to_hub': False,
+            'repo_id': None,
+            'rtc_config': None,
+            'scheduler_decay_lr': 1e-05,
+            'scheduler_decay_steps': 30000,
+            'scheduler_warmup_steps': 1000,
+            'tags': None,
+            'time_sampling_beta_alpha': 1.5,
+            'time_sampling_beta_beta': 1.0,
+            'time_sampling_offset': 0.001,
+            'time_sampling_scale': 0.999,
+            'tokenizer_max_length': 48,
+            'train_expert_only': False,
+            'type': 'pi0',
+            'use_amp': False,
+            'use_peft': False},
+ 'rabc_epsilon': 1e-06,
+ 'rabc_head_mode': 'sparse',
+ 'rabc_kappa': 0.01,
+ 'rabc_progress_path': None,
+ 'rename_map': {'observation.images.base_camera': 'observation.images.base_0_rgb',
+                'observation.images.hand_camera': 'observation.images.left_wrist_0_rgb'},
+ 'resume': False,
+ 'save_checkpoint': True,
+ 'save_freq': 10000,
+ 'scheduler': {'decay_lr': 1e-05,
+               'num_decay_steps': 30000,
+               'num_warmup_steps': 1000,
+               'peak_lr': 0.0001,
+               'type': 'cosine_decay_with_warmup'},
+ 'seed': 1000,
+ 'steps': 10000,
+ 'tolerance_s': 0.0001,
+ 'use_policy_training_preset': True,
+ 'use_rabc': False,
+ 'wandb': {'disable_artifact': False,
+           'enable': False,
+           'entity': None,
+           'mode': None,
+           'notes': None,
+           'project': 'lerobot',
+           'run_id': None}}
+INFO 2026-12-05 16:30:50 ot_train.py:205 Logs will be saved locally.
+INFO 2026-12-05 16:30:50 ot_train.py:217 Creating dataset
+INFO 2026-12-05 16:30:50 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 16:30:50 ot_train.py:235 Creating policy
+INFO 2026-12-05 16:31:29 ling_pi0.py:595 Enabled gradient checkpointing for PI0Pytorch model
+INFO 2026-12-05 16:31:31 ot_train.py:243 Using PEFT! Wrapping model.
+INFO 2026-12-05 16:31:32 etrained.py:316 Wrapped pi0 with PEFT (LoraConfig)
+INFO 2026-12-05 16:31:32 ot_train.py:290 Creating optimizer and scheduler
+INFO 2026-12-05 16:31:32 hedulers.py:105 Auto-scaling LR scheduler: num_training_steps (10000) < num_decay_steps (30000). Scaling warmup: 1000 → 333, decay: 30000 → 10000 (scale factor: 0.333)
+INFO 2026-12-05 16:31:32 ot_train.py:325 Output dir: /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/p/train
+INFO 2026-12-05 16:31:32 ot_train.py:332 cfg.steps=10000 (10K)
+INFO 2026-12-05 16:31:32 ot_train.py:333 dataset.num_frames=39395 (39K)
+INFO 2026-12-05 16:31:32 ot_train.py:334 dataset.num_episodes=300
+INFO 2026-12-05 16:31:32 ot_train.py:337 Effective batch size: 4 x 1 = 4
+INFO 2026-12-05 16:31:32 ot_train.py:338 num_learnable_params=43699200 (44M)
+INFO 2026-12-05 16:31:32 ot_train.py:339 num_total_params=3545071376 (4B)
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/t2_b0/checkpoints/010000/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+INFO 2026-12-05 16:31:34 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-05 16:31:35 eo_utils.py:106 Using video codec: libsvtav1
+INFO 2026-12-06 01:01:59 ot_train.py:455 Checkpoint policy after step 10000
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:296: UserWarning: Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.
+  warnings.warn("Setting `save_embedding_layers` to `True` as embedding layers found in `target_modules`.")
+/home/shadeform/miniforge3/envs/cs593/lib/python3.10/site-packages/peft/utils/save_and_load.py:344: UserWarning: Could not identify embedding layer(s) because the model is not a 🤗 transformers model.
+  warnings.warn("Could not identify embedding layer(s) because the model is not a 🤗 transformers model.")
+INFO 2026-12-06 01:01:59 ot_train.py:529 End of training
+-- p.merge.log
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/t2_b0/checkpoints/010000/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+wrote /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/p/merged_model
+-- steps.log (time and pref.csv rows each minute; first 25 and last 5 lines)
+12-05 16:30:44 UTC -1
+12-05 16:31:44 UTC -1
+12-05 16:32:44 UTC -1
+12-05 16:33:44 UTC -1
+12-05 16:34:44 UTC -1
+12-05 16:35:44 UTC -1
+12-05 16:36:44 UTC 16
+12-05 16:37:44 UTC 37
+12-05 16:38:44 UTC 58
+12-05 16:39:44 UTC 79
+12-05 16:40:44 UTC 99
+12-05 16:41:44 UTC 120
+12-05 16:42:44 UTC 141
+12-05 16:43:44 UTC 162
+12-05 16:44:44 UTC 183
+12-05 16:45:44 UTC 204
+12-05 16:46:44 UTC 225
+12-05 16:47:44 UTC 246
+12-05 16:48:44 UTC 266
+12-05 16:49:44 UTC 288
+12-05 16:50:44 UTC 309
+12-05 16:51:44 UTC 330
+12-05 16:52:44 UTC 350
+12-05 16:53:44 UTC 371
+12-05 16:54:44 UTC 391
+...
+12-06 00:58:46 UTC 9999
+12-06 00:59:46 UTC 9999
+12-06 01:00:46 UTC 9999
+12-06 01:01:46 UTC 9999
+12-06 01:02:46 UTC 10000
+-- pref.csv.held (step, W mean, CI lo, CI hi, ok, ...)
+1,-2.15262,-2.48674,-1.91860,1,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,40
+2000,-3.45721,-3.83869,-3.14402,1,-0.63343,-0.67117,-0.00469,1.25256,-0.06542,1.09406,40
+4000,-4.16080,-4.55740,-3.81751,1,-1.00914,-0.99903,0.05843,2.19833,-0.00653,1.94846,40
+6000,-3.80043,-4.17444,-3.48776,1,-0.80677,-0.84105,0.07401,1.79904,0.01106,1.72797,40
+8000,-4.39228,-4.82169,-4.00820,1,-1.11011,-1.12954,0.08810,2.70487,0.02694,2.50334,40
+10000,-4.34870,-4.75956,-3.98285,1,-1.09584,-1.10024,-0.00031,2.53218,-0.03881,2.36303,40
+-- artifacts: box tarballs and file hashes; both tarballs verified on the Mac and on corallab4
+788ef5e1553a85d8d4b7e01bd86ec78892c7eb967fcdbf8f933b85666d6b5dac  t2p_small.tar
+7b428216b645082342e35e3c09c42b61dc7009a7480c91f63981c4a7b0e32d1d  t2p_merged.tar
+92da45457c4ba4d9e81a28b7ed3fff0807297e7ae819ca85df1de10b2ea88b65  /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/p/merged_model/model.safetensors
+681857605a0e4aa38fb8650a66171c9dd7f38b3f5fe57732b800726f995f38ba  /home/shadeform/MetaFine-Challenge_CoRL/outputs/cfpo/t2/p/train/checkpoints/010000/pretrained_model/adapter_model.safetensors
+
+######## Step 4: P evaluation on corallab4 (ops/rn/N_P.log), merged P from the box
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_203046
+config=/home/shu4/Workspace/MetaFine/wt-t2/eval/configs/grasp_move_mug.yaml
+policy=outputs/cfpo/t2/p/merged_model
+seeds=200 from eval/seeds/grasp_move_mug_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: outputs/cfpo/t2/p/merged_model
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_203046/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_203046/official/understanding_summary.json
+Understanding SR=0.930
+per-variant: {'left': 0.895, 'right': 0.955, 'forward': 0.94}
+confusion: {'left': {'left': 181, 'none': 18, 'right': 1}, 'right': {'right': 193, 'none': 6, 'left': 1}, 'forward': {'forward': 186, 'none': 11, 'right': 1, 'left': 2}}
+stage_hist: {'0': 41, '1': 1, '2': 558}
+[run_eval] 600 episodes -> /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_203046/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-t2/eval_runs/t2-noharm/2026-12-05_203046/report.pdf
+
+######## Step 4: tools/choice_report.py on both runs
+
+### grasp_move_mug (K=3, episodes) from eval_runs/t2-noharm/2026-12-05_093914/official/understanding_summary.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| grasp_move_mug (K=3) | 600 | 550 | 0 | 50 | 0.917 | 0.989 [0.976, 0.995] | 0.011 [0.005, 0.024] (6/550) | eval_runs/t2-noharm/2026-12-05_093914/official/understanding_summary.json |
+|   left | 200 | 177 | 0 | 23 | 0.885 | 0.989 [0.960, 0.997] | 0.011 [0.003, 0.040] (2/177) |  |
+|   right | 200 | 185 | 0 | 15 | 0.925 | 0.995 [0.970, 0.999] | 0.005 [0.001, 0.030] (1/185) |  |
+|   forward | 200 | 188 | 0 | 12 | 0.940 | 0.984 [0.954, 0.995] | 0.016 [0.005, 0.046] (3/188) |  |
+
+SR per instruction: left 0.875, right 0.920, forward 0.925; overall 0.907
+raw classifier confusion: {"left": {"left": 181, "none": 17, "right": 2}, "right": {"right": 186, "none": 13, "left": 1}, "forward": {"forward": 183, "none": 11, "left": 4, "right": 2}}
+all: right 544 (off_axis_success 3) / true_wrong 6 / none 50 (ungrasped_bump 1, short_right 8)
+left: right 175 (off_axis_success 0) / true_wrong 2 / none 23 (ungrasped_bump 1, short_right 5)
+right: right 184 (off_axis_success 0) / true_wrong 1 / none 15 (ungrasped_bump 0, short_right 2)
+forward: right 185 (off_axis_success 3) / true_wrong 3 / none 12 (ungrasped_bump 0, short_right 1)
+
+### grasp_move_mug (K=3, episodes) from eval_runs/t2-noharm/2026-12-05_203046/official/understanding_summary.json
+
+| task / instruction | episodes | committed | both or multi | none | commitment rate | choice accuracy [95% CI] | wrong-option share w [95% CI] | source |
+|---|---|---|---|---|---|---|---|---|
+| grasp_move_mug (K=3) | 600 | 559 | 0 | 41 | 0.932 | 0.998 [0.990, 1.000] | 0.002 [0.000, 0.010] (1/559) | eval_runs/t2-noharm/2026-12-05_203046/official/understanding_summary.json |
+|   left | 200 | 179 | 0 | 21 | 0.895 | 1.000 [0.979, 1.000] | 0.000 [0.000, 0.021] (0/179) |  |
+|   right | 200 | 192 | 0 | 8 | 0.960 | 0.995 [0.971, 0.999] | 0.005 [0.001, 0.029] (1/192) |  |
+|   forward | 200 | 188 | 0 | 12 | 0.940 | 1.000 [0.980, 1.000] | 0.000 [0.000, 0.020] (0/188) |  |
+
+SR per instruction: left 0.895, right 0.955, forward 0.940; overall 0.930
+raw classifier confusion: {"left": {"left": 181, "none": 18, "right": 1}, "right": {"right": 193, "none": 6, "left": 1}, "forward": {"forward": 186, "none": 11, "right": 1, "left": 2}}
+all: right 558 (off_axis_success 2) / true_wrong 1 / none 41 (ungrasped_bump 2, short_right 4)
+left: right 179 (off_axis_success 0) / true_wrong 0 / none 21 (ungrasped_bump 1, short_right 2)
+right: right 191 (off_axis_success 0) / true_wrong 1 / none 8 (ungrasped_bump 0, short_right 2)
+forward: right 188 (off_axis_success 2) / true_wrong 0 / none 12 (ungrasped_bump 1, short_right 0)
+
+######## Step 4-5: python ops/rn/n_report.py (Tables R1-R3, confusions, verdict)
+Table R1 (200 scenes x 3 instructions = 600 episodes per model; corallab4, n-action-steps 25, torch seed 0)
+
+| model | instruction | SR [95% CI] | commitment rate | right / true_wrong / off_axis_success / ungrasped_bump / none | w [95% CI] |
+|---|---|---|---|---|---|
+| B0 | all | 0.907 [0.882, 0.930] | 0.917 | 544 / 6 / 3 / 1 / 50 | 0.011 [0.004, 0.020] (6/550) |
+| B0 | left | 0.875 [0.830, 0.920] | 0.885 | 175 / 2 / 0 / 1 / 23 | 0.011 [0.000, 0.028] (2/177) |
+| B0 | right | 0.920 [0.880, 0.955] | 0.925 | 184 / 1 / 0 / 0 / 15 | 0.005 [0.000, 0.016] (1/185) |
+| B0 | forward | 0.925 [0.885, 0.960] | 0.940 | 185 / 3 / 3 / 0 / 12 | 0.016 [0.000, 0.037] (3/188) |
+| P | all | 0.930 [0.900, 0.957] | 0.932 | 558 / 1 / 2 / 2 / 41 | 0.002 [0.000, 0.005] (1/559) |
+| P | left | 0.895 [0.850, 0.935] | 0.895 | 179 / 0 / 0 / 1 / 21 | 0.000 [0.000, 0.000] (0/179) |
+| P | right | 0.955 [0.925, 0.980] | 0.960 | 191 / 1 / 0 / 0 / 8 | 0.005 [0.000, 0.016] (1/192) |
+| P | forward | 0.940 [0.905, 0.970] | 0.940 | 188 / 0 / 2 / 1 / 12 | 0.000 [0.000, 0.000] (0/188) |
+
+Table R2 (paired P - B0, all 600 episodes)
+
+| quantity | P - B0 [95% CI] |
+|---|---|
+| SR | +0.023 [-0.008, +0.052] |
+| commitment rate | +0.015 [-0.017, +0.043] |
+| w | -0.009 [-0.018, -0.000] |
+
+Table R3 (pairs: own instruction -> other instruction; held-pair accuracy = share of held pairs with W < 0)
+
+| ordered pair | training pairs | held pairs |
+|---|---|---|
+| left -> right | 91 | 9 |
+| left -> forward | 91 | 9 |
+| right -> left | 91 | 5 |
+| right -> forward | 91 | 5 |
+| forward -> left | 91 | 6 |
+| forward -> right | 91 | 6 |
+| all | 546 | 40 |
+
+| step | held-pair accuracy |
+|---|---|
+| 1 | 1.000 (40/40) |
+| 2000 | 1.000 (40/40) |
+| 4000 | 1.000 (40/40) |
+| 6000 | 1.000 (40/40) |
+| 8000 | 1.000 (40/40) |
+| 10000 | 1.000 (40/40) |
+
+Raw classifier confusion, B0 (rows instructed; columns classified motion)
+
+| instructed | left | right | forward | none |
+|---|---|---|---|---|
+| left | 181 | 2 | 0 | 17 |
+| right | 1 | 186 | 0 | 13 |
+| forward | 4 | 2 | 183 | 11 |
+
+Raw classifier confusion, P (rows instructed; columns classified motion)
+
+| instructed | left | right | forward | none |
+|---|---|---|---|---|
+| left | 181 | 1 | 0 | 18 |
+| right | 1 | 193 | 0 | 6 |
+| forward | 2 | 1 | 186 | 11 |
+
+Sanity: B0 SR 0.907 (>= 0.80), commitment 0.917 (>= 0.85), P training rows 10000 (= 10000): True
+Verdict: NO HARM (PASS). P - B0: SR +0.023 [-0.008, +0.052], commitment +0.015 [-0.017, +0.043], w -0.009 [-0.018, -0.000]
+
+######## Step 5: .diff = git diff fb25cef (on the Mac)
+
+== ops/rn/merge_t2b0.sh (not in git)
+#!/bin/bash
+# plans/choice-following-t2-noharm.md Step 1 (not in git): merge the 20k T2 baseline adapter on the local pi0_base
+# (revision 26b99b9 checked: HF download metadata, sha256 of model.safetensors, blob hashes of the json files),
+# alone on the machine. Gate: >= 23 GB available RAM on 3 checks in a row, 20 s apart. oom_score_adj 500, time -v.
+cd /home/shu4/Workspace/MetaFine/wt-t2
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+L=/home/shu4/Workspace/MetaFine/ops/rn
+log() { echo "$(date '+%m-%d %T') [N1] $*" >> $L/driver.log; }
+mem_avail() { awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
+ok=0; while [ $ok -lt 3 ]; do if [ "$(mem_avail)" -ge 23552 ]; then ok=$((ok + 1)); else ok=0; fi; sleep 20; done
+A=outputs/t2_b0/checkpoints/020000/pretrained_model; O=outputs/t2_b0/checkpoints/020000/merged_model
+log "merge 20k T2 B0: ram=$(mem_avail) MiB"
+( echo 500 > /proc/self/oom_score_adj
+  exec env CUDA_VISIBLE_DEVICES= /usr/bin/time -v python tools/merge_lora.py $A $O \
+    --base /home/shu4/Workspace/MetaFine/models/pi0_base ) > $L/merge_t2b0.log 2>&1 < /dev/null
+rc=$?; log "merge 20k T2 B0: EXIT $rc"
+if [ $rc -eq 0 ] && [ -f $O/config.json ] && python dagger/lora.py $O >> $L/merge_t2b0.log 2>&1; then
+  log "merge verified (config.json present, dagger/lora.py exit 0)"; touch $L/N1_merge.ok
+else log "MERGE FAILED"; touch $L/N1_merge.FAILED; fi
+
+== ops/rn/prep.sh (not in git)
+#!/bin/bash
+# plans/choice-following-t2-noharm.md Step 2 (seeds, wt-t2) and plans/weight-space-retrain-d.md Step 1 (data, wt-wsp),
+# side by side: neither loads a model (not in git).
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+L=/home/shu4/Workspace/MetaFine/ops/rn
+log() { echo "$(date '+%m-%d %T') [prep] $*" >> $L/driver.log; }
+(
+  cd /home/shu4/Workspace/MetaFine/wt-t2
+  log "N2 seeds start"
+  python eval/select_eval_seeds.py --config eval/configs/grasp_move_mug.yaml --n-seeds 200 --rng-seed 593 \
+    --out eval/seeds/grasp_move_mug_200.json > $L/N2_seeds.log 2>&1 < /dev/null
+  rc=$?; log "N2 seeds EXIT $rc"
+  python - >> $L/N2_seeds.log 2>&1 <<'PY'
+import json
+a = json.load(open("eval/seeds/grasp_move_mug_200.json")); b = json.load(open("eval/seeds/grasp_move_mug_100.json"))
+sa, sb = (x["seeds"] if isinstance(x, dict) else x for x in (a, b))
+assert len(sa) == 200 and len(set(sa)) == 200, f"need 200 distinct seeds, got {len(sa)}"
+assert sa[:100] == sb, "the first 100 seeds differ from grasp_move_mug_100.json"
+print("assert ok: 200 distinct seeds; the first 100 equal grasp_move_mug_100.json")
+PY
+  rc2=$?; log "N2 assert EXIT $rc2"
+  [ $rc -eq 0 ] && [ $rc2 -eq 0 ] && touch $L/N2_seeds.ok || touch $L/N2_seeds.FAILED
+) &
+(
+  cd /home/shu4/Workspace/MetaFine/wt-wsp
+  log "R1 fetch-data t3 start"
+  env -u HF_HUB_OFFLINE bash cfpo/share.sh fetch-data t3 > $L/R1_fetch.log 2>&1 < /dev/null
+  rc=$?; log "R1 fetch EXIT $rc"
+  ok=1
+  for f in look/work/look/dataset/meta/info.json outputs/cfpo/t3/data/cf/dataset_ctl/meta/info.json \
+           outputs/cfpo/t3/data/cf/dataset_cf/meta/info.json outputs/cfpo/t3/data/aim/dataset_ctl/meta/info.json \
+           outputs/cfpo/t3/data/aim/dataset_rej/meta/info.json outputs/cfpo/models/t3_plv/config.json; do
+    if [ -f $f ]; then echo "present: $f"; else echo "MISSING: $f"; ok=0; fi
+  done >> $L/R1_fetch.log
+  echo "code diff vs f40d692 (tools cfpo dagger eval look utils): $(git diff f40d692 -- tools/ cfpo/ dagger/ eval/ look/ utils/ | wc -l) lines; untracked there: $(git status --short -- tools/ cfpo/ dagger/ eval/ look/ utils/ | tr '\n' ' ')" >> $L/R1_fetch.log
+  [ $rc -eq 0 ] && [ $ok = 1 ] && touch $L/R1_fetch.ok || touch $L/R1_fetch.FAILED
+) &
+wait
+log "prep done"
+touch $L/prep.done
+
+== ops/rn/eval_one.sh (not in git)
+#!/bin/bash
+# One gated evaluation (not in git): bash eval_one.sh NAME DIR CMD...  Waits until for 2 min in a row (8 checks, 15 s)
+# available RAM >= 17 GB and free GPU >= 10250 MiB, then runs CMD in DIR with oom_score_adj 500.
+# Output: $L/NAME.log, $L/NAME.done ("EXIT rc time").
+L=/home/shu4/Workspace/MetaFine/ops/rn
+NAME=$1 DIR=$2; shift 2
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+log() { echo "$(date '+%m-%d %T') [$NAME] $*" >> $L/driver.log; }
+mem_avail() { awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
+free_gpu() { nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | awk -F', ' '{print $1-$2}'; }
+ok=0
+while [ $ok -lt 8 ]; do
+  if [ "$(mem_avail)" -ge 17408 ] && [ "$(free_gpu)" -ge 10250 ]; then ok=$((ok + 1)); else ok=0; fi
+  [ $ok -lt 8 ] && sleep 15
+done
+log "launch: free_gpu=$(free_gpu) MiB, ram=$(mem_avail) MiB; $*"
+cd "$DIR"
+( echo 500 > /proc/self/oom_score_adj; exec "$@" ) > $L/$NAME.log 2>&1 < /dev/null
+rc=$?; log "EXIT $rc"
+echo "EXIT $rc $(date '+%m-%d %T')" > $L/$NAME.done
+
+== ops/rn/drv.sh (not in git)
+#!/bin/bash
+# Driver (not in git): bash drv.sh <R|N>... runs, in the order given,
+#   R: plans/weight-space-retrain-d.md Step 1 data check, Step 2 smoke and training, merge check or recovery, Step 3;
+#   N: plans/choice-following-t2-noharm.md Step 3 training (10k steps), the merge check, Step 4 evaluation of P.
+# Memory rules (Dec 5 OOM kills): at most two model-holding processes; nothing loads during a merge: if an
+# evaluation still runs within 50 steps of the end of a training, run.sh is held (SIGSTOP; its python keeps
+# training) and continued once no evaluation runs and 3 checks 20 s apart show >= 23 GB available RAM;
+# oom_score_adj 500 on every process started here.
+L=/home/shu4/Workspace/MetaFine/ops/rn
+R=/home/shu4/Workspace/MetaFine/wt-wsp; N=/home/shu4/Workspace/MetaFine/wt-t2
+TOK=/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+log() { echo "$(date '+%m-%d %T') [drv] $*" >> $L/driver.log; }
+mem_avail() { awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
+free_gpu() { nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | awk -F', ' '{print $1-$2}'; }
+alive() { ps -o stat= -p "$1" 2>/dev/null | grep -qv Z; }
+evals() { pgrep -u "$USER" -fc '^python tools/run_eval.py'; }
+rows() { if [ -f "$1" ]; then echo $(( $(wc -l < "$1") - 1 )); else echo -1; fi; }   # pref.csv: header + 1 row/step
+gate() {  # RAM_MiB GPU_MiB N SECONDS: both hold on N checks in a row
+  local ok=0
+  while [ $ok -lt $3 ]; do
+    if [ "$(mem_avail)" -ge $1 ] && [ "$(free_gpu)" -ge $2 ]; then ok=$((ok + 1)); else ok=0; fi
+    [ $ok -lt $3 ] && sleep $4
+  done
+}
+fail() { log "$1: STOP ($2)"; touch $L/$1.FAILED; exit 1; }
+
+train_stage() {  # NAME DIR CSV STEPS CMD...: one cfpo/run.sh training + merge; sets RC
+  local name=$1 dir=$2 csv=$3 steps=$4 held=0 last=-1 s pid; shift 4
+  gate 17408 12288 8 15
+  log "$name: launch, free_gpu=$(free_gpu) MiB, ram=$(mem_avail) MiB, evaluations running=$(evals): $*"
+  ( cd "$dir" && echo 500 > /proc/self/oom_score_adj && exec "$@" > $L/$name.log 2>&1 < /dev/null ) &
+  pid=$!
+  while alive $pid; do
+    s=$(rows "$csv")
+    [ "$s" -ge 0 ] && [ $((s / 250)) -ne $((last / 250)) ] && log "$name: step $s"
+    last=$s
+    if [ $held = 0 ] && [ "$s" -ge $((steps - 50)) ] && [ "$(evals)" -gt 0 ]; then
+      kill -STOP $pid; held=1; log "$name: step $s, $(evals) evaluation(s) running: run.sh held before its merge"
+    fi
+    if [ $held = 1 ] && [ "$(evals)" -eq 0 ]; then
+      gate 23552 0 3 20; kill -CONT $pid; held=0; log "$name: run.sh continued, ram=$(mem_avail) MiB"
+    fi
+    sleep 15
+  done
+  wait $pid; RC=$?
+  log "$name: run.sh EXIT $RC (pref.csv rows $(rows "$csv"))"
+}
+
+r_phase() {
+  cd $R || exit 1
+  local W=outputs/cfpo/t3_dlv2 S=outputs/cfpo/t3_dlv2_smoke D="CF_ROOT=outputs/cfpo/t3/data/cf AIM_ROOT=outputs/cfpo/t3/data/aim"
+  local M=$W/d/merged_model CK=$W/d/train/checkpoints/002000/pretrained_model f rc
+  for f in look/work/look/dataset outputs/cfpo/t3/data/cf/dataset_ctl outputs/cfpo/t3/data/cf/dataset_cf \
+           outputs/cfpo/t3/data/aim/dataset_ctl outputs/cfpo/t3/data/aim/dataset_rej; do
+    [ -f $f/meta/info.json ] || fail R "data missing: $f"
+  done
+  [ -f outputs/cfpo/models/t3_plv/config.json ] || fail R "t3_plv missing"
+  if [ ! -f $L/R_smoke.ok ]; then   # Step 2 smoke: 20 steps, then run.sh merges at once: start with room for that
+    mkdir -p $S/p && ln -sfn "$(realpath outputs/cfpo/models/t3_plv)" $S/p/merged_model
+    [ -f $S/p/merged_model/config.json ] || fail R "smoke start model link"
+    gate 23552 12288 3 20
+    log "R: smoke launch, free_gpu=$(free_gpu) MiB, ram=$(mem_avail) MiB, evaluations running=$(evals)"
+    ( echo 500 > /proc/self/oom_score_adj; exec env WORK=$S $D SEED=2000 SMOKE=1 bash cfpo/run.sh t3 d ) \
+      > $L/R_smoke.log 2>&1 < /dev/null
+    rc=$?
+    [ $rc -eq 0 ] && [ "$(rows $S/d/pref.csv)" -eq 20 ] && [ -f $S/d/merged_model/config.json ] ||
+      fail R "smoke: EXIT $rc, pref.csv rows $(rows $S/d/pref.csv)"
+    log "R: smoke ok (EXIT 0, pref.csv 20 rows, merged model)"; touch $L/R_smoke.ok
+  fi
+  mkdir -p $W/p && ln -sfn "$(realpath outputs/cfpo/models/t3_plv)" $W/p/merged_model
+  [ -f $W/p/merged_model/config.json ] || fail R "start model link $W/p/merged_model missing"
+  [ -e $W/d ] && fail R "$W/d exists already"
+  train_stage R_train $R $R/$W/d/pref.csv 2000 env WORK=$W $D SEED=2000 bash cfpo/run.sh t3 d
+  if [ $RC -ne 0 ] || [ ! -f $M/config.json ]; then
+    [ -f $CK/lora_from.txt ] || fail R "training failed: no 002000 checkpoint with lora_from.txt"
+    log "R: merge failed; recovery of plan R Step 2 (cfpo/run.sh t3 d is never rerun)"
+    rm -rf $M
+    while [ "$(evals)" -gt 0 ]; do sleep 60; done
+    gate 23552 0 3 20
+    log "R: recovery merge, ram=$(mem_avail) MiB"
+    ( echo 500 > /proc/self/oom_score_adj
+      exec env CUDA_VISIBLE_DEVICES= /usr/bin/time -v python tools/merge_lora.py $CK $M --base outputs/cfpo/models/t3_plv
+    ) > $L/R_merge2.log 2>&1 < /dev/null
+    log "R: recovery merge EXIT $?"
+  fi
+  [ -f $M/config.json ] && python dagger/lora.py $M >> $L/R_train.log 2>&1 || fail R "merge not verified"
+  log "R: merge verified (config.json present, dagger/lora.py exit 0)"; touch $L/R_merge.ok
+  bash $L/eval_one.sh R_eval $R env -u LORA_BASE python tools/run_eval.py --task toggle_switch_table \
+    --seeds dagger/jobs/test3_seeds_200.json --n-seeds 100 --policy-path $M --mode understanding --n-action-steps 25 \
+    --torch-seed 0 --tokenizer-path $TOK --runs-dir eval_runs/weight-space --note "n25 t3_dlv2"
+  grep -q "EXIT 0" $L/R_eval.done || fail R "evaluation failed"
+  touch $L/R.all.done
+}
+
+n_phase() {
+  cd $N || exit 1
+  local M=outputs/cfpo/t2/p/merged_model
+  [ -e outputs/cfpo/t2/p ] && fail N "outputs/cfpo/t2/p exists already"
+  grep -qx 'P_ENV=(PREF_BRANCH_SEED=7 PREF_HELD_AT=1,2000,4000,6000,8000,10000)' cfpo/t2.env || fail N "t2.env line"
+  log "N: wt-t2 at $(git rev-parse --short HEAD); outputs/cfpo/t2/p absent"
+  train_stage N_train $N $N/outputs/cfpo/t2/p/pref.csv 10000 bash cfpo/run.sh t2 p
+  [ $RC -eq 0 ] && [ -f $M/config.json ] && python dagger/lora.py $M >> $L/N_train.log 2>&1 || fail N "training or merge"
+  log "N: merge verified (config.json present, dagger/lora.py exit 0)"; touch $L/N_merge.ok
+  bash $L/eval_one.sh N_P $N python tools/run_eval.py --task grasp_move_mug --seeds eval/seeds/grasp_move_mug_200.json \
+    --policy-path $M --tokenizer-path $TOK --mode understanding --n-action-steps 25 --torch-seed 0 \
+    --runs-dir eval_runs/t2-noharm --note "t2 p"
+  grep -q "EXIT 0" $L/N_P.done || fail N "evaluation of P failed"
+  touch $L/N.all.done
+}
+
+log "driver start: $*"
+for x in "$@"; do
+  case $x in R) r_phase ;; N) n_phase ;; *) fail drv "unknown phase $x" ;; esac
+done
+log "driver done: $*"
+
+== ops/rn/n_report.py (not in git)
+"""plans/choice-following-t2-noharm.md Step 4 (not in git): Tables R1-R3, confusions and verdict.
+python n_report.py B0_RUN P_RUN P_WORK PAIRS. Episodes are scored as tools/choice_report.py does for T2 (right = success,
+off_axis_success counted as right; true_wrong = grasped, no success, moved in another direction; none includes
+ungrasped_bump; committed = right + true_wrong; w = true_wrong / committed). Intervals: 2000 scene resamples
+(rng seed 0) of the 200 scenes, the same resampled scenes for both runs, so differences are paired."""
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+INS = ("left", "right", "forward")
+b0_run, p_run, work, pairs = (Path(a) for a in sys.argv[1:5])
+
+
+def load(run):
+    d = json.loads((run / "official/understanding_summary.json").read_text())
+    return d, d["episodes"]
+
+
+def kind(e):
+    t = lambda v: str(v).lower() in ("true", "1")  # noqa: E731
+    ins, mv, g = e["instructed"], e["moved"], t(e["grasped_ever"])
+    if t(e["success"]):
+        return "off_axis_success" if mv != ins else "right"
+    if g and mv not in (ins, "none"):
+        return "true_wrong"
+    return "ungrasped_bump" if (not g and mv != "none") else "none_other"
+
+
+runs = {"B0": load(b0_run), "P": load(p_run)}
+seeds = sorted({e["seed"] for e in runs["B0"][1]})
+assert len(seeds) == 200, len(seeds)
+for m, (_, eps) in runs.items():
+    assert len(eps) == 600 and sorted({e["seed"] for e in eps}) == seeds, f"{m} ran other scenes"
+    assert Counter((e["seed"], e["instructed"]) for e in eps) == Counter({(s, i): 1 for s in seeds for i in INS})
+pos = {s: i for i, s in enumerate(seeds)}
+idx = np.random.default_rng(0).integers(0, 200, (2000, 200))
+
+
+def counts(eps, ins=None):
+    """per-scene arrays: n, success, committed, wrong (episodes of one instruction, or all)."""
+    c = {k: np.zeros(200) for k in ("n", "succ", "comm", "wrong")}
+    for e in eps:
+        if ins and e["instructed"] != ins:
+            continue
+        k, j = kind(e), pos[e["seed"]]
+        c["n"][j] += 1
+        c["succ"][j] += k in ("right", "off_axis_success")
+        c["comm"][j] += k in ("right", "off_axis_success", "true_wrong")
+        c["wrong"][j] += k == "true_wrong"
+    return c
+
+
+def metrics(c, i=None):
+    f = (lambda x: x.sum()) if i is None else (lambda x: x[i].sum(1))  # noqa: E731
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return f(c["succ"]) / f(c["n"]), f(c["comm"]) / f(c["n"]), f(c["wrong"]) / f(c["comm"])
+
+
+q = lambda x: tuple(np.nanpercentile(x, [2.5, 97.5]))  # noqa: E731
+print("Table R1 (200 scenes x 3 instructions = 600 episodes per model; corallab4, n-action-steps 25, torch seed 0)\n")
+print("| model | instruction | SR [95% CI] | commitment rate | right / true_wrong / off_axis_success / ungrasped_bump / none "
+      "| w [95% CI] |\n|---|---|---|---|---|---|")
+M = {}
+for m, (_, eps) in runs.items():
+    for ins in (None, *INS):
+        c = counts(eps, ins)
+        (sr, cm, w), (bs, bc, bw) = metrics(c), metrics(c, idx)
+        k = Counter(kind(e) for e in eps if ins is None or e["instructed"] == ins)
+        right = k["right"] + k["off_axis_success"]
+        none = k["none_other"] + k["ungrasped_bump"]
+        print(f"| {m} | {ins or 'all'} | {sr:.3f} [{q(bs)[0]:.3f}, {q(bs)[1]:.3f}] | {cm:.3f} | {right} / {k['true_wrong']} / "
+              f"{k['off_axis_success']} / {k['ungrasped_bump']} / {none} | {w:.3f} [{q(bw)[0]:.3f}, {q(bw)[1]:.3f}] "
+              f"({k['true_wrong']}/{right + k['true_wrong']}) |")
+        if ins is None:
+            M[m] = (c, (sr, cm, w), (bs, bc, bw))
+
+print("\nTable R2 (paired P - B0, all 600 episodes)\n\n| quantity | P - B0 [95% CI] |\n|---|---|")
+D = {}
+for j, name in enumerate(("SR", "commitment rate", "w")):
+    d = M["P"][1][j] - M["B0"][1][j]
+    lo, hi = q(M["P"][2][j] - M["B0"][2][j])
+    D[name] = (d, lo, hi)
+    print(f"| {name} | {d:+.3f} [{lo:+.3f}, {hi:+.3f}] |")
+
+p = json.loads(pairs.read_text())
+short = lambda s: s.rsplit("move it ", 1)[-1].replace("to the ", "")  # noqa: E731
+print("\nTable R3 (pairs: own instruction -> other instruction; held-pair accuracy = share of held pairs with W < 0)\n")
+print("| ordered pair | training pairs | held pairs |\n|---|---|---|")
+tr, he = (Counter((short(e[3]), short(e[4])) for e in p[k]) for k in ("branch_train", "branch_held"))
+for a in INS:
+    for b in INS:
+        if a != b:
+            print(f"| {a} -> {b} | {tr[(a, b)]} | {he[(a, b)]} |")
+print(f"| all | {sum(tr.values())} | {sum(he.values())} |\n\n| step | held-pair accuracy |\n|---|---|")
+for s in (1, 2000, 4000, 6000, 8000, 10000):
+    f = work / f"pref.csv.held{s}.npy"
+    if f.exists():
+        r = np.load(f)
+        print(f"| {s} | {(r[:, 0] < 0).mean():.3f} ({int((r[:, 0] < 0).sum())}/{len(r)}) |")
+    else:
+        print(f"| {s} | missing |")
+
+for m, (d, _) in runs.items():
+    print(f"\nRaw classifier confusion, {m} (rows instructed; columns classified motion)\n\n| instructed | left | right | forward | none |\n|---|---|---|---|---|")
+    for ins in INS:
+        r = d["confusion"].get(ins, {})
+        print(f"| {ins} | " + " | ".join(str(r.get(x, 0)) for x in ("left", "right", "forward", "none")) + " |")
+    extra = {i: {k: v for k, v in d["confusion"].get(i, {}).items() if k not in ("left", "right", "forward", "none")} for i in INS}
+    if any(extra.values()):
+        print(f"(other classes: {extra})")
+
+steps = len((work / "pref.csv").read_text().splitlines())
+sr0, cm0, _ = M["B0"][1]
+eps = 1e-9
+sane = sr0 >= 0.80 and cm0 >= 0.85 and steps == 10000
+(ds, ds_lo, ds_hi), (dc, dc_lo, dc_hi), (dw, dw_lo, dw_hi) = D["SR"], D["commitment rate"], D["w"]
+if not sane:
+    v = "INCONCLUSIVE"
+elif ds >= -0.05 - eps and dc >= -0.05 - eps and dw <= 0.02 + eps:
+    v = "NO HARM (PASS)"
+elif (ds < -0.05 and ds_hi < 0) or (dc < -0.05 and dc_hi < 0) or (dw > 0.02 and dw_lo > 0):
+    v = "HARM (FAIL)"
+else:
+    v = "PARTIAL"
+print(f"\nSanity: B0 SR {sr0:.3f} (>= 0.80), commitment {cm0:.3f} (>= 0.85), P training rows {steps} (= 10000): {sane}")
+print(f"Verdict: {v}. P - B0: SR {ds:+.3f} [{ds_lo:+.3f}, {ds_hi:+.3f}], commitment {dc:+.3f} [{dc_lo:+.3f}, {dc_hi:+.3f}], "
+      f"w {dw:+.3f} [{dw_lo:+.3f}, {dw_hi:+.3f}]")
+
+== box_setup.sh on the box (not in git)
+#!/bin/bash
+# plans/choice-following-t2-noharm.md Step 3 on Brev metafine-t2p (not in git): environment as round 1 (apt, miniforge,
+# clone, tools/setup_env.sh, peft 0.21.2), code by git at f799d12, data by copy (tarballs in $HOME), pi0_base from
+# the hub at 26b99b9, then the 10k baseline merge on it. Marker: $HOME/setup.rc ("rc=N").
+set -x
+cd $HOME
+trap 'echo "rc=$?" > $HOME/setup.rc' EXIT
+set -e
+sudo DEBIAN_FRONTEND=noninteractive apt-get update -q
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q libvulkan1 git
+if [ ! -d $HOME/miniforge3 ]; then
+  curl -fsSL -o miniforge.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+  bash miniforge.sh -b -p $HOME/miniforge3
+fi
+set +x; source $HOME/miniforge3/etc/profile.d/conda.sh; conda activate base; set -x
+[ -d MetaFine-Challenge_CoRL ] || git clone -q https://github.com/shu4dev/MetaFine-Challenge_CoRL.git
+cd MetaFine-Challenge_CoRL
+git fetch -q origin
+git switch -q issue-49-t2-preference
+test "$(git rev-parse --short=7 HEAD)" = f799d12
+(cd $HOME && sha256sum -c SHA256SUMS)
+tar -xf $HOME/t2data.tar
+mkdir -p outputs/t2_b0/checkpoints/010000 && tar -xf $HOME/ad10k.tar -C outputs/t2_b0/checkpoints/010000
+mkdir -p $HOME/.cache/huggingface/hub $HOME/models
+tar -xf $HOME/tok_hfcache.tar -C $HOME/.cache/huggingface/hub
+tar -xf $HOME/tok_models.tar -C $HOME/models
+python -m pip install -q huggingface_hub
+( python -c "from huggingface_hub import snapshot_download as d; print(d('lerobot/pi0_base', revision='26b99b9439acb1e352439e34ee9c67af0d76efa3'))" \
+    > $HOME/pi0_base.path 2> $HOME/pi0_dl.log ) &
+DL=$!
+bash tools/setup_env.sh
+set +x; conda activate cs593; set -x
+python -m pip install -q --no-deps peft==0.21.2
+wait $DL
+B=$(cat $HOME/pi0_base.path)
+echo "8229fd9a7c3c2aafc1e223567b61b5fe3e25eef873bb4233928dbee4bd836303  $B/model.safetensors" | sha256sum -c
+python -c "import transformers, tokenizers, peft, torch, lerobot; print('versions', transformers.__version__, tokenizers.__version__, peft.__version__, torch.__version__, lerobot.__version__)"
+CUDA_VISIBLE_DEVICES= /usr/bin/time -v python tools/merge_lora.py outputs/t2_b0/checkpoints/010000/pretrained_model \
+  outputs/t2_b0/checkpoints/010000/merged_model --base "$B"
+python dagger/lora.py outputs/t2_b0/checkpoints/010000/merged_model
+nvidia-smi --query-gpu=name,memory.total --format=csv; free -g | head -2; df -h $HOME | tail -1; nproc
+echo SETUP_OK
+
+== box_train.sh on the box (not in git)
+#!/bin/bash
+# plans/choice-following-t2-noharm.md Step 3 on Brev metafine-t2p (not in git): the plan's smoke (20 steps, own work
+# folder outputs/cfpo/t2_smoke), then the 10k-step run as locked (seed 1000, PREF_HELD_AT from cfpo/t2.env at f799d12),
+# merge by run.sh, check with dagger/lora.py. Markers: $HOME/smoke.rc, $HOME/train.rc, $HOME/verify.rc;
+# $HOME/steps.log: time and pref.csv rows every 60 s.
+cd $HOME/MetaFine-Challenge_CoRL
+source $HOME/miniforge3/etc/profile.d/conda.sh && conda activate cs593
+CF_ROOT=outputs/cfpo/t2/data/cf SMOKE=1 bash cfpo/run.sh t2 p > $HOME/smoke.log 2>&1
+rc=$?
+n=$(wc -l < outputs/cfpo/t2_smoke/p/pref.csv)
+echo "rc=$rc rows=$n" > $HOME/smoke.rc
+[ $rc -eq 0 ] && [ "$n" -eq 20 ] && [ -f outputs/cfpo/t2_smoke/p/merged_model/config.json ] || exit 1
+[ -e outputs/cfpo/t2/p ] && { echo "outputs/cfpo/t2/p exists" > $HOME/train.rc; exit 1; }
+( while true; do echo "$(date '+%m-%d %T %Z') $(wc -l < outputs/cfpo/t2/p/pref.csv 2>/dev/null || echo -1)" >> $HOME/steps.log; sleep 60; done ) &
+LOGGER=$!
+bash cfpo/run.sh t2 p > $HOME/train.log 2>&1
+echo "rc=$? $(date '+%m-%d %T %Z')" > $HOME/train.rc
+kill $LOGGER
+python dagger/lora.py outputs/cfpo/t2/p/merged_model >> $HOME/train.log 2>&1
+echo "rc=$? $(date '+%m-%d %T %Z')" > $HOME/verify.rc

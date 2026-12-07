@@ -1,0 +1,73 @@
+{
+  "status": "done",
+  "task_id": "grasp_move_mug",
+  "mode": "understanding",
+  "policy": {
+    "path": "outputs/t2_b0/checkpoints/020000/merged_model",
+    "url": null,
+    "lora_base": null
+  },
+  "config_file": "/home/shu4/Workspace/MetaFine/wt-t2/eval/configs/grasp_move_mug.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "seeds_file": "eval/seeds/grasp_move_mug_200.json",
+  "eval_passthrough_args": [
+    "--tokenizer-path",
+    "/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224",
+    "--torch-seed",
+    "0"
+  ],
+  "command": "/home/shu4/miniforge3/envs/cs593/bin/python tools/run_eval.py --task grasp_move_mug --seeds eval/seeds/grasp_move_mug_200.json --policy-path outputs/t2_b0/checkpoints/020000/merged_model --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 --mode understanding --n-action-steps 25 --torch-seed 0 --runs-dir eval_runs/t2-noharm --note t2 b0",
+  "git": {
+    "commit": "f799d1239c5e8a1a491dcbdbe452baa4d97aab5e",
+    "dirty": true
+  },
+  "note": "t2 b0",
+  "started_utc": "2026-12-05T14:39:14+00:00",
+  "n_episodes": 600,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.9066666666666666,
+      "per_variant_success_rate": {
+        "left": 0.875,
+        "right": 0.92,
+        "forward": 0.925
+      },
+      "confusion": {
+        "left": {
+          "left": 181,
+          "none": 17,
+          "right": 2
+        },
+        "right": {
+          "right": 186,
+          "none": 13,
+          "left": 1
+        },
+        "forward": {
+          "forward": 183,
+          "none": 11,
+          "left": 4,
+          "right": 2
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.9066666666666666,
+      "mean_stage_fraction": 0.9108333333333334,
+      "note": "two-stage: Behavior reports final SR + mean(stage_id/2)"
+    }
+  },
+  "finished_utc": "2026-12-05T15:27:00+00:00"
+}
