@@ -1,0 +1,104 @@
+=== Step 2 calibration (python /tmp/retry/calib.py) on /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444
+episodes 200 failed 32 success 168
+eps=1e-05 failed_trig=0/32 success_trig=0/168
+eps=2e-05 failed_trig=0/32 success_trig=0/168
+eps=5e-05 failed_trig=0/32 success_trig=0/168
+eps=0.0001 failed_trig=10/32 success_trig=0/168
+eps=0.0002 failed_trig=26/32 success_trig=9/168
+eps=0.0003 failed_trig=29/32 success_trig=9/168
+eps=0.0005 failed_trig=30/32 success_trig=10/168
+eps=0.0007 failed_trig=30/32 success_trig=12/168
+eps=0.001 failed_trig=31/32 success_trig=13/168
+eps=0.0015 failed_trig=32/32 success_trig=15/168
+eps=0.002 failed_trig=32/32 success_trig=18/168
+eps=0.003 failed_trig=32/32 success_trig=20/168
+eps=0.005 failed_trig=32/32 success_trig=27/168
+CHOSEN eps (0.0005, 30, 10)
+median |dq|/|a| (|a|>0.2): 0.039252933114767075 n 23708 p25/p75 [0.03904877 0.03938505]
+p95 [0.1683, 0.343, 0.0989, 0.5703, 0.1614, 0.6767, 0.7359]
+action range 1.1754841804504395
+
+=== Step 3 smoke run (seeds 147150, 47145) ===
+[gate] passed Sat Dec  5 11:35:55 AM EST 2026 ram=23376MB gpu_free=12992MB
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall-smoke/2026-12-05_113556
+config=/home/shu4/Workspace/MetaFine/wt-retry/eval/configs/toggle_switch_table.yaml
+policy=/home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d
+seeds=2 from /tmp/retry/smoke_seeds.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-retry/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-retry/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/2 [00:00<?, ?it/s]understanding:  50%|█████     | 1/2 [00:13<00:13, 13.83s/it]understanding: 100%|██████████| 2/2 [00:32<00:00, 16.64s/it]understanding: 100%|██████████| 2/2 [00:32<00:00, 16.22s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall-smoke/2026-12-05_113556/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall-smoke/2026-12-05_113556/official/understanding_summary.json
+Understanding SR=0.250
+per-variant: {'red': 0.0, 'blue': 0.5}
+confusion: {'red': {'red': 1, 'none': 1}, 'blue': {'blue': 1, 'none': 1}}
+[run_eval] 4 episodes -> /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall-smoke/2026-12-05_113556/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall-smoke/2026-12-05_113556/report.pdf
+DONE rc=0
+
+=== smoke check ===
+['episode_id', 'protocol', 'condition', 'seed', 'variant', 'instruction', 'success', 'episode_length', 'completion_time_s', 'traj_file', 'instructed', 'toggled', 'had_contact', 'red_toggled', 'blue_toggled', 'retries', 'first_trigger']
+{'eps': 0.0005, 'K': 40, 'backoff_steps': 20, 'max_retries': 2, 'delta_scale': 0.0393, 'p95': [0.1683, 0.343, 0.0989, 0.5703, 0.1614, 0.6767, 0.7359]}
+und-clean-s147150-red success=False len=300 retries=2 first_trigger=123 toggled=red | tool disp over 20 back-off steps 242.7 mm (dz +184.0 mm), joint disp max 0.531 rad, back-off |cmd| max 0.736, gripper -0.99
+und-clean-s147150-blue success=True len=119 retries=0 first_trigger=-1 toggled=blue
+und-clean-s047145-red success=False len=300 retries=1 first_trigger=135 toggled=none | tool disp over 20 back-off steps 200.4 mm (dz +161.9 mm), joint disp max 0.578 rad, back-off |cmd| max 0.736, gripper -1.00
+und-clean-s047145-blue success=False len=300 retries=2 first_trigger=143 toggled=none | tool disp over 20 back-off steps 242.3 mm (dz +196.7 mm), joint disp max 0.578 rad, back-off |cmd| max 0.736, gripper -0.99
+SMOKE ASSERT OK
+
+=== Step 4 dev run (scenes 0-99) ===
+[gate] passed Sat Dec  5 11:39:53 AM EST 2026 ram=23369MB gpu_free=12992MB
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+[run_eval] run folder: /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall/2026-12-05_113954
+config=/home/shu4/Workspace/MetaFine/wt-retry/eval/configs/toggle_switch_table.yaml
+policy=/home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d
+seeds=100 from dagger/jobs/test3_seeds_200.json
+sensor={'shader_pack': 'default', 'width': 512, 'height': 512, 'base_camera_fov': 1.2217304763960306}
+save_video=False video_fps=30
+perception_profiles=ALL
+The PI0 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d
+✓ Loaded state dict from model.safetensors
+Warning: Could not remap state dict keys: Error(s) in loading state_dict for PI0Policy:
+	Missing key(s) in state_dict: "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight". 
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-retry/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+Successfully loaded toggle switch '100920' (Fixed/Lying) from /home/shu4/Workspace/MetaFine/wt-retry/assets/100920/mobility.urdf
+Scale: 0.08, Initial pose: Pose([0.1, 0, 0.05], [0.707, 0, 0.707, 0])
+Slider materials cached for: ['link_0', 'link_1']
+understanding:   0%|          | 0/100 [00:00<?, ?it/s]understanding:   1%|          | 1/100 [00:09<16:24,  9.94s/it]understanding:   2%|▏         | 2/100 [00:19<15:26,  9.45s/it]understanding:   3%|▎         | 3/100 [00:26<13:30,  8.36s/it]understanding:   4%|▍         | 4/100 [00:41<17:44, 11.08s/it]understanding:   5%|▌         | 5/100 [00:49<15:44,  9.94s/it]understanding:   6%|▌         | 6/100 [01:02<17:30, 11.18s/it]understanding:   7%|▋         | 7/100 [01:16<18:21, 11.85s/it]understanding:   8%|▊         | 8/100 [01:24<16:31, 10.78s/it]understanding:   9%|▉         | 9/100 [01:31<14:17,  9.42s/it]understanding:  10%|█         | 10/100 [01:39<13:50,  9.22s/it]understanding:  11%|█         | 11/100 [01:54<15:58, 10.77s/it]understanding:  12%|█▏        | 12/100 [02:01<14:21,  9.79s/it]understanding:  13%|█▎        | 13/100 [02:09<13:19,  9.19s/it]understanding:  14%|█▍        | 14/100 [02:17<12:35,  8.79s/it]understanding:  15%|█▌        | 15/100 [02:26<12:49,  9.06s/it]understanding:  16%|█▌        | 16/100 [02:39<14:14, 10.17s/it]understanding:  17%|█▋        | 17/100 [02:52<15:01, 10.87s/it]understanding:  18%|█▊        | 18/100 [02:59<13:34,  9.93s/it]understanding:  19%|█▉        | 19/100 [03:09<13:13,  9.80s/it]understanding:  20%|██        | 20/100 [03:18<12:39,  9.49s/it]understanding:  21%|██        | 21/100 [03:36<15:59, 12.14s/it]understanding:  22%|██▏       | 22/100 [03:49<16:00, 12.31s/it]understanding:  23%|██▎       | 23/100 [04:04<16:56, 13.20s/it]understanding:  24%|██▍       | 24/100 [04:12<14:35, 11.52s/it]understanding:  25%|██▌       | 25/100 [04:19<13:00, 10.41s/it]understanding:  26%|██▌       | 26/100 [04:27<11:55,  9.67s/it]understanding:  27%|██▋       | 27/100 [04:35<10:49,  8.90s/it]understanding:  28%|██▊       | 28/100 [04:49<12:35, 10.49s/it]understanding:  29%|██▉       | 29/100 [04:57<11:40,  9.87s/it]understanding:  30%|███       | 30/100 [05:11<12:54, 11.06s/it]understanding:  31%|███       | 31/100 [05:18<11:15,  9.80s/it]understanding:  32%|███▏      | 32/100 [05:32<12:43, 11.22s/it]understanding:  33%|███▎      | 33/100 [05:43<12:16, 11.00s/it]understanding:  34%|███▍      | 34/100 [05:59<13:46, 12.53s/it]understanding:  35%|███▌      | 35/100 [06:13<14:09, 13.07s/it]understanding:  36%|███▌      | 36/100 [06:22<12:25, 11.65s/it]understanding:  37%|███▋      | 37/100 [06:30<11:16, 10.73s/it]understanding:  38%|███▊      | 38/100 [06:44<11:56, 11.56s/it]understanding:  39%|███▉      | 39/100 [06:51<10:35, 10.43s/it]understanding:  40%|████      | 40/100 [07:00<09:56,  9.94s/it]understanding:  41%|████      | 41/100 [07:07<08:55,  9.07s/it]understanding:  42%|████▏     | 42/100 [07:24<11:05, 11.47s/it]understanding:  43%|████▎     | 43/100 [07:38<11:31, 12.14s/it]understanding:  44%|████▍     | 44/100 [07:52<11:43, 12.56s/it]understanding:  45%|████▌     | 45/100 [08:02<10:47, 11.78s/it]understanding:  46%|████▌     | 46/100 [08:10<09:45, 10.84s/it]understanding:  47%|████▋     | 47/100 [08:26<10:46, 12.20s/it]understanding:  48%|████▊     | 48/100 [08:40<11:09, 12.87s/it]understanding:  49%|████▉     | 49/100 [08:48<09:38, 11.35s/it]understanding:  50%|█████     | 50/100 [08:55<08:31, 10.23s/it]understanding:  51%|█████     | 51/100 [09:03<07:48,  9.56s/it]understanding:  52%|█████▏    | 52/100 [09:12<07:30,  9.39s/it]understanding:  53%|█████▎    | 53/100 [09:26<08:14, 10.53s/it]understanding:  54%|█████▍    | 54/100 [09:34<07:29,  9.77s/it]understanding:  55%|█████▌    | 55/100 [09:47<08:10, 10.91s/it]understanding:  56%|█████▌    | 56/100 [10:06<09:50, 13.42s/it]understanding:  57%|█████▋    | 57/100 [10:14<08:24, 11.74s/it]understanding:  58%|█████▊    | 58/100 [10:21<07:12, 10.30s/it]understanding:  59%|█████▉    | 59/100 [10:35<07:48, 11.42s/it]understanding:  60%|██████    | 60/100 [10:43<06:55, 10.39s/it]understanding:  61%|██████    | 61/100 [10:50<06:05,  9.37s/it]understanding:  62%|██████▏   | 62/100 [10:54<04:56,  7.80s/it]understanding:  63%|██████▎   | 63/100 [10:58<04:00,  6.50s/it]understanding:  64%|██████▍   | 64/100 [11:02<03:30,  5.84s/it]understanding:  65%|██████▌   | 65/100 [11:06<03:06,  5.33s/it]understanding:  66%|██████▌   | 66/100 [11:14<03:21,  5.93s/it]understanding:  67%|██████▋   | 67/100 [11:18<03:04,  5.59s/it]understanding:  68%|██████▊   | 68/100 [11:23<02:47,  5.22s/it]understanding:  69%|██████▉   | 69/100 [11:28<02:41,  5.19s/it]understanding:  70%|███████   | 70/100 [11:33<02:31,  5.05s/it]understanding:  71%|███████   | 71/100 [11:40<02:50,  5.87s/it]understanding:  72%|███████▏  | 72/100 [11:45<02:35,  5.55s/it]understanding:  73%|███████▎  | 73/100 [11:50<02:23,  5.30s/it]understanding:  74%|███████▍  | 74/100 [11:57<02:34,  5.95s/it]understanding:  75%|███████▌  | 75/100 [12:02<02:16,  5.45s/it]understanding:  76%|███████▌  | 76/100 [12:09<02:25,  6.08s/it]understanding:  77%|███████▋  | 77/100 [12:16<02:25,  6.35s/it]understanding:  78%|███████▊  | 78/100 [12:24<02:26,  6.64s/it]understanding:  79%|███████▉  | 79/100 [12:28<02:04,  5.92s/it]understanding:  80%|████████  | 80/100 [12:35<02:06,  6.35s/it]understanding:  81%|████████  | 81/100 [12:40<01:51,  5.86s/it]understanding:  82%|████████▏ | 82/100 [12:45<01:41,  5.65s/it]understanding:  83%|████████▎ | 83/100 [12:49<01:27,  5.13s/it]understanding:  84%|████████▍ | 84/100 [12:55<01:24,  5.30s/it]understanding:  85%|████████▌ | 85/100 [12:59<01:17,  5.14s/it]understanding:  86%|████████▌ | 86/100 [13:06<01:19,  5.68s/it]understanding:  87%|████████▋ | 87/100 [13:11<01:08,  5.25s/it]understanding:  88%|████████▊ | 88/100 [13:15<01:01,  5.15s/it]understanding:  89%|████████▉ | 89/100 [13:23<01:03,  5.81s/it]understanding:  90%|█████████ | 90/100 [13:31<01:04,  6.49s/it]understanding:  91%|█████████ | 91/100 [13:37<00:57,  6.37s/it]understanding:  92%|█████████▏| 92/100 [13:48<01:00,  7.62s/it]understanding:  93%|█████████▎| 93/100 [13:52<00:46,  6.62s/it]understanding:  94%|█████████▍| 94/100 [13:56<00:34,  5.81s/it]understanding:  95%|█████████▌| 95/100 [14:03<00:30,  6.19s/it]understanding:  96%|█████████▌| 96/100 [14:10<00:25,  6.50s/it]understanding:  97%|█████████▋| 97/100 [14:14<00:17,  5.83s/it]understanding:  98%|█████████▊| 98/100 [14:19<00:10,  5.38s/it]understanding:  99%|█████████▉| 99/100 [14:28<00:06,  6.68s/it]understanding: 100%|██████████| 100/100 [14:33<00:00,  6.06s/it]understanding: 100%|██████████| 100/100 [14:33<00:00,  8.73s/it]
+[warn] missing: /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall/2026-12-05_113954/official/perception_summary.json
+saved /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall/2026-12-05_113954/official/understanding_summary.json
+Understanding SR=0.815
+per-variant: {'red': 0.8, 'blue': 0.83}
+confusion: {'red': {'red': 76, 'both': 15, 'blue': 1, 'none': 8}, 'blue': {'blue': 77, 'none': 11, 'both': 12}}
+[run_eval] 200 episodes -> /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall/2026-12-05_113954/episodes.csv
+[run_eval] report -> /home/shu4/Workspace/MetaFine/wt-retry/eval_runs/retry-on-stall/2026-12-05_113954/report.pdf
+DONE rc=0
+
+=== paired analysis: control /home/shu4/Workspace/MetaFine/wt-wsp/eval_runs/official-replan-50/2026-12-05_070444 vs retry eval_runs/retry-on-stall/2026-12-05_113954 ===
+R1 | control | dev | 0.840 [0.79, 0.89] | 153 / 1 / 27 / 19 | 0.994 [0.98, 1.00] | n/a | 6.10 s |
+R1 | retry | dev | 0.815 [0.76, 0.86] | 153 / 1 / 27 / 19 | 0.994 [0.98, 1.00] | 45 | 6.05 s |
+R2 | dev | -0.025 [-0.08, 0.04] | +0.000 [-0.02, 0.02] | 21 | 26 | 31 |
+   p(d_sr<=0)=0.8000
+R3 | dev | above the switch (z > 0.103 m) | 15 | 10 | 0.67 |
+R3 | dev | at press height (z <= 0.103 m) | 17 | 11 | 0.65 |
