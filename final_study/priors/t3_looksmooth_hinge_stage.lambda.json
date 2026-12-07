@@ -1,0 +1,22 @@
+{
+  "dataset_root": "look/work/look/dataset",
+  "noise_x_std": 0.05,
+  "seed": 1,
+  "ref": "final_study/priors/t3_smooth_hinge_stage.npz",
+  "ref_lambda": 0.2,
+  "new": "final_study/priors/t3_looksmooth_hinge_stage.npz",
+  "ref_penalty": {
+    "clean": 0.26781,
+    "noisy": 1.12416,
+    "rise": 0.85635,
+    "win_len": 10
+  },
+  "new_penalty": {
+    "clean": 0.72176,
+    "noisy": 2.73565,
+    "rise": 2.01389,
+    "win_len": 10
+  },
+  "lambda_new": 0.08504429091043644,
+  "lambda_new_rounded": 0.085
+}

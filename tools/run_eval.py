@@ -210,6 +210,9 @@ def main() -> None:
                    help="diagnostic: swap red <-> blue in the instruction from this control step on (tools/swap_word.py)")
     p.add_argument("--latch-gripper", action="store_true",
                    help="diagnostic: keep the gripper closed once the policy closes it (dagger/latch.py)")
+    p.add_argument("--blend", type=int, default=None,
+                   help="cross-fade the first K arm actions of each new chunk with the previous chunk "
+                        "(final_study/blending.py); --policy-path only")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--note", default="", help="free-text note stored in run.json")
     args, passthrough = p.parse_known_args()
@@ -256,6 +259,8 @@ def main() -> None:
         "t3_hint": args.t3_hint, "t3_crop": args.t3_crop, "latch_gripper": args.latch_gripper, "swap_word_at": args.swap_word_at,
         "guidance_window": args.guidance_window, "guidance_split": args.guidance_split if args.guidance_window else None,
         "guidance_dims": args.guidance_dims,
+        "blend": args.blend,
+        "render_backend": os.environ.get("EVAL_RENDER_BACKEND") or "default (gpu)",
         "seeds_file": str(args.seeds),
         "eval_passthrough_args": passthrough,
         "command": " ".join([sys.executable, *sys.argv]),
@@ -273,10 +278,10 @@ def main() -> None:
         from dagger.lora import load_lora_pi0
         module.load_pi0_policy = load_lora_pi0
     if (args.n_action_steps is not None or args.guidance is not None or args.target_mask or args.target_offset
-            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None):
+            or args.t3_hint or args.latch_gripper or args.swap_word_at is not None or args.blend is not None):
         if not args.policy_path:
             raise SystemExit("--n-action-steps / --guidance / --target-mask / --target-offset / --t3-hint / "
-                             "--latch-gripper / --swap-word-at need --policy-path")
+                             "--latch-gripper / --swap-word-at / --blend need --policy-path")
         load = module.load_pi0_policy
 
         def load_with_overrides(*a, **kw):
@@ -305,6 +310,9 @@ def main() -> None:
             if args.swap_word_at is not None:
                 from tools.swap_word import enable_swap
                 pre = enable_swap(policy, pre, args.swap_word_at)
+            if args.blend is not None:
+                from final_study.blending import enable_blending
+                enable_blending(policy, args.blend)
             return policy, pre, post
 
         module.load_pi0_policy = load_with_overrides

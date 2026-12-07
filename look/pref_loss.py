@@ -158,16 +158,23 @@ def pair_batch():
 
 
 def branch_batch(entries, prompts):
-    """2 samples per (entry, prompt): obs of the ctl frame, prompt 0 own / 1 other colour, chosen then rejected."""
+    """2 samples per (entry, prompt): obs of the ctl frame, prompt 0 own / 1 other colour, chosen then rejected.
+    An entry may carry the cf word as a 5th field (T4, three colours: cfpo/t4_pairs.py); 4-field entries (T3, T1)
+    swap through SWAP as before."""
     items = []
-    for (ci, fi, _, colour), w in zip(entries, prompts):
+    for (ci, fi, _, colour, *rest), w in zip(entries, prompts):
         it = _state["ctl"][ci]
         assert it["task"].split().count(colour) == 1, f"ctl task {it['task']!r} lacks {colour}"
         n = it[ACTION].shape[0]
         cfa = torch.tensor(np_stack([_state["cf"][fi + k] for k in range(n)]), dtype=it[ACTION].dtype)
         ctl_a, pad = it[ACTION], torch.zeros(n, dtype=torch.bool)
         assert not it[f"{ACTION}_is_pad"].any(), "branch chunk padded"
-        task = it["task"] if w == 0 else " ".join(SWAP.get(x, x) for x in it["task"].split(" "))
+        if w == 0:
+            task = it["task"]
+        elif rest:
+            task = " ".join(rest[0] if x == colour else x for x in it["task"].split(" "))
+        else:
+            task = " ".join(SWAP.get(x, x) for x in it["task"].split(" "))
         for a in ((ctl_a, cfa) if w == 0 else (cfa, ctl_a)):
             items.append({**it, "task": task, ACTION: a, f"{ACTION}_is_pad": pad})
     return _state["pre"](default_collate(items))

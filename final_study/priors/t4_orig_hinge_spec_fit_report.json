@@ -1,0 +1,127 @@
+{
+  "dataset_root": "demos/CoRL/put_blocks_into_boxes/mixed/lerobot",
+  "name": "t4_orig",
+  "head": "hinge_spec",
+  "win_len": 20,
+  "coverage": 0.9,
+  "val_episodes": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    10,
+    19,
+    23,
+    25,
+    37,
+    46,
+    50,
+    69,
+    76,
+    80,
+    87,
+    110,
+    119,
+    124,
+    131,
+    134,
+    141,
+    148,
+    153,
+    156,
+    157,
+    163,
+    171,
+    172,
+    186,
+    197,
+    207,
+    215,
+    217,
+    225,
+    240,
+    242,
+    243,
+    249,
+    257,
+    262,
+    268,
+    283
+  ],
+  "score_dataset": null,
+  "contexts": {
+    "none": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t4_orig_hinge_spec_none.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.9,
+          "c": 1.6274,
+          "n_train": 127924,
+          "n_val": 22527,
+          "val_penalty_mean": 0.0031,
+          "val_frac_penalised": 0.0985
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.0031,
+          "frac_penalised": 0.0985
+        },
+        "approach": {
+          "mean": 0.0064,
+          "frac_penalised": 0.1333
+        },
+        "press": {
+          "mean": 0.0006,
+          "frac_penalised": 0.0725
+        }
+      }
+    },
+    "stage": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t4_orig_hinge_spec_stage.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.9,
+          "c": 1.6274,
+          "n_train": 127924,
+          "n_val": 22527,
+          "val_penalty_mean": 0.0031,
+          "val_frac_penalised": 0.0985
+        },
+        "s0": {
+          "coverage": 0.9,
+          "c": 1.5537,
+          "n_train": 54901,
+          "n_val": 9652,
+          "val_penalty_mean": 0.0037,
+          "val_frac_penalised": 0.1016
+        },
+        "s1": {
+          "coverage": 0.9,
+          "c": 1.8138,
+          "n_train": 73023,
+          "n_val": 12875,
+          "val_penalty_mean": 0.0009,
+          "val_frac_penalised": 0.0965
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.0021,
+          "frac_penalised": 0.0987
+        },
+        "approach": {
+          "mean": 0.0037,
+          "frac_penalised": 0.1016
+        },
+        "press": {
+          "mean": 0.0009,
+          "frac_penalised": 0.0965
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "dataset_root": "outputs/demos/look_smooth/lerobot",
+  "name": "t3_looksmooth",
+  "head": "hinge",
+  "win_len": 10,
+  "coverage": 0.9,
+  "val_episodes": [
+    0,
+    2,
+    6,
+    12,
+    29,
+    44,
+    50,
+    51,
+    73,
+    84,
+    88,
+    97,
+    101,
+    104,
+    106,
+    112,
+    113,
+    124,
+    129,
+    138,
+    139,
+    146,
+    150,
+    158,
+    161,
+    170,
+    171,
+    188,
+    189
+  ],
+  "score_dataset": "outputs/demos/look_planner/lerobot",
+  "contexts": {
+    "none": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t3_looksmooth_hinge_none.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.9,
+          "c": 1.4817,
+          "n_train": 20905,
+          "n_val": 3782,
+          "val_penalty_mean": 0.0001,
+          "val_frac_penalised": 0.1111
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.0001,
+          "frac_penalised": 0.1111
+        },
+        "approach": {
+          "mean": 0.0001,
+          "frac_penalised": 0.1195
+        },
+        "press": {
+          "mean": 0.0,
+          "frac_penalised": 0.0
+        },
+        "idle": {
+          "mean": 0.0,
+          "frac_penalised": 0.2489
+        }
+      },
+      "score_dataset_penalty": {
+        "all": {
+          "mean": 0.001,
+          "frac_penalised": 0.3136
+        },
+        "approach": {
+          "mean": 0.0006,
+          "frac_penalised": 0.2595
+        },
+        "press": {
+          "mean": 0.001,
+          "frac_penalised": 0.1076
+        },
+        "idle": {
+          "mean": 0.0021,
+          "frac_penalised": 0.7471
+        }
+      }
+    },
+    "stage": {
+      "file": "/home/jaemin_cho/MetaFine-Challenge_CoRL/final_study/priors/t3_looksmooth_hinge_stage.npz",
+      "heads": {
+        "all": {
+          "coverage": 0.9,
+          "c": 1.4817,
+          "n_train": 20905,
+          "n_val": 3782,
+          "val_penalty_mean": 0.0001,
+          "val_frac_penalised": 0.1111
+        },
+        "s0": {
+          "coverage": 0.9,
+          "c": 1.4892,
+          "n_train": 11597,
+          "n_val": 2126,
+          "val_penalty_mean": 0.0001,
+          "val_frac_penalised": 0.1063
+        },
+        "s1": {
+          "coverage": 0.9,
+          "c": 2.2415,
+          "n_train": 5571,
+          "n_val": 989,
+          "val_penalty_mean": 0.0039,
+          "val_frac_penalised": 0.1304
+        },
+        "s2": {
+          "coverage": 0.9,
+          "c": 1.7425,
+          "n_train": 3737,
+          "n_val": 667,
+          "val_penalty_mean": 0.0048,
+          "val_frac_penalised": 0.1409
+        }
+      },
+      "held_out_penalty": {
+        "all": {
+          "mean": 0.0019,
+          "frac_penalised": 0.1187
+        },
+        "approach": {
+          "mean": 0.0001,
+          "frac_penalised": 0.1063
+        },
+        "press": {
+          "mean": 0.0039,
+          "frac_penalised": 0.1304
+        },
+        "idle": {
+          "mean": 0.0048,
+          "frac_penalised": 0.1409
+        }
+      },
+      "score_dataset_penalty": {
+        "all": {
+          "mean": 0.1261,
+          "frac_penalised": 0.4158
+        },
+        "approach": {
+          "mean": 0.0007,
+          "frac_penalised": 0.2622
+        },
+        "press": {
+          "mean": 0.4359,
+          "frac_penalised": 0.7598
+        },
+        "idle": {
+          "mean": 0.1094,
+          "frac_penalised": 0.4411
+        }
+      }
+    }
+  }
+}
