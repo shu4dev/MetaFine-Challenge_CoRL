@@ -1,0 +1,36 @@
+{
+  "task_id": "grasp_move_mug",
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.87,
+      "per_variant_success_rate": {
+        "left": 0.83,
+        "right": 0.86,
+        "forward": 0.92
+      },
+      "confusion": {
+        "left": {
+          "left": 84,
+          "none": 12,
+          "right": 3,
+          "forward": 1
+        },
+        "right": {
+          "right": 87,
+          "none": 10,
+          "left": 3
+        },
+        "forward": {
+          "forward": 91,
+          "none": 7,
+          "left": 2
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.87,
+      "mean_stage_fraction": 0.8733333333333333,
+      "note": "two-stage: Behavior reports final SR + mean(stage_id/2)"
+    }
+  }
+}

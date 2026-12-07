@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Word-following pi0 on MetaFine T3 / T1: one entry point for every stage (cfpo/README.md).
+# Word-following pi0 on MetaFine T3 / T1 / T2: one entry point for every stage (cfpo/README.md).
 #
-#   bash cfpo/run.sh <t3|t1> <stage> [<stage> ...]
+#   bash cfpo/run.sh <t3|t1|t2> <stage> [<stage> ...]
 #
 #   data     planner pair data (CPU, hours)           -> $WORK/data, compared with cfpo/data/*.json
 #   b0       BC baseline (GPU, ~12 h)                  -> outputs/... (path in cfpo/<task>.env)
@@ -40,7 +40,7 @@ compare() {  # regenerated vs shipped pair list
     say "WARNING: $1 differs from $2 (regenerated data); results may differ from the reported ones"; fi
 }
 pairs_in() {  # ROOT SHIPPED: ROOT/pairs.json (the shipped list unless the data stage wrote one), checked against ROOT
-  [ -f "$1/pairs.json" ] || cp "$2" "$1/pairs.json"
+  [ -f "$1/pairs.json" ] || { [ -n "$2" ] || need "$1/pairs.json" "no shipped list for $T: run the data stage"; cp "$2" "$1/pairs.json"; }
   python cfpo/util.py check "$1/pairs.json" "$1" >&2
   echo "$1/pairs.json"
 }
@@ -52,7 +52,7 @@ SHARED=outputs/cfpo/models   # models from `bash cfpo/share.sh fetch-models`, us
 
 train() {  # NAME FROM STEPS [VAR=value ...]: one look/pref_loss.py run, merged into $WORK/NAME/merged_model
   local name=$1 from=$2 steps=$3; shift 3
-  [ "$SMOKE" = 1 ] && steps=20
+  [ "$SMOKE" = 1 ] && { steps=20; set -- "$@" PREF_HELD_AT=20; }   # the gate step must be a held step
   local out=$WORK/$name ck=$WORK/$name/train/checkpoints/$(printf %06d "$steps")
   if [ -f "$out/merged_model/config.json" ]; then say "$name: done ($out/merged_model)"; return; fi
   need "$from/config.json" "train the previous stage first"
@@ -63,9 +63,10 @@ train() {  # NAME FROM STEPS [VAR=value ...]: one look/pref_loss.py run, merged 
   say "train $name: $steps steps from $from, seed $SEED (log $LOG/$name.log)"
   # PREF_BRANCH + PREF_SUM + PREF_DOSE + PREF_DOSE_BC = the final method: lerobot's BC loss plus the B0-anchored
   # flow-matching DPO term on branch pairs, margins summed over both instructions (look/pref_loss.py header).
-  # PREF_HELD_AT / GATE_AT: one held-pair read at the end (logged, does not touch the training random streams).
-  env "$@" T3_PREF="$pairs" PREF_CF_ROOT="$CF_ROOT" PREF_BRANCH=1 PREF_SUM=1 PREF_DOSE=1 PREF_DOSE_BC=1 \
-    PREF_HELD_AT="$steps" PREF_GATE_AT="$steps" PREF_XFER_AT=0 PREF_SAVE_AT="$steps" PREF_LOG="$out/pref.csv" \
+  # PREF_HELD_AT / GATE_AT: one held-pair read at the end (logged, does not touch the training random streams);
+  # a PREF_HELD_AT list in the stage's variables (T2) replaces the default.
+  env T3_PREF="$pairs" PREF_CF_ROOT="$CF_ROOT" PREF_BRANCH=1 PREF_SUM=1 PREF_DOSE=1 PREF_DOSE_BC=1 \
+    PREF_HELD_AT="$steps" "$@" PREF_GATE_AT="$steps" PREF_XFER_AT=0 PREF_SAVE_AT="$steps" PREF_LOG="$out/pref.csv" \
     python dagger/train.py --policy.path="$from" --dataset.repo_id="$BC_REPO" --dataset.root="$BC_DATA" "${COMMON[@]}" \
     --output_dir="$out/train" --job_name="cfpo_${T}_$name" --steps="$steps" --seed="$SEED" --save_freq="$steps" \
     > "$LOG/$name.log" 2>&1 || { say "$name: training failed, see $LOG/$name.log"; exit 1; }

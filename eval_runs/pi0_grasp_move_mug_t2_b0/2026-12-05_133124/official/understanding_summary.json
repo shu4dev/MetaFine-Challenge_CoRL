@@ -1,0 +1,5552 @@
+{
+  "meta": {
+    "task_id": "grasp_move_mug",
+    "mode": "understanding",
+    "n_seeds": 100,
+    "seeds": [
+      967942,
+      330732,
+      384821,
+      361244,
+      688902,
+      823202,
+      88520,
+      704485,
+      511743,
+      841954,
+      793890,
+      733348,
+      404743,
+      753298,
+      696144,
+      437655,
+      651861,
+      992012,
+      5319,
+      185955,
+      162679,
+      394305,
+      961549,
+      944297,
+      287851,
+      37857,
+      223499,
+      869706,
+      220771,
+      86967,
+      441383,
+      603356,
+      797935,
+      688803,
+      104487,
+      880787,
+      72191,
+      954885,
+      13169,
+      942730,
+      974817,
+      279247,
+      528429,
+      778809,
+      181694,
+      367244,
+      450297,
+      45770,
+      52254,
+      43182,
+      774463,
+      691856,
+      958805,
+      79757,
+      770583,
+      843563,
+      512546,
+      73141,
+      23536,
+      429991,
+      225128,
+      42348,
+      245077,
+      491724,
+      859380,
+      37879,
+      405904,
+      374381,
+      853641,
+      496526,
+      347357,
+      170015,
+      47014,
+      905505,
+      318893,
+      63057,
+      724451,
+      981581,
+      185880,
+      27415,
+      158224,
+      798358,
+      933128,
+      377550,
+      781495,
+      451360,
+      712733,
+      912940,
+      747126,
+      424494,
+      504738,
+      623688,
+      805716,
+      790078,
+      356806,
+      841885,
+      184647,
+      899147,
+      447752,
+      209310
+    ],
+    "variants": [
+      "left",
+      "right",
+      "forward"
+    ]
+  },
+  "success_rate": 0.87,
+  "n_episodes": 300,
+  "n_successes": 261,
+  "per_variant_success_rate": {
+    "left": 0.83,
+    "right": 0.86,
+    "forward": 0.92
+  },
+  "confusion": {
+    "left": {
+      "left": 84,
+      "none": 12,
+      "right": 3,
+      "forward": 1
+    },
+    "right": {
+      "right": 87,
+      "none": 10,
+      "left": 3
+    },
+    "forward": {
+      "forward": 91,
+      "none": 7,
+      "left": 2
+    }
+  },
+  "stage_histogram": {
+    "0": 37,
+    "1": 2,
+    "2": 261
+  },
+  "behavior": {
+    "final_success_rate": 0.87,
+    "mean_stage_fraction": 0.8733333333333333,
+    "note": "two-stage: Behavior reports final SR + mean(stage_id/2)"
+  },
+  "episodes": [
+    {
+      "seed": 967942,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 147,
+      "obj_delta": [
+        -0.06975805759429932,
+        -0.07556918729096651,
+        0.15946084260940552
+      ],
+      "grasp_step": 87,
+      "grasped_ever": true,
+      "moved_object": 0.07611545920372009,
+      "moved_tcp": 0.0739201232790947
+    },
+    {
+      "seed": 967942,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        -0.06483855843544006,
+        0.0691073639318347,
+        0.15687112510204315
+      ],
+      "grasp_step": 83,
+      "grasped_ever": true,
+      "moved_object": 0.06858218461275101,
+      "moved_tcp": 0.07004217803478241
+    },
+    {
+      "seed": 967942,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 166,
+      "obj_delta": [
+        0.05194614827632904,
+        -0.003921210765838623,
+        0.14134036004543304
+      ],
+      "grasp_step": 86,
+      "grasped_ever": true,
+      "moved_object": 0.051863208413124084,
+      "moved_tcp": 0.11725790798664093
+    },
+    {
+      "seed": 330732,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.06297896802425385,
+        0.016889356076717377,
+        -0.03070111945271492
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": -0.017683520913124084,
+      "moved_tcp": 0.010636478662490845
+    },
+    {
+      "seed": 330732,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.0009885579347610474,
+        -0.0006174147129058838,
+        2.682209014892578e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.0006174147129058838,
+      "moved_tcp": -0.07252927124500275
+    },
+    {
+      "seed": 330732,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        0.05249744653701782,
+        -0.0297858864068985,
+        0.1375417485833168
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.05250602960586548,
+      "moved_tcp": 0.11500121653079987
+    },
+    {
+      "seed": 384821,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        -0.06870575249195099,
+        -0.10591597855091095,
+        0.13801442831754684
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.10581483691930771,
+      "moved_tcp": 0.0706174224615097
+    },
+    {
+      "seed": 384821,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 132,
+      "obj_delta": [
+        -0.08443079888820648,
+        0.05791512131690979,
+        0.13806059211492538
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.05645758658647537,
+      "moved_tcp": 0.09672009944915771
+    },
+    {
+      "seed": 384821,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 156,
+      "obj_delta": [
+        0.049974068999290466,
+        -0.03751952946186066,
+        0.1473712995648384
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.050697147846221924,
+      "moved_tcp": 0.10398636758327484
+    },
+    {
+      "seed": 361244,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 102,
+      "obj_delta": [
+        -0.07588266581296921,
+        -0.08342552930116653,
+        0.13438114523887634
+      ],
+      "grasp_step": 55,
+      "grasped_ever": true,
+      "moved_object": 0.0838446319103241,
+      "moved_tcp": 0.07445525377988815
+    },
+    {
+      "seed": 361244,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 99,
+      "obj_delta": [
+        -0.07533930987119675,
+        0.06621510209515691,
+        0.11960183829069138
+      ],
+      "grasp_step": 52,
+      "grasped_ever": true,
+      "moved_object": 0.06565845757722855,
+      "moved_tcp": 0.07432825118303299
+    },
+    {
+      "seed": 361244,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 191,
+      "obj_delta": [
+        0.05091710761189461,
+        -0.017209142446517944,
+        0.13014866411685944
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.05062175169587135,
+      "moved_tcp": 0.11003673821687698
+    },
+    {
+      "seed": 688902,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 109,
+      "obj_delta": [
+        -0.0699949860572815,
+        -0.11316395364701748,
+        0.15214470028877258
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.11384132504463196,
+      "moved_tcp": 0.07210252434015274
+    },
+    {
+      "seed": 688902,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.0008657649159431458,
+        0.001019023358821869,
+        -0.00018157809972763062
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 6.385147571563721e-05,
+      "moved_tcp": 0.18280643224716187
+    },
+    {
+      "seed": 688902,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 129,
+      "obj_delta": [
+        0.05433204025030136,
+        -0.033309243619441986,
+        0.13781259953975677
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.05420175939798355,
+      "moved_tcp": 0.09631142020225525
+    },
+    {
+      "seed": 823202,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.08525675535202026,
+        -0.06378813832998276,
+        0.12885098159313202
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.06376389414072037,
+      "moved_tcp": 0.07336852699518204
+    },
+    {
+      "seed": 823202,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.0637315958738327,
+        0.07702700793743134,
+        0.15138280391693115
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.07736916840076447,
+      "moved_tcp": 0.07092632353305817
+    },
+    {
+      "seed": 823202,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 159,
+      "obj_delta": [
+        0.050904855132102966,
+        0.006466677412390709,
+        0.11460716277360916
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.050649628043174744,
+      "moved_tcp": 0.1348198801279068
+    },
+    {
+      "seed": 88520,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.015047252178192139,
+        -0.004481054842472076,
+        3.0547380447387695e-07
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.004426337778568268,
+      "moved_tcp": 0.04106571525335312
+    },
+    {
+      "seed": 88520,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.0006026402115821838,
+        -0.0009256899356842041,
+        -7.674098014831543e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.0009256899356842041,
+      "moved_tcp": -0.07832489907741547
+    },
+    {
+      "seed": 88520,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 158,
+      "obj_delta": [
+        0.05145147442817688,
+        -0.029282346367836,
+        0.15376202762126923
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.050566114485263824,
+      "moved_tcp": 0.11579011380672455
+    },
+    {
+      "seed": 704485,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 124,
+      "obj_delta": [
+        -0.06516826152801514,
+        -0.104576226323843,
+        0.14569278061389923
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.10389569401741028,
+      "moved_tcp": 0.07329925894737244
+    },
+    {
+      "seed": 704485,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.007245257496833801,
+        -0.000919777899980545,
+        1.1175870895385742e-07
+      ],
+      "grasp_step": 64,
+      "grasped_ever": true,
+      "moved_object": -0.001622173935174942,
+      "moved_tcp": -0.02070445567369461
+    },
+    {
+      "seed": 704485,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -1.1920928955078125e-07,
+        1.5273690223693848e-07,
+        -7.450580596923828e-09
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -7.450580596923828e-08,
+      "moved_tcp": -0.12059402465820312
+    },
+    {
+      "seed": 511743,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 127,
+      "obj_delta": [
+        -0.09546305239200592,
+        -0.07912234775722027,
+        0.1539653018116951
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.07851627469062805,
+      "moved_tcp": 0.07058735191822052
+    },
+    {
+      "seed": 511743,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 141,
+      "obj_delta": [
+        -0.08252741396427155,
+        0.07116933912038803,
+        0.15199314802885056
+      ],
+      "grasp_step": 83,
+      "grasped_ever": true,
+      "moved_object": 0.07126973569393158,
+      "moved_tcp": 0.07511836290359497
+    },
+    {
+      "seed": 511743,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 160,
+      "obj_delta": [
+        0.052109405398368835,
+        -0.01365022361278534,
+        0.13468347489833832
+      ],
+      "grasp_step": 81,
+      "grasped_ever": true,
+      "moved_object": 0.05166451632976532,
+      "moved_tcp": 0.14063450694084167
+    },
+    {
+      "seed": 841954,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.0772973820567131,
+        -0.08533448725938797,
+        0.1364685297012329
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.08393796533346176,
+      "moved_tcp": 0.07024452090263367
+    },
+    {
+      "seed": 841954,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 114,
+      "obj_delta": [
+        -0.06650037318468094,
+        0.05879616364836693,
+        0.1556514874100685
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.059725381433963776,
+      "moved_tcp": 0.0716533362865448
+    },
+    {
+      "seed": 841954,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 228,
+      "obj_delta": [
+        0.05076667666435242,
+        -0.005300816148519516,
+        0.14623605459928513
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.05068565905094147,
+      "moved_tcp": 0.10276739299297333
+    },
+    {
+      "seed": 793890,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 148,
+      "obj_delta": [
+        -0.07386550307273865,
+        -0.1082890685647726,
+        0.1549634337425232
+      ],
+      "grasp_step": 78,
+      "grasped_ever": true,
+      "moved_object": 0.10827310383319855,
+      "moved_tcp": 0.07019837945699692
+    },
+    {
+      "seed": 793890,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 125,
+      "obj_delta": [
+        -0.06666110455989838,
+        0.052576903253793716,
+        0.15402107685804367
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.051866743713617325,
+      "moved_tcp": 0.08747363090515137
+    },
+    {
+      "seed": 793890,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 194,
+      "obj_delta": [
+        0.04963742196559906,
+        -0.041915182024240494,
+        0.1566304787993431
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": 0.05016085505485535,
+      "moved_tcp": 0.10358089208602905
+    },
+    {
+      "seed": 733348,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.09038332104682922,
+        -0.11542823165655136,
+        0.1422397941350937
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.11532039940357208,
+      "moved_tcp": 0.07649172097444534
+    },
+    {
+      "seed": 733348,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.05950918048620224,
+        0.0497574657201767,
+        0.146844319999218
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.05049343407154083,
+      "moved_tcp": 0.07786136865615845
+    },
+    {
+      "seed": 733348,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 152,
+      "obj_delta": [
+        0.05248182639479637,
+        -0.028512440621852875,
+        0.1429598554968834
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05243172124028206,
+      "moved_tcp": 0.11228710412979126
+    },
+    {
+      "seed": 404743,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.08172571659088135,
+        -0.07268746383488178,
+        0.14234323054552078
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.07270839810371399,
+      "moved_tcp": 0.07124118506908417
+    },
+    {
+      "seed": 404743,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.07959643006324768,
+        0.06921684928238392,
+        0.12783904373645782
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.06900449097156525,
+      "moved_tcp": 0.07156424224376678
+    },
+    {
+      "seed": 404743,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        0.05087447911500931,
+        0.001512095332145691,
+        0.12362213432788849
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.050343893468379974,
+      "moved_tcp": 0.1279163807630539
+    },
+    {
+      "seed": 753298,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.0011834725737571716,
+        0.002246163785457611,
+        -2.2351741790771484e-08
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.002246163785457611,
+      "moved_tcp": -0.04489503428339958
+    },
+    {
+      "seed": 753298,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -1.1920928955078125e-07,
+        7.003545761108398e-07,
+        -1.4156103134155273e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 7.003545761108398e-07,
+      "moved_tcp": 0.12901295721530914
+    },
+    {
+      "seed": 753298,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -2.2351741790771484e-07,
+        1.4528632164001465e-06,
+        1.6391277313232422e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -2.2351741790771484e-07,
+      "moved_tcp": -0.022441744804382324
+    },
+    {
+      "seed": 696144,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 140,
+      "obj_delta": [
+        -0.06616789102554321,
+        -0.08780382014811039,
+        0.15063291788101196
+      ],
+      "grasp_step": 88,
+      "grasped_ever": true,
+      "moved_object": 0.08723092079162598,
+      "moved_tcp": 0.0720815509557724
+    },
+    {
+      "seed": 696144,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 143,
+      "obj_delta": [
+        -0.06937702000141144,
+        0.060179898515343666,
+        0.15505556762218475
+      ],
+      "grasp_step": 89,
+      "grasped_ever": true,
+      "moved_object": 0.0598858967423439,
+      "moved_tcp": 0.07393887639045715
+    },
+    {
+      "seed": 696144,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 160,
+      "obj_delta": [
+        0.051200538873672485,
+        -0.019341469276696444,
+        0.14421775192022324
+      ],
+      "grasp_step": 85,
+      "grasped_ever": true,
+      "moved_object": 0.05106918513774872,
+      "moved_tcp": 0.1122276782989502
+    },
+    {
+      "seed": 437655,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 135,
+      "obj_delta": [
+        -0.07161316275596619,
+        -0.09285339154303074,
+        0.14116694778203964
+      ],
+      "grasp_step": 82,
+      "grasped_ever": true,
+      "moved_object": 0.09360869973897934,
+      "moved_tcp": 0.07164075970649719
+    },
+    {
+      "seed": 437655,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 1,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.06012062728404999,
+        -0.018148772418498993,
+        0.1537501960992813
+      ],
+      "grasp_step": 85,
+      "grasped_ever": true,
+      "moved_object": -0.018677741289138794,
+      "moved_tcp": 0.00674767792224884
+    },
+    {
+      "seed": 437655,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 155,
+      "obj_delta": [
+        0.05119660496711731,
+        -0.030776500701904297,
+        0.13559244573116302
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.05121597647666931,
+      "moved_tcp": 0.1096305400133133
+    },
+    {
+      "seed": 651861,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        -0.07894682884216309,
+        -0.0705559179186821,
+        0.1390359178185463
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.07055290788412094,
+      "moved_tcp": 0.07570964843034744
+    },
+    {
+      "seed": 651861,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 114,
+      "obj_delta": [
+        -0.08065393567085266,
+        0.07970979949459434,
+        0.13766216486692429
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.08019601553678513,
+      "moved_tcp": 0.07672867923974991
+    },
+    {
+      "seed": 651861,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 178,
+      "obj_delta": [
+        0.05227845162153244,
+        0.007236264646053314,
+        0.12530048936605453
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.05238153785467148,
+      "moved_tcp": 0.1215411052107811
+    },
+    {
+      "seed": 992012,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 117,
+      "obj_delta": [
+        -0.07065106183290482,
+        -0.07268214598298073,
+        0.14085624366998672
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": 0.07262837886810303,
+      "moved_tcp": 0.07468326389789581
+    },
+    {
+      "seed": 992012,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.08085417747497559,
+        0.07675810530781746,
+        0.14556142687797546
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.07717826962471008,
+      "moved_tcp": 0.07648308575153351
+    },
+    {
+      "seed": 992012,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 159,
+      "obj_delta": [
+        0.05090843513607979,
+        0.000717993825674057,
+        0.14470335096120834
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.050325360149145126,
+      "moved_tcp": 0.09355141967535019
+    },
+    {
+      "seed": 5319,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.05397602915763855,
+        -0.1015043631196022,
+        0.15127070993185043
+      ],
+      "grasp_step": 64,
+      "grasped_ever": true,
+      "moved_object": 0.10166393220424652,
+      "moved_tcp": 0.0707293301820755
+    },
+    {
+      "seed": 5319,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.08198603987693787,
+        0.0522790290415287,
+        0.1435442566871643
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.051265645772218704,
+      "moved_tcp": 0.09259898960590363
+    },
+    {
+      "seed": 5319,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 171,
+      "obj_delta": [
+        0.0495864599943161,
+        -0.0434899777173996,
+        0.13155705481767654
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.05003306269645691,
+      "moved_tcp": 0.11856545507907867
+    },
+    {
+      "seed": 185955,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 122,
+      "obj_delta": [
+        -0.058178097009658813,
+        -0.1012769341468811,
+        0.14204368740320206
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.10144621133804321,
+      "moved_tcp": 0.07047354429960251
+    },
+    {
+      "seed": 185955,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.05038052797317505,
+        0.05272946134209633,
+        0.14749934524297714
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": 0.05367419496178627,
+      "moved_tcp": 0.08757411688566208
+    },
+    {
+      "seed": 185955,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 131,
+      "obj_delta": [
+        0.05467461794614792,
+        -0.030081448145210743,
+        0.14561031013727188
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.054748013615608215,
+      "moved_tcp": 0.10239389538764954
+    },
+    {
+      "seed": 162679,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.06269508600234985,
+        -0.09213026612997055,
+        0.15508167445659637
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.09024076908826828,
+      "moved_tcp": 0.07396680116653442
+    },
+    {
+      "seed": 162679,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 123,
+      "obj_delta": [
+        -0.07628186047077179,
+        0.05630668252706528,
+        0.1418289691209793
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05824441462755203,
+      "moved_tcp": 0.07699847221374512
+    },
+    {
+      "seed": 162679,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 176,
+      "obj_delta": [
+        0.051261357963085175,
+        -0.023945800960063934,
+        0.13425223529338837
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.050712950527668,
+      "moved_tcp": 0.11943992227315903
+    },
+    {
+      "seed": 394305,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.06361578404903412,
+        -0.10519881232175976,
+        0.1565113663673401
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.10474002361297607,
+      "moved_tcp": 0.07039149850606918
+    },
+    {
+      "seed": 394305,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 138,
+      "obj_delta": [
+        -0.07964664697647095,
+        0.052628956735134125,
+        0.13532768189907074
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.05301225930452347,
+      "moved_tcp": 0.0894479751586914
+    },
+    {
+      "seed": 394305,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 179,
+      "obj_delta": [
+        0.053625598549842834,
+        -0.02952137589454651,
+        0.1371385157108307
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.053476303815841675,
+      "moved_tcp": 0.1098899394273758
+    },
+    {
+      "seed": 961549,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.07818745076656342,
+        -0.113264299929142,
+        0.14682140946388245
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.11237209290266037,
+      "moved_tcp": 0.07365371286869049
+    },
+    {
+      "seed": 961549,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 1,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.07268056273460388,
+        -0.021485812962055206,
+        0.2029876559972763
+      ],
+      "grasp_step": 343,
+      "grasped_ever": true,
+      "moved_object": -0.020585156977176666,
+      "moved_tcp": 0.022100135684013367
+    },
+    {
+      "seed": 961549,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 140,
+      "obj_delta": [
+        0.05339198559522629,
+        -0.023768775165081024,
+        0.13409782946109772
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.05356732755899429,
+      "moved_tcp": 0.1168176606297493
+    },
+    {
+      "seed": 944297,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.08123842626810074,
+        -0.057807423174381256,
+        0.15782219916582108
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.05872778594493866,
+      "moved_tcp": 0.0714263841509819
+    },
+    {
+      "seed": 944297,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.07018116116523743,
+        0.08423182740807533,
+        0.15573349595069885
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.08525077998638153,
+      "moved_tcp": 0.07715556025505066
+    },
+    {
+      "seed": 944297,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 133,
+      "obj_delta": [
+        0.05147388204932213,
+        0.006196942180395126,
+        0.14376812428236008
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.051447544246912,
+      "moved_tcp": 0.11045600473880768
+    },
+    {
+      "seed": 287851,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 119,
+      "obj_delta": [
+        -0.06880389899015427,
+        -0.0761436652392149,
+        0.15085237473249435
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.07376264780759811,
+      "moved_tcp": 0.07511182129383087
+    },
+    {
+      "seed": 287851,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 122,
+      "obj_delta": [
+        -0.07692230492830276,
+        0.08088326454162598,
+        0.16179706901311874
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.08346480131149292,
+      "moved_tcp": 0.07791032642126083
+    },
+    {
+      "seed": 287851,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 176,
+      "obj_delta": [
+        0.05121832154691219,
+        0.007092325948178768,
+        0.13446136564016342
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.050920188426971436,
+      "moved_tcp": 0.11712155491113663
+    },
+    {
+      "seed": 37857,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.06731365621089935,
+        -0.06318023428320885,
+        0.13283729553222656
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": 0.06273969262838364,
+      "moved_tcp": 0.07143552601337433
+    },
+    {
+      "seed": 37857,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.0928449034690857,
+        0.08605128899216652,
+        0.13703954219818115
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": 0.0865243673324585,
+      "moved_tcp": 0.07509004324674606
+    },
+    {
+      "seed": 37857,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 128,
+      "obj_delta": [
+        0.05351751297712326,
+        0.010491762310266495,
+        0.14664965122938156
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.05350450426340103,
+      "moved_tcp": 0.1203547939658165
+    },
+    {
+      "seed": 223499,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 119,
+      "obj_delta": [
+        -0.07122589647769928,
+        -0.06802349165081978,
+        0.14098916202783585
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.0702534168958664,
+      "moved_tcp": 0.07320238649845123
+    },
+    {
+      "seed": 223499,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 127,
+      "obj_delta": [
+        -0.05348306894302368,
+        0.08116264641284943,
+        0.1462957188487053
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.07581204921007156,
+      "moved_tcp": 0.07269471883773804
+    },
+    {
+      "seed": 223499,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 129,
+      "obj_delta": [
+        0.054129958152770996,
+        -0.004535183310508728,
+        0.13076411187648773
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.054133981466293335,
+      "moved_tcp": 0.11335204541683197
+    },
+    {
+      "seed": 869706,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 143,
+      "obj_delta": [
+        -0.0793612003326416,
+        -0.06756941974163055,
+        0.13843849301338196
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.06623527407646179,
+      "moved_tcp": 0.07234829664230347
+    },
+    {
+      "seed": 869706,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "left",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.059141606092453,
+        -0.08070542104542255,
+        -0.02917991206049919
+      ],
+      "grasp_step": 88,
+      "grasped_ever": true,
+      "moved_object": -0.07879053056240082,
+      "moved_tcp": -0.11757006496191025
+    },
+    {
+      "seed": 869706,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 163,
+      "obj_delta": [
+        0.054116472601890564,
+        8.513778448104858e-05,
+        0.14228955656290054
+      ],
+      "grasp_step": 85,
+      "grasped_ever": true,
+      "moved_object": 0.05336421728134155,
+      "moved_tcp": 0.11993855237960815
+    },
+    {
+      "seed": 220771,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -5.206465721130371e-05,
+        0.002139878924936056,
+        -1.259148120880127e-06
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": -0.00016004033386707306,
+      "moved_tcp": 0.045986831188201904
+    },
+    {
+      "seed": 220771,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.07060521841049194,
+        0.05152729246765375,
+        0.1462324783205986
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.05081485956907272,
+      "moved_tcp": 0.08958663046360016
+    },
+    {
+      "seed": 220771,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 151,
+      "obj_delta": [
+        0.053328901529312134,
+        -0.027191061060875654,
+        0.12924443185329437
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.054563507437705994,
+      "moved_tcp": 0.12214240431785583
+    },
+    {
+      "seed": 86967,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 108,
+      "obj_delta": [
+        -0.09366775304079056,
+        -0.07237123511731625,
+        0.13091441988945007
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.07134567201137543,
+      "moved_tcp": 0.07300665974617004
+    },
+    {
+      "seed": 86967,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 111,
+      "obj_delta": [
+        -0.08461682498455048,
+        0.07592197693884373,
+        0.13786550611257553
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.07681772112846375,
+      "moved_tcp": 0.07677197456359863
+    },
+    {
+      "seed": 86967,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 152,
+      "obj_delta": [
+        0.050537820905447006,
+        0.0032405108213424683,
+        0.1405271291732788
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.05027895048260689,
+      "moved_tcp": 0.11969488114118576
+    },
+    {
+      "seed": 441383,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.07560505717992783,
+        -0.10432612150907516,
+        0.14243046939373016
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.10320854187011719,
+      "moved_tcp": 0.07086619734764099
+    },
+    {
+      "seed": 441383,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 127,
+      "obj_delta": [
+        -0.06986107677221298,
+        0.059868838638067245,
+        0.1463577076792717
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.05938461795449257,
+      "moved_tcp": 0.08598891645669937
+    },
+    {
+      "seed": 441383,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 226,
+      "obj_delta": [
+        0.05006140470504761,
+        -0.014638282358646393,
+        0.1298089176416397
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.05019626021385193,
+      "moved_tcp": 0.11435510218143463
+    },
+    {
+      "seed": 603356,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 111,
+      "obj_delta": [
+        -0.0868910700082779,
+        -0.08051472157239914,
+        0.13076598942279816
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.08003730326890945,
+      "moved_tcp": 0.07359027117490768
+    },
+    {
+      "seed": 603356,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 123,
+      "obj_delta": [
+        -0.09465190768241882,
+        0.06744173914194107,
+        0.14695186167955399
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.06687454879283905,
+      "moved_tcp": 0.07181670516729355
+    },
+    {
+      "seed": 603356,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 190,
+      "obj_delta": [
+        0.05031649023294449,
+        -0.0087052583694458,
+        0.14554326236248016
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": 0.05021596699953079,
+      "moved_tcp": 0.11756738275289536
+    },
+    {
+      "seed": 797935,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        -0.06896580755710602,
+        -0.11712561547756195,
+        0.135782390832901
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.11637834459543228,
+      "moved_tcp": 0.07203984260559082
+    },
+    {
+      "seed": 797935,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 136,
+      "obj_delta": [
+        -0.08318886160850525,
+        0.05025785602629185,
+        0.14783988893032074
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.050329796969890594,
+      "moved_tcp": 0.10872989147901535
+    },
+    {
+      "seed": 797935,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 129,
+      "obj_delta": [
+        0.052994877099990845,
+        -0.04147304594516754,
+        0.14506901800632477
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.05238574743270874,
+      "moved_tcp": 0.09579041600227356
+    },
+    {
+      "seed": 688803,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "left",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.10761483013629913,
+        -0.1356930434703827,
+        -0.029183227568864822
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.1381801962852478,
+      "moved_tcp": 0.10154147446155548
+    },
+    {
+      "seed": 688803,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 124,
+      "obj_delta": [
+        -0.05137600004673004,
+        0.05444648116827011,
+        0.13574045151472092
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.0523262694478035,
+      "moved_tcp": 0.07986447960138321
+    },
+    {
+      "seed": 688803,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 154,
+      "obj_delta": [
+        0.050311505794525146,
+        -0.026648156344890594,
+        0.14033493399620056
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.05012449622154236,
+      "moved_tcp": 0.0913994163274765
+    },
+    {
+      "seed": 104487,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.00044974684715270996,
+        0.0022302046418190002,
+        4.0978193283081055e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.0022302046418190002,
+      "moved_tcp": 0.3323083221912384
+    },
+    {
+      "seed": 104487,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.05965512990951538,
+        0.053217753767967224,
+        0.13078144937753677
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.051456913352012634,
+      "moved_tcp": 0.09499609470367432
+    },
+    {
+      "seed": 104487,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 128,
+      "obj_delta": [
+        0.055092841386795044,
+        -0.04656892269849777,
+        0.12561053037643433
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.056407153606414795,
+      "moved_tcp": 0.11751564592123032
+    },
+    {
+      "seed": 880787,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        1.2442469596862793e-06,
+        -5.900859832763672e-06,
+        1.1920928955078125e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 5.900859832763672e-06,
+      "moved_tcp": 0.13506728410720825
+    },
+    {
+      "seed": 880787,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.06750257685780525,
+        0.05624403432011604,
+        0.15362534672021866
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.05592838302254677,
+      "moved_tcp": 0.076382577419281
+    },
+    {
+      "seed": 880787,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 172,
+      "obj_delta": [
+        0.051220235880464315,
+        -0.02981739491224289,
+        0.13655418157577515
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.050862256437540054,
+      "moved_tcp": 0.10993936657905579
+    },
+    {
+      "seed": 72191,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 111,
+      "obj_delta": [
+        -0.062381841242313385,
+        -0.09142445400357246,
+        0.16085489094257355
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.09124702215194702,
+      "moved_tcp": 0.07916872203350067
+    },
+    {
+      "seed": 72191,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.06292351335287094,
+        0.05726077524013817,
+        0.15805651992559433
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.05917036160826683,
+      "moved_tcp": 0.07379668951034546
+    },
+    {
+      "seed": 72191,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 148,
+      "obj_delta": [
+        0.050904322415590286,
+        -0.013746005715802312,
+        0.1444721519947052
+      ],
+      "grasp_step": 64,
+      "grasped_ever": true,
+      "moved_object": 0.050811830908060074,
+      "moved_tcp": 0.11002176254987717
+    },
+    {
+      "seed": 954885,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.06411916762590408,
+        -0.10375850275158882,
+        0.13900896906852722
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": 0.10292409360408783,
+      "moved_tcp": 0.07285743206739426
+    },
+    {
+      "seed": 954885,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 123,
+      "obj_delta": [
+        -0.053094975650310516,
+        0.05250222235918045,
+        0.15466776490211487
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.05364822596311569,
+      "moved_tcp": 0.0775785893201828
+    },
+    {
+      "seed": 954885,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 140,
+      "obj_delta": [
+        0.05226506292819977,
+        -0.028230500407516956,
+        0.13934004306793213
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.05159739404916763,
+      "moved_tcp": 0.106684610247612
+    },
+    {
+      "seed": 13169,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        2.980232238769531e-07,
+        5.662441253662109e-07,
+        -5.21540641784668e-08
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.00011372566223144531,
+      "moved_tcp": 0.1330379694700241
+    },
+    {
+      "seed": 13169,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "left",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.15712666511535645,
+        -0.13528326898813248,
+        -0.029223676770925522
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": -0.13303980231285095,
+      "moved_tcp": 0.027153030037879944
+    },
+    {
+      "seed": 13169,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 135,
+      "obj_delta": [
+        0.050374165177345276,
+        -0.01672503352165222,
+        0.1305302381515503
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": 0.05002591013908386,
+      "moved_tcp": 0.11735256016254425
+    },
+    {
+      "seed": 942730,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 138,
+      "obj_delta": [
+        -0.07770352065563202,
+        -0.07562043517827988,
+        0.14349526166915894
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.07482894510030746,
+      "moved_tcp": 0.07413699477910995
+    },
+    {
+      "seed": 942730,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 157,
+      "obj_delta": [
+        -0.08956614136695862,
+        0.06767802685499191,
+        0.1503397524356842
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.06992167979478836,
+      "moved_tcp": 0.07521963864564896
+    },
+    {
+      "seed": 942730,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 177,
+      "obj_delta": [
+        0.05623612552881241,
+        0.00507286936044693,
+        0.13951870799064636
+      ],
+      "grasp_step": 78,
+      "grasped_ever": true,
+      "moved_object": 0.05499777942895889,
+      "moved_tcp": 0.11595834791660309
+    },
+    {
+      "seed": 974817,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.00043901801109313965,
+        0.0008283406496047974,
+        1.2665987014770508e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.0008283406496047974,
+      "moved_tcp": -0.08434395492076874
+    },
+    {
+      "seed": 974817,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.08755311369895935,
+        0.06542589515447617,
+        0.14458703249692917
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.06501130014657974,
+      "moved_tcp": 0.07142535597085953
+    },
+    {
+      "seed": 974817,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 132,
+      "obj_delta": [
+        0.05035793036222458,
+        -0.011177904903888702,
+        0.1444644331932068
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.05042053014039993,
+      "moved_tcp": 0.11326070874929428
+    },
+    {
+      "seed": 279247,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 111,
+      "obj_delta": [
+        -0.08279457688331604,
+        -0.07697891443967819,
+        0.15605174005031586
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.07820924371480942,
+      "moved_tcp": 0.07461854815483093
+    },
+    {
+      "seed": 279247,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 125,
+      "obj_delta": [
+        -0.08307848870754242,
+        0.0682610273361206,
+        0.13776206970214844
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.06775752454996109,
+      "moved_tcp": 0.0716056227684021
+    },
+    {
+      "seed": 279247,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 151,
+      "obj_delta": [
+        0.05136990547180176,
+        0.007481269538402557,
+        0.1350293532013893
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.050099797546863556,
+      "moved_tcp": 0.11555548012256622
+    },
+    {
+      "seed": 528429,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        1.866370439529419e-06,
+        -9.685754776000977e-07,
+        1.564621925354004e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 9.685754776000977e-07,
+      "moved_tcp": -0.14452557265758514
+    },
+    {
+      "seed": 528429,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        5.960464477539062e-07,
+        -3.2782554626464844e-07,
+        7.450580596923828e-09
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -3.2782554626464844e-07,
+      "moved_tcp": 0.031091801822185516
+    },
+    {
+      "seed": 528429,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        5.62518835067749e-07,
+        -3.129243850708008e-07,
+        4.470348358154297e-08
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 5.62518835067749e-07,
+      "moved_tcp": -0.06950719654560089
+    },
+    {
+      "seed": 778809,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -3.3527612686157227e-06,
+        -5.014240741729736e-06,
+        1.6391277313232422e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 5.014240741729736e-06,
+      "moved_tcp": -0.07189283519983292
+    },
+    {
+      "seed": 778809,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 119,
+      "obj_delta": [
+        -0.08998800814151764,
+        0.05155669152736664,
+        0.14709772914648056
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.05083223432302475,
+      "moved_tcp": 0.07213005423545837
+    },
+    {
+      "seed": 778809,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 151,
+      "obj_delta": [
+        0.049931399524211884,
+        -0.021840736269950867,
+        0.14950361102819443
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.05003588646650314,
+      "moved_tcp": 0.12187924981117249
+    },
+    {
+      "seed": 181694,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 135,
+      "obj_delta": [
+        -0.08156967163085938,
+        -0.08020789548754692,
+        0.15080562233924866
+      ],
+      "grasp_step": 82,
+      "grasped_ever": true,
+      "moved_object": 0.07958579063415527,
+      "moved_tcp": 0.07394275814294815
+    },
+    {
+      "seed": 181694,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 135,
+      "obj_delta": [
+        -0.07440795004367828,
+        0.07028475776314735,
+        0.15216665714979172
+      ],
+      "grasp_step": 81,
+      "grasped_ever": true,
+      "moved_object": 0.07013823091983795,
+      "moved_tcp": 0.07404322922229767
+    },
+    {
+      "seed": 181694,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 161,
+      "obj_delta": [
+        0.05581393837928772,
+        -0.0071990154683589935,
+        0.14848442375659943
+      ],
+      "grasp_step": 86,
+      "grasped_ever": true,
+      "moved_object": 0.055822327733039856,
+      "moved_tcp": 0.11429515480995178
+    },
+    {
+      "seed": 367244,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.0625489205121994,
+        -0.07700587064027786,
+        0.16941774636507034
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.07576213777065277,
+      "moved_tcp": 0.07297959923744202
+    },
+    {
+      "seed": 367244,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 117,
+      "obj_delta": [
+        -0.07192311435937881,
+        0.06993186846375465,
+        0.14444690942764282
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.0708855390548706,
+      "moved_tcp": 0.0722130835056305
+    },
+    {
+      "seed": 367244,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 203,
+      "obj_delta": [
+        0.050558146089315414,
+        -0.005699582397937775,
+        0.15169086307287216
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.05050254240632057,
+      "moved_tcp": 0.10821874439716339
+    },
+    {
+      "seed": 450297,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.05400427430868149,
+        -0.11256446596235037,
+        0.14618248492479324
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.11262652277946472,
+      "moved_tcp": 0.07188683748245239
+    },
+    {
+      "seed": 450297,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 114,
+      "obj_delta": [
+        -0.06401516497135162,
+        0.05228675715625286,
+        0.12314710021018982
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.0508236289024353,
+      "moved_tcp": 0.09139107167720795
+    },
+    {
+      "seed": 450297,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 162,
+      "obj_delta": [
+        0.049146540462970734,
+        -0.052017117850482464,
+        0.12915590405464172
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.050633035600185394,
+      "moved_tcp": 0.11481619626283646
+    },
+    {
+      "seed": 45770,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.06793497502803802,
+        -0.09942626953125,
+        0.12991251051425934
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.09905979037284851,
+      "moved_tcp": 0.07067307084798813
+    },
+    {
+      "seed": 45770,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "left",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.025191016495227814,
+        -0.09326159954071045,
+        -0.02917466312646866
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": -0.09530879557132721,
+      "moved_tcp": -0.03246466815471649
+    },
+    {
+      "seed": 45770,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 164,
+      "obj_delta": [
+        0.05045464262366295,
+        -0.03433305770158768,
+        0.15098804235458374
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.050442080944776535,
+      "moved_tcp": 0.12223877012729645
+    },
+    {
+      "seed": 52254,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 109,
+      "obj_delta": [
+        -0.07133443653583527,
+        -0.09862527623772621,
+        0.14867117255926132
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.09857289493083954,
+      "moved_tcp": 0.07437261193990707
+    },
+    {
+      "seed": 52254,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 117,
+      "obj_delta": [
+        -0.07727786898612976,
+        0.05078176222741604,
+        0.14390071481466293
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.05017463117837906,
+      "moved_tcp": 0.07285626977682114
+    },
+    {
+      "seed": 52254,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 128,
+      "obj_delta": [
+        0.053975701332092285,
+        -0.022500893101096153,
+        0.13087671995162964
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.0539328008890152,
+      "moved_tcp": 0.11436478048563004
+    },
+    {
+      "seed": 43182,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.07734686136245728,
+        -0.06466195546090603,
+        0.13847272098064423
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.06480991095304489,
+      "moved_tcp": 0.07664467394351959
+    },
+    {
+      "seed": 43182,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "right",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.05698417127132416,
+        0.08197391033172607,
+        -0.03069932386279106
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.08198830485343933,
+      "moved_tcp": 0.13236725330352783
+    },
+    {
+      "seed": 43182,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 142,
+      "obj_delta": [
+        0.05022357404232025,
+        0.006593956612050533,
+        0.13489354401826859
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.05041591823101044,
+      "moved_tcp": 0.12211398035287857
+    },
+    {
+      "seed": 774463,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "right",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.09355990588665009,
+        0.04966201260685921,
+        -0.030711013823747635
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": -0.04970633238554001,
+      "moved_tcp": 0.041449662297964096
+    },
+    {
+      "seed": 774463,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 118,
+      "obj_delta": [
+        -0.08980788290500641,
+        0.0631098784506321,
+        0.1325828805565834
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.06387430429458618,
+      "moved_tcp": 0.071693055331707
+    },
+    {
+      "seed": 774463,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 150,
+      "obj_delta": [
+        0.050115883350372314,
+        -0.004589160904288292,
+        0.14857788383960724
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.05006787180900574,
+      "moved_tcp": 0.1313098967075348
+    },
+    {
+      "seed": 691856,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 117,
+      "obj_delta": [
+        -0.06900165230035782,
+        -0.10856001684442163,
+        0.13967347890138626
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.108042873442173,
+      "moved_tcp": 0.07654927670955658
+    },
+    {
+      "seed": 691856,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.056494444608688354,
+        0.04968790290877223,
+        0.14197713881731033
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.051136039197444916,
+      "moved_tcp": 0.08302284777164459
+    },
+    {
+      "seed": 691856,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 151,
+      "obj_delta": [
+        0.05187615007162094,
+        -0.03287966875359416,
+        0.14447063207626343
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.05116182565689087,
+      "moved_tcp": 0.10270311683416367
+    },
+    {
+      "seed": 958805,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.07531042397022247,
+        -0.10573376389220357,
+        0.13511385768651962
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.10638044029474258,
+      "moved_tcp": 0.07096029818058014
+    },
+    {
+      "seed": 958805,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 126,
+      "obj_delta": [
+        -0.06343044340610504,
+        0.05235306918621063,
+        0.13690786063671112
+      ],
+      "grasp_step": 61,
+      "grasped_ever": true,
+      "moved_object": 0.052448779344558716,
+      "moved_tcp": 0.08727585524320602
+    },
+    {
+      "seed": 958805,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 152,
+      "obj_delta": [
+        0.05432720482349396,
+        -0.027063921093940735,
+        0.15113359689712524
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.054991960525512695,
+      "moved_tcp": 0.1119413673877716
+    },
+    {
+      "seed": 79757,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 127,
+      "obj_delta": [
+        -0.06746536493301392,
+        -0.07616399228572845,
+        0.1396779716014862
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.07493229955434799,
+      "moved_tcp": 0.0739651769399643
+    },
+    {
+      "seed": 79757,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 123,
+      "obj_delta": [
+        -0.07464466243982315,
+        0.06981768738478422,
+        0.1501469537615776
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.0709417462348938,
+      "moved_tcp": 0.07177787274122238
+    },
+    {
+      "seed": 79757,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 176,
+      "obj_delta": [
+        0.0511385053396225,
+        -0.0013484731316566467,
+        0.15548375993967056
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.05067183077335358,
+      "moved_tcp": 0.10475634038448334
+    },
+    {
+      "seed": 770583,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 140,
+      "obj_delta": [
+        -0.07377904653549194,
+        -0.09461335837841034,
+        0.13923407346010208
+      ],
+      "grasp_step": 81,
+      "grasped_ever": true,
+      "moved_object": 0.09517858177423477,
+      "moved_tcp": 0.07276958227157593
+    },
+    {
+      "seed": 770583,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 157,
+      "obj_delta": [
+        -0.05975852906703949,
+        0.056132972240448,
+        0.1589319184422493
+      ],
+      "grasp_step": 84,
+      "grasped_ever": true,
+      "moved_object": 0.056406039744615555,
+      "moved_tcp": 0.07861940562725067
+    },
+    {
+      "seed": 770583,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 156,
+      "obj_delta": [
+        0.051112979650497437,
+        -0.025539159774780273,
+        0.15021497011184692
+      ],
+      "grasp_step": 87,
+      "grasped_ever": true,
+      "moved_object": 0.051128774881362915,
+      "moved_tcp": 0.10277688503265381
+    },
+    {
+      "seed": 843563,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 141,
+      "obj_delta": [
+        -0.08146524429321289,
+        -0.0670993123203516,
+        0.13837455213069916
+      ],
+      "grasp_step": 84,
+      "grasped_ever": true,
+      "moved_object": 0.06726110726594925,
+      "moved_tcp": 0.07686683535575867
+    },
+    {
+      "seed": 843563,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 137,
+      "obj_delta": [
+        -0.07222969830036163,
+        0.08382434397935867,
+        0.15240074694156647
+      ],
+      "grasp_step": 85,
+      "grasped_ever": true,
+      "moved_object": 0.08332608640193939,
+      "moved_tcp": 0.07146428525447845
+    },
+    {
+      "seed": 843563,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 153,
+      "obj_delta": [
+        0.05078056454658508,
+        0.011085215955972672,
+        0.14512737840414047
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.05046415328979492,
+      "moved_tcp": 0.11077170073986053
+    },
+    {
+      "seed": 512546,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 156,
+      "obj_delta": [
+        -0.08156289160251617,
+        -0.09274414926767349,
+        0.1477838009595871
+      ],
+      "grasp_step": 81,
+      "grasped_ever": true,
+      "moved_object": 0.09137943387031555,
+      "moved_tcp": 0.0707986131310463
+    },
+    {
+      "seed": 512546,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 138,
+      "obj_delta": [
+        -0.06534421443939209,
+        0.054514024406671524,
+        0.15717115998268127
+      ],
+      "grasp_step": 84,
+      "grasped_ever": true,
+      "moved_object": 0.055974725633859634,
+      "moved_tcp": 0.07259957492351532
+    },
+    {
+      "seed": 512546,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 157,
+      "obj_delta": [
+        0.051283419132232666,
+        -0.026737824082374573,
+        0.13918913900852203
+      ],
+      "grasp_step": 84,
+      "grasped_ever": true,
+      "moved_object": 0.05064314603805542,
+      "moved_tcp": 0.11716979742050171
+    },
+    {
+      "seed": 73141,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 115,
+      "obj_delta": [
+        -0.07819602638483047,
+        -0.11801362782716751,
+        0.13251473009586334
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.1175568699836731,
+      "moved_tcp": 0.07427974045276642
+    },
+    {
+      "seed": 73141,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 98,
+      "obj_delta": [
+        -0.07086513936519623,
+        0.05560733750462532,
+        0.13724303990602493
+      ],
+      "grasp_step": 51,
+      "grasped_ever": true,
+      "moved_object": 0.05141716077923775,
+      "moved_tcp": 0.08148324489593506
+    },
+    {
+      "seed": 73141,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 177,
+      "obj_delta": [
+        0.05214493256062269,
+        -0.04662700742483139,
+        0.1306973546743393
+      ],
+      "grasp_step": 53,
+      "grasped_ever": true,
+      "moved_object": 0.052655432373285294,
+      "moved_tcp": 0.11985582113265991
+    },
+    {
+      "seed": 23536,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.058841437101364136,
+        -0.10897954180836678,
+        0.1332547962665558
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.10774001479148865,
+      "moved_tcp": 0.07605699449777603
+    },
+    {
+      "seed": 23536,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 111,
+      "obj_delta": [
+        -0.062178924679756165,
+        0.05215930938720703,
+        0.14428509026765823
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.052262693643569946,
+      "moved_tcp": 0.08065511286258698
+    },
+    {
+      "seed": 23536,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 164,
+      "obj_delta": [
+        0.050150856375694275,
+        -0.04007519595324993,
+        0.13528787344694138
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05061738193035126,
+      "moved_tcp": 0.1276085078716278
+    },
+    {
+      "seed": 429991,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 139,
+      "obj_delta": [
+        -0.07029184699058533,
+        -0.07656425889581442,
+        0.14499158412218094
+      ],
+      "grasp_step": 86,
+      "grasped_ever": true,
+      "moved_object": 0.07563739269971848,
+      "moved_tcp": 0.07559216022491455
+    },
+    {
+      "seed": 429991,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 165,
+      "obj_delta": [
+        -0.09609115123748779,
+        0.06917550414800644,
+        0.13811035454273224
+      ],
+      "grasp_step": 86,
+      "grasped_ever": true,
+      "moved_object": 0.06941509991884232,
+      "moved_tcp": 0.07159026712179184
+    },
+    {
+      "seed": 429991,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 176,
+      "obj_delta": [
+        0.05290575325489044,
+        -0.0031459517776966095,
+        0.14729943126440048
+      ],
+      "grasp_step": 90,
+      "grasped_ever": true,
+      "moved_object": 0.05272156000137329,
+      "moved_tcp": 0.10875606536865234
+    },
+    {
+      "seed": 225128,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 146,
+      "obj_delta": [
+        -0.06653344631195068,
+        -0.07191518135368824,
+        0.16073863953351974
+      ],
+      "grasp_step": 88,
+      "grasped_ever": true,
+      "moved_object": 0.07062946259975433,
+      "moved_tcp": 0.07123041152954102
+    },
+    {
+      "seed": 225128,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 142,
+      "obj_delta": [
+        -0.07039438188076019,
+        0.07647828385233879,
+        0.14604490250349045
+      ],
+      "grasp_step": 88,
+      "grasped_ever": true,
+      "moved_object": 0.0771045982837677,
+      "moved_tcp": 0.07473336160182953
+    },
+    {
+      "seed": 225128,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 158,
+      "obj_delta": [
+        0.05372999608516693,
+        -0.0020735301077365875,
+        0.1465531662106514
+      ],
+      "grasp_step": 88,
+      "grasped_ever": true,
+      "moved_object": 0.05395647883415222,
+      "moved_tcp": 0.11191263794898987
+    },
+    {
+      "seed": 42348,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.08455110341310501,
+        -0.12279773131012917,
+        0.1468680128455162
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.12448461353778839,
+      "moved_tcp": 0.07411785423755646
+    },
+    {
+      "seed": 42348,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 115,
+      "obj_delta": [
+        -0.06112470477819443,
+        0.054092999547719955,
+        0.1396651640534401
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.054472364485263824,
+      "moved_tcp": 0.09398654103279114
+    },
+    {
+      "seed": 42348,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 138,
+      "obj_delta": [
+        0.050018392503261566,
+        -0.035607608035206795,
+        0.12855055183172226
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.0501694455742836,
+      "moved_tcp": 0.097609743475914
+    },
+    {
+      "seed": 245077,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.06574518233537674,
+        -0.09349434450268745,
+        0.1487535759806633
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.09278444945812225,
+      "moved_tcp": 0.07080414891242981
+    },
+    {
+      "seed": 245077,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 123,
+      "obj_delta": [
+        -0.06238865852355957,
+        0.049821482971310616,
+        0.15513454377651215
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.05106924846768379,
+      "moved_tcp": 0.0727604478597641
+    },
+    {
+      "seed": 245077,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        0.0502622090280056,
+        -0.019393845461308956,
+        0.13737769424915314
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.0501101128757,
+      "moved_tcp": 0.10123878717422485
+    },
+    {
+      "seed": 491724,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 117,
+      "obj_delta": [
+        -0.07625849545001984,
+        -0.07086236774921417,
+        0.13833682984113693
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.07163971662521362,
+      "moved_tcp": 0.07770247757434845
+    },
+    {
+      "seed": 491724,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        -0.07536424696445465,
+        0.07765977084636688,
+        0.152449831366539
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.07749190926551819,
+      "moved_tcp": 0.0730413943529129
+    },
+    {
+      "seed": 491724,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 142,
+      "obj_delta": [
+        0.05585111677646637,
+        0.0012491680681705475,
+        0.11740876734256744
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.05584105849266052,
+      "moved_tcp": 0.12498684227466583
+    },
+    {
+      "seed": 859380,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.0730321854352951,
+        -0.10673969238996506,
+        0.1429089680314064
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.10671555995941162,
+      "moved_tcp": 0.07266439497470856
+    },
+    {
+      "seed": 859380,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 125,
+      "obj_delta": [
+        -0.07933809608221054,
+        0.051652828231453896,
+        0.14857664704322815
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.051502324640750885,
+      "moved_tcp": 0.08716341108083725
+    },
+    {
+      "seed": 859380,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 168,
+      "obj_delta": [
+        0.05036614462733269,
+        -0.03791230171918869,
+        0.13075706362724304
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05048843100667,
+      "moved_tcp": 0.1261344701051712
+    },
+    {
+      "seed": 37879,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 125,
+      "obj_delta": [
+        -0.08489298820495605,
+        -0.12370694056153297,
+        0.15857113152742386
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.12367206066846848,
+      "moved_tcp": 0.07367408275604248
+    },
+    {
+      "seed": 37879,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 277,
+      "obj_delta": [
+        -0.08816936612129211,
+        0.05030953511595726,
+        0.18237444013357162
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05034884810447693,
+      "moved_tcp": 0.0941171795129776
+    },
+    {
+      "seed": 37879,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        0.05029280483722687,
+        -0.04323278437368572,
+        0.14417748898267746
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.050167158246040344,
+      "moved_tcp": 0.11491270363330841
+    },
+    {
+      "seed": 405904,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 128,
+      "obj_delta": [
+        -0.07361748814582825,
+        -0.09475158154964447,
+        0.14262476563453674
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.09384366869926453,
+      "moved_tcp": 0.07315029203891754
+    },
+    {
+      "seed": 405904,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 122,
+      "obj_delta": [
+        -0.0646243691444397,
+        0.049725599586963654,
+        0.15144897252321243
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.05043712258338928,
+      "moved_tcp": 0.07185458391904831
+    },
+    {
+      "seed": 405904,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 135,
+      "obj_delta": [
+        0.05285894125699997,
+        -0.026521075516939163,
+        0.13110245019197464
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.05267726629972458,
+      "moved_tcp": 0.133524090051651
+    },
+    {
+      "seed": 374381,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 133,
+      "obj_delta": [
+        -0.08111228048801422,
+        -0.06961053982377052,
+        0.1515245959162712
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.06839372217655182,
+      "moved_tcp": 0.07836221158504486
+    },
+    {
+      "seed": 374381,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.06068052351474762,
+        0.08275780081748962,
+        0.16092431545257568
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.08287613838911057,
+      "moved_tcp": 0.07083377987146378
+    },
+    {
+      "seed": 374381,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 136,
+      "obj_delta": [
+        0.05561158061027527,
+        0.006732553243637085,
+        0.14609327167272568
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.05543617904186249,
+      "moved_tcp": 0.11503644287586212
+    },
+    {
+      "seed": 853641,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        5.46872615814209e-06,
+        2.5210902094841003e-06,
+        -7.003545761108398e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 1.4411285519599915e-05,
+      "moved_tcp": 0.005278229713439941
+    },
+    {
+      "seed": 853641,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 117,
+      "obj_delta": [
+        -0.07540653645992279,
+        0.05415668850764632,
+        0.14109313488006592
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.054815247654914856,
+      "moved_tcp": 0.0757862776517868
+    },
+    {
+      "seed": 853641,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 156,
+      "obj_delta": [
+        0.053415313363075256,
+        -0.023960409220308065,
+        0.1369534283876419
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.05291078984737396,
+      "moved_tcp": 0.13309434056282043
+    },
+    {
+      "seed": 496526,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 100,
+      "obj_delta": [
+        -0.09418753162026405,
+        -0.07072765380144119,
+        0.1388588845729828
+      ],
+      "grasp_step": 53,
+      "grasped_ever": true,
+      "moved_object": 0.0719367265701294,
+      "moved_tcp": 0.07678217440843582
+    },
+    {
+      "seed": 496526,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 278,
+      "obj_delta": [
+        -0.11386874318122864,
+        0.07178803905844688,
+        0.20955344289541245
+      ],
+      "grasp_step": 53,
+      "grasped_ever": true,
+      "moved_object": 0.07071833312511444,
+      "moved_tcp": 0.07062815129756927
+    },
+    {
+      "seed": 496526,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.00032971054315567017,
+        -0.0005190577358007431,
+        -7.525086402893066e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 0.00032840296626091003,
+      "moved_tcp": -0.08093608170747757
+    },
+    {
+      "seed": 347357,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 126,
+      "obj_delta": [
+        -0.09133103489875793,
+        -0.06420253962278366,
+        0.1489337459206581
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.06361386924982071,
+      "moved_tcp": 0.07306740432977676
+    },
+    {
+      "seed": 347357,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 122,
+      "obj_delta": [
+        -0.07732407748699188,
+        0.08141284994781017,
+        0.14399860054254532
+      ],
+      "grasp_step": 71,
+      "grasped_ever": true,
+      "moved_object": 0.08264555037021637,
+      "moved_tcp": 0.07485396414995193
+    },
+    {
+      "seed": 347357,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 130,
+      "obj_delta": [
+        0.052943646907806396,
+        0.007669076323509216,
+        0.13592668622732162
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.05275166034698486,
+      "moved_tcp": 0.11849430203437805
+    },
+    {
+      "seed": 170015,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "right",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.1818227842450142,
+        0.035258106887340546,
+        -0.03069944679737091
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": -0.03382419794797897,
+      "moved_tcp": 0.3423824906349182
+    },
+    {
+      "seed": 170015,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 108,
+      "obj_delta": [
+        -0.06789816915988922,
+        0.06553537398576736,
+        0.1418640986084938
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.06624871492385864,
+      "moved_tcp": 0.07491873949766159
+    },
+    {
+      "seed": 170015,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 191,
+      "obj_delta": [
+        0.05082596093416214,
+        0.006114251911640167,
+        0.13734137266874313
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.05028436332941055,
+      "moved_tcp": 0.12713247537612915
+    },
+    {
+      "seed": 47014,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 107,
+      "obj_delta": [
+        -0.06878538429737091,
+        -0.11039644526317716,
+        0.13376600295305252
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.11104036122560501,
+      "moved_tcp": 0.07607002556324005
+    },
+    {
+      "seed": 47014,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 119,
+      "obj_delta": [
+        -0.04807373881340027,
+        0.05091717839241028,
+        0.13097858428955078
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.050934918224811554,
+      "moved_tcp": 0.08579963445663452
+    },
+    {
+      "seed": 47014,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 127,
+      "obj_delta": [
+        0.05205766670405865,
+        -0.032067589461803436,
+        0.13336995989084244
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.052877575159072876,
+      "moved_tcp": 0.10072542726993561
+    },
+    {
+      "seed": 905505,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        -0.08039891719818115,
+        -0.07925428450107574,
+        0.1524520218372345
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.07876328378915787,
+      "moved_tcp": 0.07194112986326218
+    },
+    {
+      "seed": 905505,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.001602962613105774,
+        -0.0026248544454574585,
+        1.1920928955078125e-07
+      ],
+      "grasp_step": 360,
+      "grasped_ever": true,
+      "moved_object": -0.0012567713856697083,
+      "moved_tcp": -0.006316140294075012
+    },
+    {
+      "seed": 905505,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 133,
+      "obj_delta": [
+        0.052756235003471375,
+        -0.0023293420672416687,
+        0.13260801881551743
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.0525931715965271,
+      "moved_tcp": 0.11876949667930603
+    },
+    {
+      "seed": 318893,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 136,
+      "obj_delta": [
+        -0.0813254863023758,
+        -0.06885298062115908,
+        0.1466740146279335
+      ],
+      "grasp_step": 83,
+      "grasped_ever": true,
+      "moved_object": 0.06911134719848633,
+      "moved_tcp": 0.07209314405918121
+    },
+    {
+      "seed": 318893,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 134,
+      "obj_delta": [
+        -0.06643687188625336,
+        0.07077561412006617,
+        0.16153240948915482
+      ],
+      "grasp_step": 81,
+      "grasped_ever": true,
+      "moved_object": 0.07136104255914688,
+      "moved_tcp": 0.07247781753540039
+    },
+    {
+      "seed": 318893,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 160,
+      "obj_delta": [
+        0.05061805248260498,
+        -0.0013518063351511955,
+        0.1447669193148613
+      ],
+      "grasp_step": 86,
+      "grasped_ever": true,
+      "moved_object": 0.050137266516685486,
+      "moved_tcp": 0.10418480634689331
+    },
+    {
+      "seed": 63057,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 131,
+      "obj_delta": [
+        -0.07733939588069916,
+        -0.12578569166362286,
+        0.1436050534248352
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.12599755823612213,
+      "moved_tcp": 0.07014412432909012
+    },
+    {
+      "seed": 63057,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 205,
+      "obj_delta": [
+        -0.057772934436798096,
+        0.0519417691975832,
+        0.1582750305533409
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.052947305142879486,
+      "moved_tcp": 0.09264419972896576
+    },
+    {
+      "seed": 63057,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 150,
+      "obj_delta": [
+        0.04915414750576019,
+        -0.037055473774671555,
+        0.15269356966018677
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.05041243135929108,
+      "moved_tcp": 0.11035791039466858
+    },
+    {
+      "seed": 724451,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 109,
+      "obj_delta": [
+        -0.05435603857040405,
+        -0.10771801322698593,
+        0.15353242307901382
+      ],
+      "grasp_step": 65,
+      "grasped_ever": true,
+      "moved_object": 0.10740435123443604,
+      "moved_tcp": 0.07297450304031372
+    },
+    {
+      "seed": 724451,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 129,
+      "obj_delta": [
+        -0.05704960972070694,
+        0.05048628896474838,
+        0.14041905105113983
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.05077127367258072,
+      "moved_tcp": 0.08545467257499695
+    },
+    {
+      "seed": 724451,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        0.04980592057108879,
+        -0.03211675584316254,
+        0.1655242070555687
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.050210628658533096,
+      "moved_tcp": 0.10255631059408188
+    },
+    {
+      "seed": 981581,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 101,
+      "obj_delta": [
+        -0.08103455603122711,
+        -0.1078919842839241,
+        0.12719569355249405
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.10916405916213989,
+      "moved_tcp": 0.07658788561820984
+    },
+    {
+      "seed": 981581,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.08993720263242722,
+        0.05249282764270902,
+        0.12829581648111343
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.051962051540613174,
+      "moved_tcp": 0.08697711676359177
+    },
+    {
+      "seed": 981581,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 161,
+      "obj_delta": [
+        0.05012609716504812,
+        -0.03077833727002144,
+        0.1256977692246437
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.05005721002817154,
+      "moved_tcp": 0.10876872390508652
+    },
+    {
+      "seed": 185880,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 132,
+      "obj_delta": [
+        -0.07602521032094955,
+        -0.10255773738026619,
+        0.14390117675065994
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.1014174073934555,
+      "moved_tcp": 0.07023618370294571
+    },
+    {
+      "seed": 185880,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 113,
+      "obj_delta": [
+        -0.07493147253990173,
+        0.050339799374341965,
+        0.1485668122768402
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.051309000700712204,
+      "moved_tcp": 0.08009161055088043
+    },
+    {
+      "seed": 185880,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 132,
+      "obj_delta": [
+        0.05558398365974426,
+        -0.030535690486431122,
+        0.14342138916254044
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.05499694496393204,
+      "moved_tcp": 0.11957884579896927
+    },
+    {
+      "seed": 27415,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 111,
+      "obj_delta": [
+        -0.06261380016803741,
+        -0.11520299129188061,
+        0.1440809890627861
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.11518621444702148,
+      "moved_tcp": 0.0711725503206253
+    },
+    {
+      "seed": 27415,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 114,
+      "obj_delta": [
+        -0.05473194271326065,
+        0.053439551033079624,
+        0.13861298561096191
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.05349242687225342,
+      "moved_tcp": 0.08594842255115509
+    },
+    {
+      "seed": 27415,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        0.05315819941461086,
+        -0.03220443055033684,
+        0.14918653666973114
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05069722235202789,
+      "moved_tcp": 0.07858805358409882
+    },
+    {
+      "seed": 158224,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 138,
+      "obj_delta": [
+        -0.06608350574970245,
+        -0.07076401077210903,
+        0.14738406240940094
+      ],
+      "grasp_step": 83,
+      "grasped_ever": true,
+      "moved_object": 0.07022203505039215,
+      "moved_tcp": 0.07135522365570068
+    },
+    {
+      "seed": 158224,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 131,
+      "obj_delta": [
+        -0.06414435803890228,
+        0.0755887646228075,
+        0.1531953513622284
+      ],
+      "grasp_step": 77,
+      "grasped_ever": true,
+      "moved_object": 0.0762074887752533,
+      "moved_tcp": 0.0768861472606659
+    },
+    {
+      "seed": 158224,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 167,
+      "obj_delta": [
+        0.054407939314842224,
+        0.0036158375442028046,
+        0.14012016355991364
+      ],
+      "grasp_step": 83,
+      "grasped_ever": true,
+      "moved_object": 0.0544254332780838,
+      "moved_tcp": 0.1147681176662445
+    },
+    {
+      "seed": 798358,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 131,
+      "obj_delta": [
+        -0.07391931116580963,
+        -0.0779655184596777,
+        0.14542482048273087
+      ],
+      "grasp_step": 75,
+      "grasped_ever": true,
+      "moved_object": 0.07754720002412796,
+      "moved_tcp": 0.072069451212883
+    },
+    {
+      "seed": 798358,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.08069244027137756,
+        0.06528723239898682,
+        0.14891337603330612
+      ],
+      "grasp_step": 64,
+      "grasped_ever": true,
+      "moved_object": 0.06527532637119293,
+      "moved_tcp": 0.07067830860614777
+    },
+    {
+      "seed": 798358,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 151,
+      "obj_delta": [
+        0.050613678991794586,
+        -0.007774055004119873,
+        0.14148832112550735
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.05045514553785324,
+      "moved_tcp": 0.1051059141755104
+    },
+    {
+      "seed": 933128,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 214,
+      "obj_delta": [
+        -0.06048767268657684,
+        -0.11494636535644531,
+        0.14371348172426224
+      ],
+      "grasp_step": 82,
+      "grasped_ever": true,
+      "moved_object": 0.11617881804704666,
+      "moved_tcp": 0.0733039379119873
+    },
+    {
+      "seed": 933128,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 255,
+      "obj_delta": [
+        -0.06274601817131042,
+        0.054149579256772995,
+        0.15601584315299988
+      ],
+      "grasp_step": 186,
+      "grasped_ever": true,
+      "moved_object": 0.051341768354177475,
+      "moved_tcp": 0.11085595190525055
+    },
+    {
+      "seed": 933128,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 136,
+      "obj_delta": [
+        0.05180533230304718,
+        -0.03695259988307953,
+        0.12912478297948837
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.05257457494735718,
+      "moved_tcp": 0.10641065239906311
+    },
+    {
+      "seed": 377550,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 103,
+      "obj_delta": [
+        -0.05991823226213455,
+        -0.10749989002943039,
+        0.14125678688287735
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.10935323685407639,
+      "moved_tcp": 0.07022471725940704
+    },
+    {
+      "seed": 377550,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 118,
+      "obj_delta": [
+        -0.08587420731782913,
+        0.05990457907319069,
+        0.13252068310976028
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.05741684511303902,
+      "moved_tcp": 0.10671337693929672
+    },
+    {
+      "seed": 377550,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 151,
+      "obj_delta": [
+        0.05072355642914772,
+        -0.028263792395591736,
+        0.1338435336947441
+      ],
+      "grasp_step": 63,
+      "grasped_ever": true,
+      "moved_object": 0.05100957676768303,
+      "moved_tcp": 0.09166137874126434
+    },
+    {
+      "seed": 781495,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 122,
+      "obj_delta": [
+        -0.09312649071216583,
+        -0.09819082915782928,
+        0.15514541417360306
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.09863221645355225,
+      "moved_tcp": 0.07000893354415894
+    },
+    {
+      "seed": 781495,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 144,
+      "obj_delta": [
+        -0.07281599938869476,
+        0.05496632307767868,
+        0.14974436908960342
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.05531584843993187,
+      "moved_tcp": 0.07986646890640259
+    },
+    {
+      "seed": 781495,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 177,
+      "obj_delta": [
+        0.05531127750873566,
+        -0.024499982595443726,
+        0.13960541039705276
+      ],
+      "grasp_step": 78,
+      "grasped_ever": true,
+      "moved_object": 0.05501545965671539,
+      "moved_tcp": 0.11557981371879578
+    },
+    {
+      "seed": 451360,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 141,
+      "obj_delta": [
+        -0.0905597060918808,
+        -0.0699457935988903,
+        0.13938145339488983
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": 0.0693047046661377,
+      "moved_tcp": 0.07618974149227142
+    },
+    {
+      "seed": 451360,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 141,
+      "obj_delta": [
+        -0.07457160949707031,
+        0.08589986711740494,
+        0.1478305160999298
+      ],
+      "grasp_step": 82,
+      "grasped_ever": true,
+      "moved_object": 0.08567187935113907,
+      "moved_tcp": 0.07855787128210068
+    },
+    {
+      "seed": 451360,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 152,
+      "obj_delta": [
+        0.05143359303474426,
+        0.012372102588415146,
+        0.14162103086709976
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": 0.05015505850315094,
+      "moved_tcp": 0.11986172199249268
+    },
+    {
+      "seed": 712733,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.06989329308271408,
+        -0.11600977927446365,
+        0.1546129658818245
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.11689837276935577,
+      "moved_tcp": 0.07677028328180313
+    },
+    {
+      "seed": 712733,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 121,
+      "obj_delta": [
+        -0.06975747644901276,
+        0.050747111439704895,
+        0.1538296714425087
+      ],
+      "grasp_step": 74,
+      "grasped_ever": true,
+      "moved_object": 0.05050051957368851,
+      "moved_tcp": 0.08744658529758453
+    },
+    {
+      "seed": 712733,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 130,
+      "obj_delta": [
+        0.05293193832039833,
+        -0.03402292728424072,
+        0.1542302817106247
+      ],
+      "grasp_step": 64,
+      "grasped_ever": true,
+      "moved_object": 0.05345284566283226,
+      "moved_tcp": 0.10706236958503723
+    },
+    {
+      "seed": 912940,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 136,
+      "obj_delta": [
+        -0.06296487152576447,
+        -0.10455397143959999,
+        0.1492583006620407
+      ],
+      "grasp_step": 84,
+      "grasped_ever": true,
+      "moved_object": 0.1036829799413681,
+      "moved_tcp": 0.07485027611255646
+    },
+    {
+      "seed": 912940,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 136,
+      "obj_delta": [
+        -0.05384695529937744,
+        0.05584007501602173,
+        0.1516677290201187
+      ],
+      "grasp_step": 79,
+      "grasped_ever": true,
+      "moved_object": 0.055606238543987274,
+      "moved_tcp": 0.085454061627388
+    },
+    {
+      "seed": 912940,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 153,
+      "obj_delta": [
+        0.052258700132369995,
+        -0.039689031429588795,
+        0.14091889560222626
+      ],
+      "grasp_step": 84,
+      "grasped_ever": true,
+      "moved_object": 0.05183582007884979,
+      "moved_tcp": 0.098287433385849
+    },
+    {
+      "seed": 747126,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.0011018216609954834,
+        0.0007086396217346191,
+        -2.60770320892334e-07
+      ],
+      "grasp_step": 70,
+      "grasped_ever": true,
+      "moved_object": -1.233816146850586e-05,
+      "moved_tcp": 0.03329574316740036
+    },
+    {
+      "seed": 747126,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 128,
+      "obj_delta": [
+        -0.07896038889884949,
+        0.05693840980529785,
+        0.14512181282043457
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.05499766021966934,
+      "moved_tcp": 0.10813256353139877
+    },
+    {
+      "seed": 747126,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.00011368095874786377,
+        0.00030209869146347046,
+        2.5331974029541016e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 0.00011368095874786377,
+      "moved_tcp": -0.29527267813682556
+    },
+    {
+      "seed": 424494,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.07916717231273651,
+        -0.08240309916436672,
+        0.1439395323395729
+      ],
+      "grasp_step": 72,
+      "grasped_ever": true,
+      "moved_object": 0.08263269811868668,
+      "moved_tcp": 0.07507053017616272
+    },
+    {
+      "seed": 424494,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.07718212902545929,
+        0.07151454873383045,
+        0.14109909534454346
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.07063174247741699,
+      "moved_tcp": 0.07759690284729004
+    },
+    {
+      "seed": 424494,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 153,
+      "obj_delta": [
+        0.05331695079803467,
+        -0.006085868924856186,
+        0.14045986533164978
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": 0.0533314049243927,
+      "moved_tcp": 0.11940036714076996
+    },
+    {
+      "seed": 504738,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.07587262243032455,
+        -0.10334446467459202,
+        0.14278025180101395
+      ],
+      "grasp_step": 62,
+      "grasped_ever": true,
+      "moved_object": 0.10314420610666275,
+      "moved_tcp": 0.07076803594827652
+    },
+    {
+      "seed": 504738,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -6.705522537231445e-08,
+        5.830079317092896e-07,
+        -1.6391277313232422e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 5.830079317092896e-07,
+      "moved_tcp": -0.036316677927970886
+    },
+    {
+      "seed": 504738,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 163,
+      "obj_delta": [
+        0.05077454075217247,
+        -0.029568277299404144,
+        0.15334590524435043
+      ],
+      "grasp_step": 61,
+      "grasped_ever": true,
+      "moved_object": 0.05008720979094505,
+      "moved_tcp": 0.10805856436491013
+    },
+    {
+      "seed": 623688,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 114,
+      "obj_delta": [
+        -0.07510967925190926,
+        -0.10673463717103004,
+        0.13714171946048737
+      ],
+      "grasp_step": 61,
+      "grasped_ever": true,
+      "moved_object": 0.10770674049854279,
+      "moved_tcp": 0.07729078829288483
+    },
+    {
+      "seed": 623688,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.0746958889067173,
+        0.05409267544746399,
+        0.1302895024418831
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.05339628458023071,
+      "moved_tcp": 0.0831085592508316
+    },
+    {
+      "seed": 623688,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 183,
+      "obj_delta": [
+        0.049766420386731625,
+        -0.023655980825424194,
+        0.15299765020608902
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.05031957849860191,
+      "moved_tcp": 0.11401679366827011
+    },
+    {
+      "seed": 805716,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 125,
+      "obj_delta": [
+        -0.07563208788633347,
+        -0.09923893213272095,
+        0.1401766836643219
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.0981738343834877,
+      "moved_tcp": 0.0706435889005661
+    },
+    {
+      "seed": 805716,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 118,
+      "obj_delta": [
+        -0.08032868802547455,
+        0.049055714160203934,
+        0.13918285816907883
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.0500728078186512,
+      "moved_tcp": 0.07534173876047134
+    },
+    {
+      "seed": 805716,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 150,
+      "obj_delta": [
+        0.05074642039835453,
+        -0.024135075509548187,
+        0.1355609893798828
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.05059989541769028,
+      "moved_tcp": 0.11425235122442245
+    },
+    {
+      "seed": 790078,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 139,
+      "obj_delta": [
+        -0.08069010078907013,
+        -0.09142990782856941,
+        0.13320928066968918
+      ],
+      "grasp_step": 78,
+      "grasped_ever": true,
+      "moved_object": 0.09054289013147354,
+      "moved_tcp": 0.07408782839775085
+    },
+    {
+      "seed": 790078,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 132,
+      "obj_delta": [
+        -0.08461163938045502,
+        0.0595097616314888,
+        0.1546088606119156
+      ],
+      "grasp_step": 76,
+      "grasped_ever": true,
+      "moved_object": 0.05956021323800087,
+      "moved_tcp": 0.0753864198923111
+    },
+    {
+      "seed": 790078,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 156,
+      "obj_delta": [
+        0.05107514560222626,
+        -0.019760634750127792,
+        0.13504073023796082
+      ],
+      "grasp_step": 80,
+      "grasped_ever": true,
+      "moved_object": 0.050936177372932434,
+      "moved_tcp": 0.11809855699539185
+    },
+    {
+      "seed": 356806,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 129,
+      "obj_delta": [
+        -0.08990098536014557,
+        -0.10705490782856941,
+        0.15266673266887665
+      ],
+      "grasp_step": 60,
+      "grasped_ever": true,
+      "moved_object": 0.10729420930147171,
+      "moved_tcp": 0.07019840180873871
+    },
+    {
+      "seed": 356806,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.06403066962957382,
+        0.0520083112642169,
+        0.13991477340459824
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05208151414990425,
+      "moved_tcp": 0.07805255055427551
+    },
+    {
+      "seed": 356806,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 174,
+      "obj_delta": [
+        0.05060300976037979,
+        -0.03419244848191738,
+        0.14671946316957474
+      ],
+      "grasp_step": 61,
+      "grasped_ever": true,
+      "moved_object": 0.05069869011640549,
+      "moved_tcp": 0.12852321565151215
+    },
+    {
+      "seed": 841885,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.06701847910881042,
+        -0.07416769117116928,
+        0.14916229248046875
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.07525572925806046,
+      "moved_tcp": 0.07384094595909119
+    },
+    {
+      "seed": 841885,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 120,
+      "obj_delta": [
+        -0.07072412967681885,
+        0.06489918380975723,
+        0.150521382689476
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": 0.06472162902355194,
+      "moved_tcp": 0.07011033594608307
+    },
+    {
+      "seed": 841885,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 130,
+      "obj_delta": [
+        0.057313770055770874,
+        -0.005636289715766907,
+        0.128487691283226
+      ],
+      "grasp_step": 66,
+      "grasped_ever": true,
+      "moved_object": 0.05694913864135742,
+      "moved_tcp": 0.1209481805562973
+    },
+    {
+      "seed": 184647,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "right",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.10573901236057281,
+        0.042571648955345154,
+        -0.03069894015789032
+      ],
+      "grasp_step": 64,
+      "grasped_ever": true,
+      "moved_object": -0.04253422096371651,
+      "moved_tcp": 0.1259128302335739
+    },
+    {
+      "seed": 184647,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 116,
+      "obj_delta": [
+        -0.06347943842411041,
+        0.05349212512373924,
+        0.13462954759597778
+      ],
+      "grasp_step": 67,
+      "grasped_ever": true,
+      "moved_object": 0.05383974686264992,
+      "moved_tcp": 0.07351014018058777
+    },
+    {
+      "seed": 184647,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        -0.10619649291038513,
+        0.025335002690553665,
+        -0.030773095786571503
+      ],
+      "grasp_step": 73,
+      "grasped_ever": true,
+      "moved_object": -0.10619844496250153,
+      "moved_tcp": 0.15427935123443604
+    },
+    {
+      "seed": 899147,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": false,
+      "moved": "forward",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.09656156599521637,
+        0.034214019775390625,
+        -0.008517682552337646
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": -0.035036198794841766,
+      "moved_tcp": 0.12030123919248581
+    },
+    {
+      "seed": 899147,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 118,
+      "obj_delta": [
+        -0.08462521433830261,
+        0.05397512763738632,
+        0.1407846137881279
+      ],
+      "grasp_step": 69,
+      "grasped_ever": true,
+      "moved_object": 0.053109459578990936,
+      "moved_tcp": 0.07355223596096039
+    },
+    {
+      "seed": 899147,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "left",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.059209465980529785,
+        -0.08756455779075623,
+        -0.02918069437146187
+      ],
+      "grasp_step": 68,
+      "grasped_ever": true,
+      "moved_object": 0.05923900008201599,
+      "moved_tcp": -0.03509007394313812
+    },
+    {
+      "seed": 447752,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 110,
+      "obj_delta": [
+        -0.08043386042118073,
+        -0.09509969688951969,
+        0.13794120401144028
+      ],
+      "grasp_step": 59,
+      "grasped_ever": true,
+      "moved_object": 0.09576115757226944,
+      "moved_tcp": 0.07213686406612396
+    },
+    {
+      "seed": 447752,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 112,
+      "obj_delta": [
+        -0.09024591371417046,
+        0.060379497706890106,
+        0.1264163702726364
+      ],
+      "grasp_step": 56,
+      "grasped_ever": true,
+      "moved_object": 0.05953048914670944,
+      "moved_tcp": 0.08243939280509949
+    },
+    {
+      "seed": 447752,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": false,
+      "moved": "none",
+      "stage_id": 0,
+      "episode_length": 400,
+      "obj_delta": [
+        0.0010259076952934265,
+        0.0007585436105728149,
+        -1.2665987014770508e-07
+      ],
+      "grasp_step": null,
+      "grasped_ever": false,
+      "moved_object": 0.0010259076952934265,
+      "moved_tcp": -0.020061315968632698
+    },
+    {
+      "seed": 209310,
+      "instructed": "left",
+      "instruction": "Grasp the mug by the handle and move it to the left",
+      "success": true,
+      "moved": "left",
+      "stage_id": 2,
+      "episode_length": 127,
+      "obj_delta": [
+        -0.07491236180067062,
+        -0.08550309389829636,
+        0.1421150416135788
+      ],
+      "grasp_step": 58,
+      "grasped_ever": true,
+      "moved_object": 0.08448957651853561,
+      "moved_tcp": 0.07094622403383255
+    },
+    {
+      "seed": 209310,
+      "instructed": "right",
+      "instruction": "Grasp the mug by the handle and move it to the right",
+      "success": true,
+      "moved": "right",
+      "stage_id": 2,
+      "episode_length": 106,
+      "obj_delta": [
+        -0.07568032294511795,
+        0.0624072402715683,
+        0.14153030514717102
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.06426354497671127,
+      "moved_tcp": 0.07790739089250565
+    },
+    {
+      "seed": 209310,
+      "instructed": "forward",
+      "instruction": "Grasp the mug by the handle and move it forward",
+      "success": true,
+      "moved": "forward",
+      "stage_id": 2,
+      "episode_length": 164,
+      "obj_delta": [
+        0.05083269439637661,
+        -0.017897523939609528,
+        0.13929924368858337
+      ],
+      "grasp_step": 57,
+      "grasped_ever": true,
+      "moved_object": 0.05056355148553848,
+      "moved_tcp": 0.11734667420387268
+    }
+  ]
+}

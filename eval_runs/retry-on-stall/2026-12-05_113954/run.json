@@ -1,0 +1,85 @@
+{
+  "status": "done",
+  "task_id": "toggle_switch_table",
+  "mode": "understanding",
+  "policy": {
+    "path": "/home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d",
+    "url": null,
+    "lora_base": null
+  },
+  "config_file": "/home/shu4/Workspace/MetaFine/wt-retry/eval/configs/toggle_switch_table.yaml",
+  "n_action_steps": 25,
+  "guidance": null,
+  "guidance_swap": null,
+  "target_mask": false,
+  "target_offset": false,
+  "t3_hint": null,
+  "t3_crop": null,
+  "latch_gripper": false,
+  "swap_word_at": null,
+  "guidance_window": null,
+  "guidance_split": null,
+  "guidance_dims": null,
+  "seeds_file": "dagger/jobs/test3_seeds_200.json",
+  "eval_passthrough_args": [
+    "--n-seeds",
+    "100",
+    "--torch-seed",
+    "0",
+    "--tokenizer-path",
+    "/home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224"
+  ],
+  "command": "/home/shu4/miniforge3/envs/cs593/bin/python tools/run_eval.py --task toggle_switch_table --seeds dagger/jobs/test3_seeds_200.json --n-seeds 100 --policy-path /home/shu4/Workspace/MetaFine/wt-wsp/outputs/cfpo/models/t3_d --mode understanding --n-action-steps 25 --torch-seed 0 --tokenizer-path /home/shu4/Workspace/MetaFine/models/paligemma-3b-pt-224 --runs-dir eval_runs/retry-on-stall --retry-on-stall --note dev retry",
+  "git": {
+    "commit": "22c0a4ede87cbeeb812599ecb992a2436077af93",
+    "dirty": true
+  },
+  "note": "dev retry",
+  "retry_on_stall": {
+    "eps": 0.0005,
+    "K": 40,
+    "backoff_steps": 20,
+    "max_retries": 2,
+    "delta_scale": 0.0393,
+    "p95": [
+      0.1683,
+      0.343,
+      0.0989,
+      0.5703,
+      0.1614,
+      0.6767,
+      0.7359
+    ]
+  },
+  "started_utc": "2026-12-05T16:39:54+00:00",
+  "n_episodes": 200,
+  "dt": 0.05,
+  "metrics": {
+    "understanding": {
+      "success_rate": 0.815,
+      "per_variant_success_rate": {
+        "red": 0.8,
+        "blue": 0.83
+      },
+      "confusion": {
+        "red": {
+          "red": 76,
+          "both": 15,
+          "blue": 1,
+          "none": 8
+        },
+        "blue": {
+          "blue": 77,
+          "none": 11,
+          "both": 12
+        }
+      }
+    },
+    "behavior": {
+      "success_rate": 0.815,
+      "mean_stage_fraction": null,
+      "note": "single-stage task: Behavior = final success rate"
+    }
+  },
+  "finished_utc": "2026-12-05T16:55:14+00:00"
+}
