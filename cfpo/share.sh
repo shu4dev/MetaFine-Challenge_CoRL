@@ -2,12 +2,12 @@
 # Share trained models and pair data through the team's private Hugging Face store (docs/SETUP.md, "Team store"),
 # so that evaluation, rollouts and the viewer need no training.
 #
-#   bash cfpo/share.sh fetch-models [t3|t1|all]   # adapters (~170 MB each) -> merged models in outputs/cfpo/models/
+#   bash cfpo/share.sh fetch-models [t3|t1|t4|all]   # adapters (~170 MB each) -> merged models in outputs/cfpo/models/
 #   bash cfpo/share.sh fetch-data   <t3|t1>       # data tarball from the store, extracted at the repo root
 #   bash cfpo/share.sh export-models              # maintainer: stage the LoRA adapters, print the upload command
 #   bash cfpo/share.sh export-data  <t3|t1>       # maintainer: build the data tarball (run.sh pack), print the upload
 #
-# Models travel as LoRA adapters (about 1.4 GB for all eight) and are merged locally, in order, on top of the public
+# Models travel as LoRA adapters (about 2.4 GB for all fourteen) and are merged locally, in order, on top of the public
 # lerobot/pi0_base (CPU, about 2 minutes and 16 GB of RAM per merge). bf16 rounding in the merge differs slightly
 # between machines, so a locally merged model can differ from the evaluated one by about 1e-4 in a few weights.
 # Store: HF_MODELS (default cs593-metafine/checkpoints, model repo) and HF_DATA (cs593-metafine/artifacts, dataset
@@ -23,12 +23,18 @@ PI0_REV=26b99b9439acb1e352439e34ee9c67af0d76efa3
 MODELS=(
   "t3_b0:pi0_base:outputs/lora_pi0_toggle_switch_table_s1000/checkpoints/020000"   # T3 BC baseline
   "t3_p:t3_b0:outputs/t3_c27@ts2000/checkpoints/010000"                            # T3 P, training seed 2000
-  "t3_d:t3_p:outputs/t3_aimpilot_D/checkpoints/002000"                             # T3 D, training seed 2000
-  "t3_c38:t3_p:outputs/t3_c38/checkpoints/002000"                                  # T3 C38 (final): D with 983 aim chunks
+  "t3_d:t3_p:outputs/t3_aimpilot_D/checkpoints/002000"                             # T3 D155-T3, training seed 2000
+  "t3_c38:t3_p:outputs/t3_c38/checkpoints/002000"                                  # T3 D-T3: P + 2k aim BC, 983 chunks
   "t1_b0_10k:pi0_base:outputs/t1_b0/checkpoints/010000"                            # T1 BC at 10k (P's base)
   "t1_b0:pi0_base:outputs/t1_b0/checkpoints/020000"                                # T1 BC baseline
   "t1_p:t1_b0_10k:outputs/t1_p/checkpoints/010000"                                 # T1 P
-  "t1_aimd:t1_p:outputs/t1_aimD/checkpoints/002000"                                # T1 aimD (final): P + cap aim-correction BC
+  "t1_aimd:t1_p:outputs/t1_aimD/checkpoints/002000"                                # T1 D-T1: P + cap aim-correction BC
+  "t3_dh:t3_p:outputs/release/t3_dh"                                               # DH-T3 (final): D-T3's recipe + approach hinge (Jaemin)
+  "t1_dh:t1_p:outputs/t1_dh/checkpoints/002000"                                    # DH-T1 (final): D-T1's recipe + approach hinge
+  "t4_b0_10k:pi0_base:outputs/release/t4_b0_10k"                                   # T4 BC at 10k (P-T4's base; Jaemin)
+  "t4_b0:pi0_base:outputs/release/t4_b0"                                           # B0-T4: T4 BC baseline, 20k (Jaemin)
+  "t4_p:t4_b0_10k:outputs/release/t4_p"                                            # P-T4: B0-T4 at 10k + 10k BC + CFPO (Jaemin)
+  "t4_dh:t4_p:outputs/release/t4_dh"                                               # DH-T4: P-T4 + grasp correction + hinge, all stages (Jaemin; claims failed)
 )
 FILES=(adapter_model.safetensors config.json policy_preprocessor.json policy_postprocessor.json
   policy_preprocessor_step_5_normalizer_processor.safetensors policy_postprocessor_step_0_unnormalizer_processor.safetensors)
